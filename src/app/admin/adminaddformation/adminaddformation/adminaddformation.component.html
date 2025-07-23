@@ -1,0 +1,126 @@
+<form [formGroup]="formationForm" (ngSubmit)="onSubmit()" class="professional-form">
+  <!-- Header Section -->
+  <div class="form-header">
+    <h4><i class="fas fa-chalkboard-teacher me-2"></i> New Training Program</h4>
+    <p class="form-subtitle">Fill all required fields (<span class="text-danger">*</span>) to create a new training</p>
+  </div>
+
+  <!-- SECTION: Title + Description -->
+  <div class="form-section">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="floating-input">
+          <input formControlName="title" type="text" id="title" class="form-control" placeholder=" " required>
+          <label for="title">Title <span class="text-danger">*</span></label>
+          <div class="input-icon">
+            <i class="fas fa-heading"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="floating-textarea">
+          <textarea formControlName="description" id="description" class="form-control" placeholder=" " rows="2"></textarea>
+          <label for="description">Description</label>
+          <div class="input-icon">
+            <i class="fas fa-align-left"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: Department + Category -->
+  <div class="form-section">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="floating-select">
+          <select formControlName="department" id="department" class="form-select">
+            <option value="" disabled selected></option>
+            <option *ngFor="let d of departements" [ngValue]="d">{{ d }}</option>
+          </select>
+          <label for="department">Department</label>
+          <div class="input-icon">
+            <i class="fas fa-building"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="floating-select">
+          <select formControlName="category" id="category" class="form-select">
+            <option value="" disabled selected></option>
+            <option *ngFor="let c of categories" [ngValue]="c">{{ c }}</option>
+          </select>
+          <label for="category">Category</label>
+          <div class="input-icon">
+            <i class="fas fa-tags"></i>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="shouldShowLigneField()" class="col-12">
+        <div class="floating-input">
+          <input formControlName="ligne" type="text" id="ligne" class="form-control" placeholder=" " required>
+          <label for="ligne">Production Line <span class="text-danger">*</span></label>
+          <div class="input-icon">
+            <i class="fas fa-industry"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: Trainer + Image -->
+  <div class="form-section">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="floating-select">
+          <select formControlName="formateurId" id="formateurId" class="form-select">
+            <option value="" disabled selected></option>
+            <optgroup label="Trainers">
+              <option *ngFor="let f of formateurs" [value]="f.id">{{ f.name }}</option>
+            </optgroup>
+            <optgroup label="Managers">
+              <option *ngFor="let c of cadres" [value]="c.id">{{ c.name }}</option>
+            </optgroup>
+          </select>
+          <label for="formateurId">Trainer/Manager</label>
+          <div class="input-icon">
+            <i class="fas fa-user-tie"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="file-upload-container">
+          <label class="file-upload-label">
+            <span class="upload-title">Training Cover Image</span>
+            <span class="upload-hint">PNG or JPG (max. 2MB)</span>
+            <input type="file" id="image" class="file-upload-input" (change)="onFileSelected($event)">
+            <div class="upload-area">
+              <i class="fas fa-cloud-upload-alt"></i>
+              <span class="upload-text">Drag & drop files or click to browse</span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: Visibility -->
+  <div class="form-section">
+    <div class="role-selection">
+      <label>Visible To Roles</label>
+      <div class="role-badges">
+        <div *ngFor="let role of userRoles" class="role-badge" [class.selected]="isRoleSelected(role)" (click)="onToggleRole(role)">
+          <input type="checkbox" [checked]="isRoleSelected(role)" hidden>
+          {{ role }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="form-actions">
+    <button type="submit" class="submit-btn" [disabled]="formationForm.invalid">
+      <i class="fas fa-save me-2"></i> Create Training Program
+    </button>
+  </div>
+</form>

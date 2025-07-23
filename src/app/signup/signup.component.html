@@ -1,0 +1,73 @@
+<div class="login-wrapper">
+  <div class="login-glass">
+    <!-- Header -->
+    <div class="visteon-header">
+      <p class="intro-subtitle">Sign up to access your workspace & tools</p>
+    </div>
+
+    <!-- Avatar -->
+    <div class="avatar">
+      <i class="fas fa-user-plus"></i>
+    </div>
+
+    <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" class="signup-form">
+      <div class="input-group">
+        <i class="fas fa-user input-icon"></i>
+        <input type="text" placeholder="Your Name" formControlName="name" />
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" placeholder="Your Email" formControlName="email" />
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" placeholder="Password" formControlName="password" />
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-user-tag input-icon"></i>
+        <select formControlName="role">
+          <option value="" disabled selected>Choose Role</option>
+          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-building input-icon"></i>
+        <select formControlName="department">
+          <option value="" disabled selected>Choose Department</option>
+          <option *ngFor="let dept of departments" [value]="dept">{{ dept }}</option>
+        </select>
+      </div>
+      <div class="input-group" *ngIf="shouldShowCategoryField()">
+        <i class="fas fa-layer-group input-icon"></i>
+        <select formControlName="category">
+          <option value="" disabled selected>Choose Category</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+      <div class="input-group" *ngIf="shouldShowLigneField()">
+        <i class="fas fa-stream input-icon"></i>
+        <input type="text" placeholder="Ligne de production" formControlName="ligne" />
+      </div>
+
+      <div class="input-group">
+        <i class="fas fa-lightbulb input-icon"></i>
+        <input type="text" placeholder="Skills (e.g., Angular, Java)" formControlName="skills" />
+      </div>
+
+      <div class="input-group file-upload">
+        <label class="file-label">Profile Photo:</label>
+        <input type="file" (change)="onFileSelected($event)" accept="image/*" />
+      </div>
+
+      <button type="submit" [disabled]="loading">
+        {{ loading ? 'Signing up...' : 'SIGN UP' }}
+      </button>
+
+
+    </form>
+  </div>
+</div>

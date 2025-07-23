@@ -1,0 +1,51 @@
+<!-- Trainer Courses - Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h6 class="text-uppercase text-primary fw-bold mb-2" style="letter-spacing: 1px;">
+        <span class="bg-light px-3 py-1 rounded-pill shadow-sm">Assigned Trainings</span>
+      </h6>
+      <h2 class="fw-bold mb-2">Welcome, Trainer</h2>
+      <p class="text-muted fs-6">Here are your upcoming or ongoing training sessions.</p>
+    </div>
+
+    <div class="row g-5">
+      <div class="col-md-6 col-lg-4" *ngFor="let formation of myFormations">
+        <div class="card border-0 shadow-lg rounded-4 h-100">
+          <div class="overflow-hidden rounded-top-4" style="height: 220px;">
+            <img
+              [src]="formation.imageBase64.startsWith('data:image') ? formation.imageBase64 : 'data:image/png;base64,' + formation.imageBase64"
+              class="img-fluid w-100 h-100"
+              alt="Training Cover"
+              style="object-fit: cover;"
+            />
+          </div>
+          <div class="card-body text-center py-4">
+            <h5 class="card-title text-dark fw-bold mb-3">{{ formation.title }}</h5>
+            <div class="d-flex justify-content-center gap-3 mb-2">
+              <span class="text-muted small">
+                <i class="fa fa-calendar text-primary me-1"></i>
+                {{ formation.createdAt | date:'dd/MM/yyyy' }}
+              </span>
+
+            </div>
+          </div>
+          <div class="card-footer bg-white border-0 text-center pb-4">
+            <a
+              [routerLink]="['/formation', formation.id]"
+              class="btn btn-primary px-4 rounded-pill shadow-sm fw-semibold"
+            >
+              View Details
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No courses message -->
+    <div class="text-center mt-5 text-muted" *ngIf="myFormations.length === 0">
+      <i class="fa fa-info-circle me-2"></i> No training sessions assigned yet.
+    </div>
+  </div>
+</div>
+<!-- Trainer Courses - End -->

@@ -1,0 +1,36 @@
+:root {
+  --visteon-yellow: #fcb900;
+  --visteon-yellow-dark: #e5a600;
+}
+
+/* Bouton principal */
+.btn-visteon {
+  background-color: var(--visteon-yellow);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-visteon:hover {
+  background-color: var(--visteon-yellow-dark);
+  color: #fff;
+}
+.btn-visteon {
+  background-color: var(--visteon-yellow);
+  border: none;
+  color: #000 !important; /* CHANGÉ de #fff à #000 */
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-visteon:hover {
+  background-color: var(--visteon-yellow-dark);
+  color: #000 !important; /* aussi noir au hover */
+}
+
+.btn-visteon:disabled {
+  background-color: var(--visteon-yellow);
+  opacity: 0.6;
+  color: #000 !important;
+}

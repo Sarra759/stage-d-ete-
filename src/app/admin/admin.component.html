@@ -1,0 +1,8 @@
+<!-- src/app/admin/admin.component.html -->
+<div class="admin-container">
+  <app-sidebar *ngIf="isAdmin"></app-sidebar>
+
+  <div class="admin-content" [class.with-sidebar]="isAdmin">
+    <router-outlet></router-outlet>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+.user-list-card {
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+
+.user-list-card table th {
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.user-list-card table td {
+  vertical-align: middle;
+}
+
+.user-list-card .form-control::placeholder {
+  font-size: 0.85rem;
+  color: #999;
+}

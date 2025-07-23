@@ -1,0 +1,113 @@
+.sidenav-container {
+  height: 100vh;
+  background: #f4f6f8;
+}
+
+.custom-sidenav-light {
+  width: 250px;
+  background-color: #ffffff;
+  color: #333;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+
+  .logo {
+    text-align: center;
+    padding: 1rem;
+    font-weight: bold;
+    font-size: 20px;
+
+    .orange-text {
+      color: #f57c00;
+    }
+  }
+
+  mat-nav-list a {
+    color: #333;
+    font-weight: 500;
+
+    mat-icon {
+      color: #f57c00;
+      margin-right: 8px;
+    }
+
+    &:hover {
+      background-color: #ffe0b2;
+    }
+  }
+}
+
+.main-content {
+  padding: 2rem;
+
+  .welcome-title {
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 2rem;
+  }
+
+  .cards-container {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    .stat-card {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 1rem;
+      width: 220px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      font-size: 22px;
+      font-weight: bold;
+      color: #333;
+      text-align: center;
+
+      small {
+        display: block;
+        margin-top: 8px;
+        font-size: 14px;
+        color: #666;
+      }
+
+      &.blue {
+        border-left: 5px solid #42a5f5;
+      }
+
+      &.orange {
+        border-left: 5px solid #f57c00;
+      }
+
+      &.green {
+        border-left: 5px solid #66bb6a;
+      }
+
+      &.red {
+        border-left: 5px solid #ef5350;
+      }
+    }
+  }
+}
+.admin-profile {
+  text-align: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.admin-profile img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f57c00;
+}
+
+.admin-name {
+  font-weight: bold;
+  margin: 0.5rem 0 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.admin-role {
+  font-size: 13px;
+  color: #888;
+}

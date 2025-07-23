@@ -1,0 +1,155 @@
+<nav *ngIf="showNavbar && !isAdmin"
+     class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm"
+     style="border-bottom: 1px solid #eee; height: 64px; padding-top: 0; padding-bottom: 0;">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+
+    <!-- LOGO + TITRE -->
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+      <span class="fw-bold text-dark" style="font-size: 1.2rem;">VeLearning</span>
+      <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">PLATFORM</span>
+    </a>
+
+    <!-- BOUTON BURGER MOBILE -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- MENU -->
+    <div class="collapse navbar-collapse justify-content-between" id="navbarContent">
+
+      <!-- Liens à gauche -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link fw-medium" routerLink="/dashboard">Dashboard</a>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link nav-link-custom" href="#"
+             (mouseenter)="hoverDropdown = true"
+             (mouseleave)="hoverDropdown = false">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-graduation-cap me-2 dropdown-icon"></i>
+              <span>Formations</span>
+              <i class="fas fa-chevron-down ms-2 dropdown-arrow"
+                 [class.rotate-180]="hoverDropdown"></i>
+            </div>
+          </a>
+
+          <ul class="dropdown-menu dropdown-animate shadow-lg"
+              [class.show]="hoverDropdown"
+              (mouseenter)="hoverDropdown = true"
+              (mouseleave)="hoverDropdown = false">
+            <!-- Créer Formation -->
+            <li *ngIf="userRole !== 'formateur' && userRole !== 'operateur'">
+              <a class="dropdown-item d-flex align-items-center py-2"
+                 routerLink="/create-formation">
+                <div class="dropdown-icon-container bg-primary-light">
+                  <i class="fas fa-plus text-primary"></i>
+                </div>
+                <div class="ms-3">
+                  <span class="dropdown-item-title">Create Training</span>
+                  <small class="dropdown-item-subtitle">Add a new course</small>
+                </div>
+
+              </a>
+            </li>
+
+            <!-- Toutes les Formations -->
+            <li>
+              <a class="dropdown-item d-flex align-items-center py-2"
+                 routerLink="/formation">
+                <div class="dropdown-icon-container bg-info-light">
+                  <i class="fas fa-list-ul text-info"></i>
+                </div>
+                <div class="ms-3">
+                  <span class="dropdown-item-title">All Trainings</span>
+                  <small class="dropdown-item-subtitle">Full catalog</small>
+                </div>
+
+              </a>
+            </li>
+
+            <!-- Mes Cours -->
+            <li *ngIf="userRole !== 'operateur'">
+              <a class="dropdown-item d-flex align-items-center py-2"
+                 routerLink="/my-courses">
+                <div class="dropdown-icon-container bg-warning-light">
+                  <i class="fas fa-book-open text-warning"></i>
+                </div>
+                <div class="ms-3">
+                  <span class="dropdown-item-title">My Courses</span>
+                  <small class="dropdown-item-subtitle">Your trainings</small>
+                </div>
+
+              </a>
+            </li>
+          </ul>
+        </li>
+
+      </ul>
+
+      <!-- Infos utilisateur à droite -->
+      <ul class="navbar-nav align-items-center">
+        <li class="nav-item position-relative me-3">
+          <a class="nav-link" href="#">
+            <i class="fas fa-bell text-dark"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+            <img [src]="userImage ? getImageUrl(userImage) : 'assets/img/default-avatar.svg'" class="rounded-circle me-2" width="36" height="36" alt="Avatar">
+            <div class="d-none d-lg-flex flex-column text-start">
+              <span class="fw-semibold text-dark">{{ userName }}</span>
+              <small class="text-muted text-capitalize">{{ formattedRole }}</small>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm animate__animated animate__fadeIn">
+            <!-- Profile -->
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-3 py-2" routerLink="/profile">
+                <i class="fas fa-user-circle text-primary fs-5"></i>
+                <div>
+                  <span class="fw-semibold">My Profile</span><br>
+                  <small class="text-muted">View personal info</small>
+                </div>
+              </a>
+            </li>
+
+            <!-- Settings -->
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-3 py-2" routerLink="/settings">
+                <i class="fas fa-cog text-info fs-5"></i>
+                <div>
+                  <span class="fw-semibold">Settings</span><br>
+                  <small class="text-muted">Manage your preferences</small>
+                </div>
+              </a>
+            </li>
+
+            <li><hr class="dropdown-divider"></li>
+
+            <!-- Logout -->
+            <li>
+              <button class="dropdown-item d-flex align-items-center gap-3 py-2 text-danger-hover" (click)="logout()">
+                <i class="fas fa-sign-out-alt text-danger fs-5"></i>
+                <div>
+                  <span class="fw-semibold text-danger">Logout</span><br>
+                  <small class="text-muted">Sign out of your account</small>
+                </div>
+              </button>
+            </li>
+          </ul>
+
+
+        </li>
+      </ul>
+
+    </div>
+  </div>
+</nav>
+
+<!-- Contenu principal avec marge pour la navbar fixe -->
+<main class="main-content">
+  <router-outlet></router-outlet>
+</main>

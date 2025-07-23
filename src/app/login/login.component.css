@@ -1,0 +1,225 @@
+@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+/* Reset global */
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom right, #bcc6f3, #1e2a78); /* Couleurs pro Visteon */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Wrapper centré */
+.login-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh; /* assure le centrage vertical */
+  width: 100%;
+}
+
+/* Carte effet verre */
+.login-glass {
+  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 40px 30px;
+  width: 320px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  text-align: center;
+  position: relative;
+}
+
+/* Avatar */
+.avatar {
+  background: #132c64;
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  margin: -60px auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 30px;
+  color: white;
+  border: 3px solid #fff;
+}
+
+/* Groupe champ */
+.input-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #555;
+  font-size: 14px;
+}
+
+input[type="text"], input[type="password"] {
+  width: 100%;
+  padding: 10px 12px 10px 38px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #111;
+  font-size: 15px;
+}
+
+input::placeholder {
+  color: #555;
+}
+
+/* Options */
+.options {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85em;
+  color: #eee;
+  margin: 10px 0 25px;
+}
+
+.options a {
+  color: #eee;
+  text-decoration: none;
+}
+
+.options a:hover {
+  text-decoration: underline;
+}
+
+/* Bouton login */
+button {
+  width: 100%;
+  background: #1e2a78;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+  transition: background 0.3s ease;
+}
+
+button:hover {
+  background: #13245a;
+}
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9em;
+  color: #444;
+  margin: 10px 0 20px;
+}
+
+.options .link {
+  color: #1e2a78;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.options .link:hover {
+  text-decoration: underline;
+}
+
+/* Ligne "Don't have an account?" */
+.signup-prompt {
+  text-align: center;
+  font-size: 0.95em;
+  margin-top: 15px;
+  color: #444;
+}
+
+.signup-prompt .bold {
+  color: #1e2a78;
+  font-weight: 600;
+  text-decoration: none;
+  margin-left: 6px;
+}
+
+.signup-prompt .bold:hover {
+  text-decoration: underline;
+}
+.visteon-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.logo {
+  width: 120px;
+  margin-bottom: 10px;
+}
+
+.intro-title {
+  color: #1e2a78;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.intro-subtitle {
+  color: #444;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.footer-text {
+  text-align: center;
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 20px;
+}
+
+.link {
+  color: #1e2a78;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.link.bold {
+  font-weight: bold;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.signup-prompt {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 13px;
+}
+.intro-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e2a78;
+  margin-bottom: 5px;
+}
+
+.intro-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  background: #1e2a78;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin: 0 auto 25px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28px;
+  color: white;
+}

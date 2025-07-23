@@ -1,0 +1,233 @@
+/* Base Styles */
+.professional-form {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.form-header {
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #eaeef5;
+}
+
+.form-header h4 {
+  color: #2c3e50;
+  font-weight: 600;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.form-subtitle {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.form-section {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background: #f9fafc;
+  border-radius: 10px;
+  border: 1px solid #eaeef5;
+}
+
+/* Floating Input Styles */
+.floating-input, .floating-select, .floating-textarea {
+  position: relative;
+  margin-bottom: 1rem;
+}
+
+.floating-input input,
+.floating-select select,
+.floating-textarea textarea {
+  height: 50px;
+  padding: 1rem 0.75rem 0 2.5rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+.floating-textarea textarea {
+  height: auto;
+  padding-top: 1.5rem;
+  min-height: 100px;
+  resize: vertical;
+}
+
+.floating-input label,
+.floating-select label,
+.floating-textarea label {
+  position: absolute;
+  left: 2.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #95a5a6;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  pointer-events: none;
+}
+
+.floating-textarea label {
+  top: 1.5rem;
+  transform: none;
+}
+
+.floating-input input:focus,
+.floating-select select:focus,
+.floating-textarea textarea:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+  outline: none;
+}
+
+.floating-input input:focus + label,
+.floating-input input:not(:placeholder-shown) + label,
+.floating-select select:focus + label,
+.floating-select select:not([value=""]) + label,
+.floating-textarea textarea:focus + label,
+.floating-textarea textarea:not(:placeholder-shown) + label {
+  top: 0.5rem;
+  transform: translateY(0);
+  font-size: 0.75rem;
+  color: #3498db;
+}
+
+.input-icon {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #bdc3c7;
+  font-size: 1.1rem;
+}
+
+/* File Upload Styles */
+.file-upload-container {
+  margin-top: 1rem;
+}
+
+.file-upload-label {
+  display: block;
+  cursor: pointer;
+}
+
+.upload-title {
+  display: block;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.upload-hint {
+  display: block;
+  color: #95a5a6;
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.file-upload-input {
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: -1;
+}
+
+.upload-area {
+  border: 2px dashed #bdc3c7;
+  border-radius: 8px;
+  padding: 2rem 1rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.file-upload-label:hover .upload-area {
+  border-color: #3498db;
+  background-color: rgba(52, 152, 219, 0.05);
+}
+
+.upload-area i {
+  font-size: 2rem;
+  color: #3498db;
+  margin-bottom: 0.5rem;
+}
+
+.upload-text {
+  display: block;
+  color: #7f8c8d;
+}
+
+/* Role Selection Styles */
+.role-selection label {
+  display: block;
+  color: #2c3e50;
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+
+.role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.role-badge {
+  padding: 0.5rem 1rem;
+  background: white;
+  border: 1px solid #eaeef5;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  color: #7f8c8d;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-badge:hover {
+  border-color: #3498db;
+  color: #3498db;
+}
+
+.role-badge.selected {
+  background: #3498db;
+  color: white;
+  border-color: #3498db;
+}
+
+/* Submit Button Styles */
+.form-actions {
+  margin-top: 2rem;
+  text-align: right;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, #3498db, #2c3e50);
+  color: white;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.submit-btn:disabled {
+  background: #bdc3c7;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}

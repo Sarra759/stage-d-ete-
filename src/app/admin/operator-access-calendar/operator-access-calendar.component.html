@@ -1,0 +1,21 @@
+<ejs-schedule
+  width="100%"
+  height="650px"
+  [selectedDate]="selectedDate"
+  [eventSettings]="eventSettings"
+  [currentView]="'Month'"
+  eventTemplate="#eventTemplate">
+</ejs-schedule>
+
+<ng-template #eventTemplate let-data>
+  <div style="display: flex; align-items: center; border: 1px solid #ccc; padding: 5px;">
+    <img *ngIf="data.ImageUrl"
+         [src]="data.ImageUrl"
+         alt="Image opérateur"
+         width="30"
+         height="30"
+         style="border-radius: 50%; margin-right: 10px;"
+         onerror="this.style.display='none'" />
+    <span>{{ data.Subject }}</span>
+  </div>
+</ng-template>

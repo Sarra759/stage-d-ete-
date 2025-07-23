@@ -1,0 +1,16 @@
+{
+  "APP_TITLE": "E-Learning",
+  "APP_SUBTITLE": "Admin Platform",
+  "DASHBOARD": "Dashboard",
+  "USERS": "Users",
+  "COURSES": "Courses",
+  "SETTINGS": "Settings",
+  "REPORTS": "Analytics",
+  "INTEGRATIONS": "Integrations",
+  "GOOGLE": "Google Classroom",
+  "TEAMS": "Microsoft Teams",
+  "ADMIN": "Administrator",
+  "LANGUAGE": "EN English",
+  "MANAGEMENT": "MANAGEMENT",
+  "CONFIGURATION": "SETTINGS"
+}

@@ -1,0 +1,86 @@
+
+.form-select.shadow-sm:focus,
+.form-control.shadow-sm:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light) !important;
+}
+
+.form-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
+}
+
+/* Course Cards */
+.card.rounded-4 {
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+
+
+.card-img-top {
+  transition: transform 0.3s ease;
+}
+
+.card.rounded-4:hover .card-img-top {
+  transform: scale(1.03);
+}
+
+.position-absolute.bg-gradient {
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent) !important;
+  padding: 1.5rem 1rem !important;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.btn-primary:hover {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.bg-success-subtle {
+  background-color: rgba(76, 201, 240, 0.1) !important;
+}
+
+.text-success {
+  color: var(--success) !important;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .py-3 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .card.rounded-4 {
+    margin-bottom: 1.5rem;
+  }
+
+  .form-select, .form-control {
+    font-size: 0.9rem;
+  }
+}
+
+/* Animation for cards */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.col-md-6.col-lg-4 {
+  animation: fadeIn 0.5s ease forwards;
+}
+
+/* Delay animations for staggered effect */
+.col-md-6.col-lg-4:nth-child(1) { animation-delay: 0.1s; }
+.col-md-6.col-lg-4:nth-child(2) { animation-delay: 0.2s; }
+.col-md-6.col-lg-4:nth-child(3) { animation-delay: 0.3s; }
+.col-md-6.col-lg-4:nth-child(4) { animation-delay: 0.4s; }
+.col-md-6.col-lg-4:nth-child(5) { animation-delay: 0.5s; }
+.col-md-6.col-lg-4:nth-child(6) { animation-delay: 0.6s; }

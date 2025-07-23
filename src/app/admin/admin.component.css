@@ -1,0 +1,22 @@
+.admin-container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f9fafe;
+}
+
+/* Supprimer complètement cette règle */
+.admin-content.with-sidebar {
+  /* ❌ À supprimer */
+  /* margin-left: 250px; */
+}
+
+app-sidebar {
+  width: 220px; /* ou 250px si tu veux l'augmenter */
+  flex-shrink: 0;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 2rem;
+  background-color: #fff;
+}

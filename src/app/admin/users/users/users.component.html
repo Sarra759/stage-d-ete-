@@ -1,0 +1,78 @@
+<!-- Wrapper -->
+<div class="card mt-4 shadow-sm border-0">
+  <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center">
+    <h5 class="mb-0 text-primary fw-bold">
+      <i class="bi bi-people-fill me-2"></i> User List
+    </h5>
+    <button class="btn btn-success btn-sm" [routerLink]="['/users/list/add']">
+      <i class="bi bi-person-plus-fill me-1"></i> Add User
+    </button>
+  </div>
+
+  <div class="p-3">
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      (input)="filterUsers()"
+      class="form-control"
+      placeholder="Search by name or email"
+    />
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light text-center">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Password</th>
+          <th>Department</th>
+          <th>Category</th>
+          <th>Ligne</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let u of filteredUsers" class="text-center">
+          <td class="text-capitalize">{{ u.name }}</td>
+          <td>{{ u.email }}</td>
+          <td>
+              <span
+                class="badge"
+                [ngClass]="{
+                  'bg-primary': u.role === 'Cadre',
+                  'bg-info': u.role === 'Operateur',
+                  'bg-warning text-dark': u.role === 'Formateur'
+                }"
+              >
+                {{ u.role }}
+              </span>
+          </td>
+          <td><code>{{ u.plainPassword }}</code></td>
+          <td class="text-uppercase text-muted">{{ u.department }}</td>
+          <td class="text-center align-middle">
+              <span
+                *ngIf="u.category && u.category.trim() !== ''"
+                class="badge bg-secondary text-uppercase"
+              >
+                {{ u.category }}
+              </span>
+            <span *ngIf="!u.category || u.category.trim() === ''" class="text-muted">-</span>
+          </td>
+          <td class="text-center align-middle">
+            <span *ngIf="u.ligne && u.ligne.trim() !== ''">{{ u.ligne }}</span>
+            <span *ngIf="!u.ligne || u.ligne.trim() === ''" class="text-muted">-</span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(u.id)">
+              <i class="bi bi-trash-fill"></i> Delete
+            </button>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

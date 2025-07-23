@@ -1,0 +1,40 @@
+<div class="login-wrapper">
+  <div class="login-glass">
+    <!-- Header sans l'avatar -->
+    <div class="visteon-header">
+      <h2 class="intro-title">Welcome to the Visteon Platform</h2>
+      <p class="intro-subtitle">Sign in to access your workspace & tools</p>
+    </div>
+
+    <!-- Avatar déplacé sous le header -->
+    <div class="avatar">
+      <i class="fas fa-user"></i>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <div class="input-group">
+        <i class="fas fa-user input-icon"></i>
+        <input type="text" placeholder="Email ID" formControlName="email" />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" placeholder="Password" formControlName="password" />
+      </div>
+
+      <div class="options">
+        <a routerLink="/forgot-password" class="link">Forgot your password?</a>
+      </div>
+
+      <button type="submit">LOGIN</button>
+
+      <div class="signup-prompt">
+        <span>Don't have an account?</span>
+        <a routerLink="/signup" class="link bold">Sign up</a>
+      </div>
+
+      <div class="footer-text">
+        © 2025 Visteon Corporation. All rights reserved.
+      </div>
+    </form>
+  </div>
+</div>

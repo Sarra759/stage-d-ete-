@@ -1,0 +1,205 @@
+<div class="container-fluid p-4">
+
+  <!-- 🔷 Header -->
+  <div class="page-title-wrapper">
+    <p class="page-subtitle">Training Program</p>
+    <h1 class="page-title">
+      <span class="label">Formation</span>
+      <span class="highlight">{{ formationTitle }}</span>
+    </h1>
+  </div>
+
+
+
+  <!-- ✅ Layout : Gauche = contenu | Droite = sidebar formateur + membres -->
+  <div class="row">
+    <!-- 🧾 Prtie principale (gauche) -->
+    <div class="col-lg-8 col-md-12">
+      <!-- Description -->
+      <div class="course-description-container">
+        <div class="description-header">
+          <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+          Description
+          </h3>        </div>
+
+
+        <div class="description-content" [class.empty]="!formationDescription">
+          <ng-container *ngIf="formationDescription; else emptyDescription">
+            <!-- Alternative si vous n'utilisez pas markdown: -->
+           <p class="description-text">{{ formationDescription }}</p>
+          </ng-container>
+
+          <ng-template #emptyDescription>
+            <div class="empty-state">
+              <mat-icon class="empty-icon">info_outline</mat-icon>
+              <p>Aucune description disponible pour ce cours</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+      <!-- Contenu du cours -->
+      <div style="margin-bottom: 30px;">
+        <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">
+          Course Content
+        </h3>
+
+
+        <div *ngIf="!courses?.length" style="background: #f8f9fa; padding: 15px; text-align: center; border-radius: 4px; color: #666;">
+          Aucun cours disponible.
+        </div>
+
+        <div *ngFor="let course of courses" style="display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0;">
+          <mat-icon style="margin-right: 12px; color: #666;">
+            {{ course.type?.toLowerCase() === 'pdf' ? 'picture_as_pdf' :
+            course.type?.toLowerCase() === 'video' ? 'play_circle' : 'insert_drive_file' }}
+          </mat-icon>
+
+          <div style="flex-grow: 1;">
+            <a [href]="course.contentUrl" target="_blank"
+               style="text-decoration: none; color: #333;"
+               (click)="markCourseAsViewed(course.id)">
+              {{ extractFileName(course.contentUrl) }}
+            </a>
+          </div>
+
+          <div *ngIf="isFormateurDeCetteFormation" class="text-end me-2">
+            <button mat-icon-button
+                    [matMenuTriggerFor]="courseMenu"
+                    [matMenuTriggerData]="{ courseId: course.id }">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+
+            <mat-menu #courseMenu="matMenu" [hasBackdrop]="true" yPosition="below">
+              <ng-template matMenuContent>
+                <button mat-menu-item (click)="openAccessDialog(course.id)">
+                  <mat-icon>group_add</mat-icon>
+                  <span>Ajouter des opérateurs</span>
+                </button>
+
+                <button mat-menu-item (click)="toggleVisibility(course)">
+                  <mat-icon>
+                    {{ course.visibleByFormateurOnly ? 'visibility' : 'visibility_off' }}
+                  </mat-icon>
+                  <span>
+            {{ course.visibleByFormateurOnly ? 'Rendre visible aux opérateurs' : 'Visible uniquement par formateur' }}
+          </span>
+                </button>
+
+                <button mat-menu-item>
+                  <mat-icon>close</mat-icon>
+                  <span>Annuler</span>
+                </button>
+              </ng-template>
+            </mat-menu>
+          </div>
+
+          <div *ngIf="viewedCourses.has(course.id)" style="margin-left: 12px; color: #4caf50;">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+        <!-- 👤 Sidebar (droite) - Version Professionnelle -->
+    <div class="col-lg-4 col-md-12">
+      <!-- Carte Formateur -->
+      <div *ngIf="!isFormateurDeCetteFormation" class="trainer-profile-card">
+
+        <!-- En-tête du formateur -->
+        <div class="trainer-header">
+          <div class="trainer-avatar">
+            <mat-icon class="avatar-icon" style="font-size: 48px; color: #3f51b5;">
+              account_circle
+            </mat-icon>
+          </div>
+
+          <span class="trainer-title">LEAD TRAINER</span>
+
+          <h4 class="trainer-name">{{ formateurName || 'Nom du formateur' }}</h4>
+        </div>
+
+        <!-- Actions -->
+        <div class="action-item" (click)="toggleShowMembers()">
+          <mat-icon class="action-icon">contacts</mat-icon>
+          <div class="action-text">
+            <h6>Annuaire</h6>
+            <p>Show members of this course</p>
+          </div>
+        </div>
+
+        <!-- Liste dynamique -->
+        <div class="members-section">
+          <!-- État de chargement -->
+          <div *ngIf="membersLoading" class="loading-state">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p class="loading-text">Chargement de la liste des membres...</p>
+          </div>
+
+          <!-- Liste des membres une fois chargée -->
+          <div *ngIf="showMembers && !membersLoading" class="members-list-container">
+
+            <div *ngIf="formationMembers.length > 0" class="members-grid">
+              <div *ngFor="let member of formationMembers" class="member-card">
+                <div class="member-avatar">
+                  {{ member.name | slice:0:1 | uppercase }}
+                </div>
+                <div class="member-info">
+                  <h4 class="member-name">{{ member.name }}</h4>
+                  <span class="member-role" [class.admin]="member.role === 'Administrateur'">
+            {{ member.role }}
+          </span>
+                </div>
+                <mat-icon class="contact-icon" title="Contacter">mail_outline</mat-icon>
+              </div>
+            </div>
+
+            <div *ngIf="formationMembers.length === 0" class="empty-members">
+              <mat-icon class="empty-icon">group_off</mat-icon>
+              <p>Aucun membre inscrit à cette formation</p>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+    </div>
+
+
+  </div>
+        </div>
+
+<ng-template #accessDialog let-data>
+  <h2 mat-dialog-title class="d-flex align-items-center">
+    <mat-icon class="me-2 text-primary">group</mat-icon>
+    Select Operators
+  </h2>
+
+  <mat-dialog-content class="px-2">
+    <mat-form-field class="w-100" appearance="outline">
+      <mat-label>🔍 Search by name or email</mat-label>
+      <input matInput [(ngModel)]="operatorSearch" placeholder="e.g. John or john@company.com" />
+    </mat-form-field>
+
+    <mat-selection-list
+      dense
+      (selectionChange)="onSelectionChange($event)">
+      <mat-list-option *ngFor="let operator of operateurs | filter:operatorSearch"
+                       [value]="operator.id"
+                       [selected]="selectedUsersByCourse[accessDialogCourseId!]?.has(operator.id)">
+        <div class="d-flex align-items-center">
+          <mat-icon class="me-3 text-secondary">person</mat-icon>
+          <div>
+            <span class="fw-bold">{{ operator.name }}</span><br />
+            <small class="text-muted">{{ operator.email }}</small>
+          </div>
+        </div>
+      </mat-list-option>
+    </mat-selection-list>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="px-3 pb-3">
+    <button mat-stroked-button mat-dialog-close color="warn">Cancel</button>
+    <button mat-flat-button color="primary" (click)="confirmSelection()">Confirm</button>
+  </mat-dialog-actions>
+</ng-template>
+
+

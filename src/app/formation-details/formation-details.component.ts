@@ -1,0 +1,335 @@
+// ✅ IMPORTS
+import { Component, TemplateRef, ViewChild, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { MatDialog } from '@angular/material/dialog';
+
+import { CourseService } from '../services/course.service';
+import { Course } from '../models/course';
+import { FormationService } from '../services/formation.service';
+import { Formation } from '../models/formation';
+import { UserService } from '../services/user-service.service';
+
+@Component({
+  selector: 'app-formation-details',
+  templateUrl: './formation-details.component.html',
+  styleUrls: ['./formation-details.component.css']
+})
+export class FormationDetailsComponent implements OnInit {
+  @ViewChild('accessDialog') accessDialogTemplate!: TemplateRef<any>;
+
+  formationId!: number;
+  userId!: number;
+  userRole: string = '';
+  formateurId!: number;
+  formateurName: string = '';
+  formateurImage?: string;
+  formationDescription: string = '';
+  formationLoaded = false;
+  formationTitle: string = '';
+  menuMap: { [key: number]: any } = {};
+  isFormateurDeCetteFormation: boolean = false;
+
+  courses: Course[] = [];
+  editingCourseId: number | null = null;
+  selectedFileMap: { [courseId: number]: File } = {};
+  viewedCourses = new Set<number>();
+  activeTab: string = 'description';
+  isEditMode: boolean = false;
+  operatorSearch: string = '';
+  accessDialogCourseId: number | null = null;
+  coursesLoading = false;
+  membersLoading = false;
+
+  operateurs: any[] = [];
+  showSelector: Record<number, boolean> = {};
+  selectedUsersByCourse: Record<number, Set<number>> = {};
+
+  formationMembers: { id: number; name: string; email: string; role: string }[] = [];
+
+  expandedCourseId: number | null = null;
+
+  constructor(
+    private route: ActivatedRoute,
+    private courseService: CourseService,
+    private formationService: FormationService,
+    private userService: UserService,
+    private sanitizer: DomSanitizer,
+    private dialog: MatDialog,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.formationId = Number(this.route.snapshot.paramMap.get('id'));
+    this.userId = Number(sessionStorage.getItem('userId'));
+    this.userRole = (sessionStorage.getItem('role') || '').toLowerCase();
+
+    this.loadFormationDetails();
+    this.loadCourses();
+    this.loadFormationMembers(); // ✅ Ajoute cette ligne
+
+  }
+  loadFormationDetails(): void {
+    this.formationService.getFormationDTOById(this.formationId).subscribe({
+      next: (formation: Formation) => {
+        this.formateurName = formation.formateurName;
+        this.formateurId = formation.formateurId;
+        this.formateurImage = formation.formateurImage?.startsWith('data:image')
+          ? formation.formateurImage
+          : `data:image/png;base64,${formation.formateurImage}`;
+        this.formationDescription = formation.description;
+        this.formationTitle = formation.title;
+        this.formationLoaded = true;
+        this.isFormateurDeCetteFormation = this.userId === formation.formateurId;
+
+        // ✅ Appel à fetchOperateurs déplacé ici
+        this.userService.getOperateursFiltrés(
+          formation.department,
+          formation.category,
+          formation.ligne
+        ).subscribe({
+          next: users => this.operateurs = users,
+          error: err => console.error('Erreur chargement opérateurs filtrés', err)
+        });
+
+      },
+      error: err => console.error('Erreur de chargement de la formation', err)
+    });
+  }
+
+
+  loadCourses(): void {
+    this.coursesLoading = true;
+    const start = performance.now(); // Pour mesurer le temps
+
+    this.courseService.getCoursesVisible(this.formationId, this.userId, this.userRole).subscribe({
+      next: data => {
+        this.courses = data;
+        const end = performance.now();
+        console.log(`⏱ Temps de chargement des cours : ${Math.round(end - start)} ms`);
+        this.coursesLoading = false;
+      },
+      error: err => {
+        console.error('Erreur chargement cours visibles', err);
+        this.coursesLoading = false;
+      }
+    });
+  }
+
+
+  onEditCourse(course: Course): void {
+    const file = this.selectedFileMap[course.id];
+    if (!file) {
+      this.courseService.updateCourse(course.id!, course.title, course.type).subscribe(() => {
+        this.editingCourseId = null;
+        alert("✅ Cours mis à jour sans changer de fichier !");
+      });
+      return;
+    }
+
+    this.courseService.updateCourseWithFile(course.id!, file, course.title, course.type).subscribe({
+      next: updated => {
+        Object.assign(course, updated);
+        this.editingCourseId = null;
+        alert("✅ Cours mis à jour !");
+      },
+      error: e => alert("❌ Erreur : " + e.message)
+    });
+  }
+
+  deleteCourse(courseId: number): void {
+    if (confirm('Voulez-vous vraiment supprimer ce cours ?')) {
+      this.courseService.delete(courseId).subscribe({
+        next: () => {
+          this.courses = this.courses.filter(c => c.id !== courseId);
+        },
+        error: err => {
+          console.error('Erreur de suppression', err);
+          alert("Erreur lors de la suppression du cours.");
+        }
+      });
+    }
+  }
+
+  markCourseAsViewed(courseId: number): void {
+    if (this.viewedCourses.has(courseId)) return;
+    this.viewedCourses.add(courseId);
+
+    this.courseService.recordRealAccess(courseId, this.userId).subscribe({
+      next: () => console.log(`✅ Cours ${courseId} marqué comme consulté.`),
+      error: err => console.error(`❌ Erreur enregistrement accès réel`, err)
+    });
+  }
+
+  toggleSelector(courseId: number): void {
+    this.showSelector[courseId] = !this.showSelector[courseId];
+    if (!this.selectedUsersByCourse[courseId]) {
+      this.selectedUsersByCourse[courseId] = new Set<number>();
+    }
+  }
+
+  toggleUserSelection(courseId: number, userId: number, isChecked: boolean): void {
+    const selected = this.selectedUsersByCourse[courseId] ?? new Set<number>();
+    this.selectedUsersByCourse[courseId] = selected;
+
+    if (isChecked) {
+      selected.add(userId);
+    } else {
+      selected.delete(userId);
+    }
+  }
+
+  redirectToCreateCourse(): void {
+    this.router.navigate(['/add-course'], {
+      queryParams: { formationId: this.formationId }
+    });
+  }
+
+  openAddCourseDialog(type: 'pdf' | 'video'): void {
+    this.router.navigate(['/create-course'], {
+      queryParams: {
+        formationId: this.formationId,
+        type: type
+      }
+    });
+  }
+
+  sanitize(html: string): SafeHtml {
+    return this.sanitizer.bypassSecurityTrustHtml(html);
+  }
+
+  extractFileName(url: string): string {
+    return url?.split('/').pop() ?? '';
+  }
+
+  toggleEditMode(): void {
+    this.isEditMode = !this.isEditMode;
+  }
+
+  exportCourses(): void {
+    console.log("Fonction d'export en cours...");
+  }
+
+  setActiveTab(tabId: string): void {
+    this.activeTab = tabId;
+  }
+
+  fetchOperateurs(): void {
+    this.formationService.getFormationDTOById(this.formationId).subscribe({
+      next: (formation: Formation) => {
+        this.userService.getOperateursFiltrés(
+          formation.department,
+          formation.category,
+          formation.ligne
+        ).subscribe({
+          next: users => this.operateurs = users,
+          error: err => console.error('Erreur chargement opérateurs filtrés', err)
+        });
+      },
+      error: err => console.error('Erreur de récupération de la formation', err)
+    });
+  }
+
+  toggleCourse(courseId: number): void {
+    this.expandedCourseId = this.expandedCourseId === courseId ? null : courseId;
+  }
+
+  hideCourseFromOthers(courseId: number): void {
+    console.log(`Cours ${courseId} caché sauf au formateur.`);
+    alert("Ce cours sera désormais visible uniquement par le formateur.");
+  }
+
+  openAccessDialog(courseId: number): void {
+    this.accessDialogCourseId = courseId;
+
+    this.courseService.getAccessUserIds(courseId).subscribe({
+      next: (userIds: number[]) => {
+        this.selectedUsersByCourse[courseId] = new Set(userIds);
+
+        const dialogRef = this.dialog.open(this.accessDialogTemplate, {
+          width: '400px',
+          data: {}
+        });
+
+        dialogRef.afterClosed().subscribe((result: Set<number>) => {
+          if (result) {
+            this.selectedUsersByCourse[courseId] = result;
+          }
+          this.accessDialogCourseId = null;
+        });
+      },
+      error: err => {
+        console.error('Erreur lors du chargement des accès existants', err);
+        alert("⚠️ Impossible de charger les accès existants.");
+      }
+    });
+  }
+
+  confirmSelection(): void {
+    const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
+    console.log("🟢 Accès à accorder :", { courseId: this.accessDialogCourseId, userIds });
+
+    this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
+      next: () => {
+        alert("✅ Accès accordé aux opérateurs !");
+        this.dialog.closeAll();
+      },
+      error: err => {
+        console.error("❌ Erreur de mise à jour des accès", err);
+        alert("Erreur lors de l’attribution des accès.");
+      }
+    });
+  }
+
+  onSelectionChange(event: any): void {
+    const selectedIds: number[] = event.source.selectedOptions.selected.map((option: any) => option.value);
+
+    if (this.accessDialogCourseId !== null) {
+      this.selectedUsersByCourse[this.accessDialogCourseId] = new Set(selectedIds);
+    }
+
+    console.log("🟢 Nouvelle sélection :", selectedIds);
+  }
+
+  toggleVisibility(course: Course): void {
+    this.courseService.toggleVisibility(course.id!).subscribe({
+      next: () => {
+        course.visibleByFormateurOnly = !course.visibleByFormateurOnly;
+
+        alert(
+          course.visibleByFormateurOnly
+            ? '👁️ Cours désormais visible uniquement par le formateur.'
+            : '👁️ Cours redevenu visible pour les opérateurs/cadres.'
+        );
+
+        this.loadCourses(); // ✅ Recharge propre
+      },
+      error: err => {
+        console.error("❌ Erreur changement visibilité", err);
+        alert("Erreur lors du changement de visibilité.");
+      }
+    });
+  }
+  showMembers = false;
+
+  loadFormationMembers(): void {
+    this.membersLoading = true;
+    this.formationService.getFormationMembers(this.formationId).subscribe({
+      next: members => {
+        this.formationMembers = members;
+        this.membersLoading = false;
+      },
+      error: err => {
+        console.error('Erreur chargement membres', err);
+        this.membersLoading = false;
+      }
+    });
+  }
+
+  toggleShowMembers(): void {
+    this.showMembers = !this.showMembers;
+  }
+
+
+
+}

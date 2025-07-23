@@ -1,0 +1,79 @@
+<form [formGroup]="formationForm" (ngSubmit)="onSubmit()" class="card p-4 shadow-sm border-0 bg-light">
+  <h4 class="mb-4 fw-semibold text-dark">Create a New Training</h4>
+
+  <!-- SECTION: Title + Description -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <label for="title" class="form-label fw-medium">Title <span class="text-danger">*</span></label>
+      <input formControlName="title" type="text" class="form-control" id="title" placeholder="Training Title" />
+    </div>
+    <div class="col-md-6">
+      <label for="description" class="form-label fw-medium">Description</label>
+      <textarea formControlName="description" class="form-control" id="description" rows="2" placeholder="Optional summary..."></textarea>
+    </div>
+  </div>
+
+  <!-- SECTION: Department + Category -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <label for="department" class="form-label fw-medium">Department</label>
+      <select formControlName="department" id="department" class="form-select">
+        <option [ngValue]="null" disabled hidden>Select a department</option>
+        <option *ngFor="let d of departements" [ngValue]="d">{{ d }}</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label for="category" class="form-label fw-medium">Category</label>
+      <select formControlName="category" id="category" class="form-select">
+        <option [ngValue]="null" disabled hidden>Select a category</option>
+        <option *ngFor="let c of categories" [ngValue]="c">{{ c }}</option>
+      </select>
+    </div>
+    <div *ngIf="shouldShowLigneField()" class="col-md-12 mt-3">
+      <label for="ligne" class="form-label fw-medium">Production Line <span class="text-danger">*</span></label>
+      <input formControlName="ligne" type="text" class="form-control" id="ligne" placeholder="e.g. Ligne CMS" />
+    </div>
+  </div>
+
+  <!-- SECTION: Trainer + Image -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <label for="formateurId" class="form-label fw-medium">Trainer / Manager</label>
+      <select formControlName="formateurId" id="formateurId" class="form-select">
+        <option [ngValue]="null" disabled hidden>Select a trainer</option>
+        <optgroup label="Formateurs">
+          <option *ngFor="let f of formateurs" [value]="f.id">{{ f.name }}</option>
+        </optgroup>
+        <optgroup label="Cadres">
+          <option *ngFor="let c of cadres" [value]="c.id">{{ c.name }}</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label for="image" class="form-label fw-medium">Upload Image </label>
+      <input type="file" id="image" class="form-control" (change)="onFileSelected($event)" />
+    </div>
+  </div>
+
+  <!-- SECTION: Visibility -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <label class="form-label fw-medium">Visible To Roles</label>
+      <div class="d-flex flex-wrap gap-3 mt-2">
+        <div *ngFor="let role of userRoles" class="form-check">
+          <input class="form-check-input" type="checkbox"
+                 [checked]="isRoleSelected(role)"
+                 (change)="onToggleRole(role, $event)" />
+          <label class="form-check-label">{{ role }}</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="d-flex justify-content-end">
+    <button type="submit" class="btn btn-primary px-4" [disabled]="formationForm.invalid">
+      Create Training
+    </button>
+  </div>
+</form>

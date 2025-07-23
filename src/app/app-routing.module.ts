@@ -1,0 +1,43 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
+import { LoginComponent } from './login/login.component';
+import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
+import { SignupComponent } from './signup/signup.component';
+import { CadreComponent } from './dashboard/cadre/cadre.component';
+import { OperateurComponent } from './dashboard/operateur/operateur.component';
+import { CreateFormationComponent } from './create-formation/create-formation.component';
+import { MyCoursesComponent } from './my-courses/my-courses.component';
+import { FormationDetailsComponent } from './formation-details/formation-details.component';
+import { AddCourseComponent } from './add-course/add-course.component';
+import {FormationsComponent} from "./formations/formations.component";
+import {AuthGuard} from "./auth.guard";
+
+
+
+const routes: Routes = [
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent },
+  { path: 'signup', component: SignupComponent },
+  { path: 'home', component: HomeComponent },
+  { path: 'forgot-password', component: ForgotPasswordComponent },
+  { path: 'formation', component: FormationsComponent },
+  { path: 'create-formation', component: CreateFormationComponent },
+  { path: 'formation/:id', component: FormationDetailsComponent },
+  { path: 'add-course', component: AddCourseComponent },
+  { path: 'my-courses', component: MyCoursesComponent },
+  {
+    path: 'admin',
+    loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),
+    canActivate: [AuthGuard],
+    data: { roles: ['ADMIN'] }
+  },
+];
+
+
+
+@NgModule({
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule]
+})
+export class AppRoutingModule {}
