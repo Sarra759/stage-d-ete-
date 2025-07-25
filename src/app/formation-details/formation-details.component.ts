@@ -9,6 +9,7 @@ import { Course } from '../models/course';
 import { FormationService } from '../services/formation.service';
 import { Formation } from '../models/formation';
 import { UserService } from '../services/user-service.service';
+import {Section, SectionService} from "../services/section.service";
 
 @Component({
   selector: 'app-formation-details',
@@ -49,6 +50,11 @@ export class FormationDetailsComponent implements OnInit {
 
   expandedCourseId: number | null = null;
 
+
+  sections: Section[] = [];
+  newSectionTitle: string = '';
+  editingSectionId: number | null = null;
+  coursesBySection: { [key: number]: Course[] } = {};
   constructor(
     private route: ActivatedRoute,
     private courseService: CourseService,
@@ -56,6 +62,8 @@ export class FormationDetailsComponent implements OnInit {
     private userService: UserService,
     private sanitizer: DomSanitizer,
     private dialog: MatDialog,
+    private sectionService: SectionService,
+
     private router: Router
   ) {}
 
@@ -66,7 +74,9 @@ export class FormationDetailsComponent implements OnInit {
 
     this.loadFormationDetails();
     this.loadCourses();
-    this.loadFormationMembers(); // ✅ Ajoute cette ligne
+    this.loadFormationMembers();
+    this.loadSections();
+// ✅ Ajoute cette ligne
 
   }
   loadFormationDetails(): void {
@@ -116,6 +126,14 @@ export class FormationDetailsComponent implements OnInit {
     });
   }
 
+  toggleSection(sectionId: number): void {
+    const isCurrentlyExpanded = this.expandedSections[sectionId];
+    this.expandedSections = {}; // Ferme toutes
+    if (!isCurrentlyExpanded) {
+      this.expandedSections[sectionId] = true; // Ouvre celle cliquée
+    }
+  }
+  expandedSections: { [key: number]: boolean } = {};
 
   onEditCourse(course: Course): void {
     const file = this.selectedFileMap[course.id];
@@ -230,6 +248,27 @@ export class FormationDetailsComponent implements OnInit {
     });
   }
 
+  loadSections(): void {
+    this.sectionService.getSectionsByFormation(this.formationId).subscribe({
+      next: (data: Section[]) => {
+        this.sections = data;
+        this.groupCoursesBySection();
+      },
+      error: (err) => console.error('Erreur de chargement des sections', err)
+    });
+  }
+
+
+  groupCoursesBySection(): void {
+    this.coursesBySection = {};
+    for (const course of this.courses) {
+      const sectionId = course.sectionId || 0;
+      if (!this.coursesBySection[sectionId]) {
+        this.coursesBySection[sectionId] = [];
+      }
+      this.coursesBySection[sectionId].push(course);
+    }
+  }
   toggleCourse(courseId: number): void {
     this.expandedCourseId = this.expandedCourseId === courseId ? null : courseId;
   }
@@ -330,6 +369,8 @@ export class FormationDetailsComponent implements OnInit {
     this.showMembers = !this.showMembers;
   }
 
-
+  hasCourses(sectionId: number): boolean {
+    return !!this.coursesBySection?.[sectionId]?.length;
+  }
 
 }

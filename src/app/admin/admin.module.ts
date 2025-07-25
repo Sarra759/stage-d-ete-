@@ -19,6 +19,7 @@ import { AdminaddformationComponent } from './adminaddformation/adminaddformatio
 import {OperatorAccessCalendarComponent} from "./operator-access-calendar/operator-access-calendar.component";
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ScheduleModule,RecurrenceEditorModule,DayService,WeekService,MonthService,MonthAgendaService} from "@syncfusion/ej2-angular-schedule";
+import { EditFormationModalComponent } from './edit-formation-modal/edit-formation-modal/edit-formation-modal.component';
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -32,7 +33,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     AdminFormationDetailsComponent,
     AdminaddCourseComponent,
     AdminaddformationComponent,
-    OperatorAccessCalendarComponent
+    OperatorAccessCalendarComponent,
+    EditFormationModalComponent
   ],
   imports: [
     CommonModule,

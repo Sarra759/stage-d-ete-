@@ -193,10 +193,6 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
-
-
-
-
   goToDetails(id?: number): void {
     if (id) this.router.navigate(['/admin/formation', id]);
   }

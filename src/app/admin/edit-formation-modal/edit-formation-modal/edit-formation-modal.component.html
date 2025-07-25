@@ -1,0 +1,81 @@
+<div class="container mt-4" *ngIf="form">
+  <h3>Modifier la formation</h3>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+
+    <!-- Titre -->
+    <div class="mb-3">
+      <label class="form-label">Titre</label>
+      <input class="form-control" formControlName="title">
+    </div>
+
+    <!-- Description -->
+    <div class="mb-3">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" rows="3" formControlName="description"></textarea>
+    </div>
+
+    <!-- Département -->
+    <div class="mb-3">
+      <label class="form-label">Département</label>
+      <select class="form-select" formControlName="department">
+        <option *ngFor="let d of departements" [ngValue]="d">{{ d }}</option>
+      </select>
+    </div>
+
+    <!-- Catégorie -->
+    <div class="mb-3">
+      <label class="form-label">Catégorie</label>
+      <select class="form-select" formControlName="category">
+        <option *ngFor="let c of categories" [ngValue]="c">{{ c }}</option>
+      </select>
+    </div>
+
+    <!-- Ligne de production -->
+    <div class="mb-3" *ngIf="form.get('department')?.value === 'PRODUCTION' &&
+                        (form.get('category')?.value === 'CMS' || form.get('category')?.value === 'ASSEMBLAGE')">
+      <label class="form-label">Ligne</label>
+      <input class="form-control" type="text" formControlName="ligne" placeholder="ex: Ligne CMS 1">
+    </div>
+
+
+    <!-- Visibilité par rôle -->
+    <div class="mb-3">
+      <label class="form-label">Visibilité</label><br>
+      <label *ngFor="let r of roles" class="me-3">
+        <input
+          type="checkbox"
+          [checked]="form?.value?.visibleTo?.includes(r)"
+          (change)="onToggleRole(r, $event)">
+        {{ r }}
+      </label>
+    </div>
+
+
+    <!-- Formateur (Cadre ou Formateur) -->
+    <div class="mb-3">
+      <label class="form-label">Formateur / Cadre</label>
+      <select class="form-select" formControlName="formateurId">
+        <option [ngValue]="null" disabled hidden>-- Sélectionner un formateur --</option>
+        <optgroup label="Formateurs">
+          <ng-container *ngFor="let f of formateurs">
+            <option *ngIf="f.role === 'Formateur'" [value]="f.id">{{ f.name }}</option>
+          </ng-container>
+        </optgroup>
+
+        <optgroup label="Cadres">
+          <ng-container *ngFor="let f of formateurs">
+            <option *ngIf="f.role === 'Cadre'" [value]="f.id">{{ f.name }}</option>
+          </ng-container>
+        </optgroup>
+
+      </select>
+    </div>
+
+
+    <!-- Boutons -->
+    <button class="btn btn-success me-2" type="submit" [disabled]="form.invalid">✅ Enregistrer</button>
+    <button class="btn btn-secondary" type="button" (click)="router.navigate(['/admin/dashboard'])">❌ Annuler</button>
+
+  </form>
+</div>

@@ -17,20 +17,20 @@ export class AdminFormationDetailsComponent implements OnInit {
   formateurName: string = '';
   userId!: number;
   userRole: string = '';
+
+  editingCourseId: number | null = null;
+  selectedFileMap: { [courseId: number]: File } = {};
+  isEditMode: boolean = false;
   sections: Section[] = [];
   newSectionTitle: string = '';
   editingSectionId: number | null = null;
   coursesBySection: { [key: number]: Course[] } = {};
-  expandedSections: { [key: number]: boolean } = {};
-  editingCourseId: number | null = null;
-  selectedFileMap: { [courseId: number]: File } = {};
-  isEditMode: boolean = false;
-
   constructor(
     private route: ActivatedRoute,
     private courseService: CourseService,
     private formationService: FormationService,
     private sanitizer: DomSanitizer,
+    private sectionService: SectionService,
     private router: Router
   ) {}
 
@@ -45,6 +45,7 @@ export class AdminFormationDetailsComponent implements OnInit {
       this.router.navigate(['/unauthorized']);  // ou une autre page
       return;
     }
+    this.loadSections();
     this.loadCourses();
   }
 
@@ -58,61 +59,69 @@ export class AdminFormationDetailsComponent implements OnInit {
       error: (err) => console.error('Erreur de chargement des cours', err)
     });
   }
-
+  loadSections(): void {
+    this.sectionService.getSectionsByFormation(this.formationId).subscribe({
+      next: (data: Section[]) => {
+        this.sections = data;
+        this.groupCoursesBySection();
+      },
+      error: (err) => console.error('Erreur de chargement des sections', err)
+    });
+  }
 
   extractFileName(url: string): string {
     if (!url) return '';
     return url.split('/').pop()!;
   }
-
-  groupCoursesBySection(): void {
-    const previousExpanded = { ...this.expandedSections }; // Sauvegarde des états
-
-    this.coursesBySection = {};
-
-    for (const course of this.courses) {
-      // ✅ Ne pas inclure les cours sans sectionId valide
-      if (!course.sectionId) continue;
-
-      const sectionId = course.sectionId;
-      if (!this.coursesBySection[sectionId]) {
-        this.coursesBySection[sectionId] = [];
-      }
-      this.coursesBySection[sectionId].push(course);
-    }
-
-    // ✅ Initialiser les sections comme fermées par défaut si pas encore dans le tableau
-    this.sections.forEach(section => {
-      if (!(section.id in previousExpanded)) {
-        previousExpanded[section.id] = false;
-      }
-    });
-
-    this.expandedSections = previousExpanded;
-  }
-
-  // 🔽 Sections
-
-
-  hasCourses(sectionId: number): boolean {
-    return !!this.coursesBySection?.[sectionId]?.length;
-  }
-
   expandedCourseId: number | null = null;
 
   toggleCourse(courseId: number): void {
     this.expandedCourseId = this.expandedCourseId === courseId ? null : courseId;
   }
 
+  addSection(): void {
+    if (!this.newSectionTitle.trim()) return;
+    this.sectionService.createSection(this.formationId, { title: this.newSectionTitle }).subscribe(section => {
+      this.sections.push(section);
+      this.newSectionTitle = '';
+      this.coursesBySection[section.id] = [];
+    });
+  }
+  startEditSection(sectionId: number) {
+    this.editingSectionId = sectionId;
+  }
+  saveSectionTitle(section: Section) {
+    this.sectionService.updateSection(section.id, section.title).subscribe(updated => {
+      section.title = updated.title;
+      this.editingSectionId = null;
+    });
+  }
 
+  deleteSection(sectionId: number) {
+    if (confirm("Supprimer cette section ?")) {
+      this.sectionService.deleteSection(sectionId).subscribe(() => {
+        this.sections = this.sections.filter(s => s.id !== sectionId);
+        delete this.coursesBySection[sectionId];
+      });
+    }
+  }
+  expandedSections: { [key: number]: boolean } = {};
 
-
+  toggleSection(sectionId: number): void {
+    const isCurrentlyExpanded = this.expandedSections[sectionId];
+    this.expandedSections = {}; // Ferme toutes
+    if (!isCurrentlyExpanded) {
+      this.expandedSections[sectionId] = true; // Ouvre celle cliquée
+    }
+  }
 
   // 🔽 Cours
-  redirectToCreateCourse(): void {
+  redirectToCreateCourse(sectionId: number): void {
     this.router.navigate(['/admin/adminadd-course'], {
       queryParams: {
         formationId: this.formationId,
+        sectionId: sectionId
+
       }
     });
   }
@@ -184,6 +193,16 @@ export class AdminFormationDetailsComponent implements OnInit {
     }
   }
 
+  groupCoursesBySection(): void {
+    this.coursesBySection = {};
+    for (const course of this.courses) {
+      const sectionId = course.sectionId || 0;
+      if (!this.coursesBySection[sectionId]) {
+        this.coursesBySection[sectionId] = [];
+      }
+      this.coursesBySection[sectionId].push(course);
+    }
+  }
   toggleEditMode(): void {
     this.isEditMode = !this.isEditMode;
   }
@@ -193,6 +212,8 @@ export class AdminFormationDetailsComponent implements OnInit {
   }
 
 
-
+  hasCourses(sectionId: number): boolean {
+    return !!this.coursesBySection?.[sectionId]?.length;
+  }
 
 }

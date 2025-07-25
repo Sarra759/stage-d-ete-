@@ -10,7 +10,8 @@ import { ActivatedRoute, Router } from "@angular/router";
 export class AdminaddCourseComponent {
   course = {
     title: '',
-    type: ''
+    type: '',
+    sectionId: 0 // ✅ ajoute ça ici
   };
   selectedFile: File | null = null;
   formationId!: number;
@@ -24,6 +25,8 @@ export class AdminaddCourseComponent {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.formationId = +params['formationId'];
+      this.course.sectionId = +params['sectionId']; // ✅ récupère sectionId aussi
+
     });
   }
 
@@ -39,6 +42,7 @@ export class AdminaddCourseComponent {
 
     formData.append("title", this.course.title);
     formData.append("type", this.course.type);
+    formData.append("sectionId", this.course.sectionId.toString()); // ✅ important
 
     this.http.post(`http://localhost:8088/api/courses/formation/${this.formationId}/upload`, formData)
       .subscribe(() => {
