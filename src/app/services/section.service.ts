@@ -6,6 +6,8 @@ export interface Section {
   id: number;
   title: string;
   formationId?: number;
+  quiz?: any; // 👈 ajoute cette ligne pour indiquer que "quiz" peut exister
+
 }
 
 @Injectable({ providedIn: 'root' })

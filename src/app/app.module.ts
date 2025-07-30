@@ -6,6 +6,7 @@ import { NgForOf, NgIf } from '@angular/common';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 // Composants principaux
 import { LoginComponent } from './login/login.component';
@@ -31,6 +32,10 @@ import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
+import  {MatToolbarModule} from '@angular/material/toolbar';
+
 
 import { FormsModule } from '@angular/forms';
 export function HttpLoaderFactory(http: HttpClient) {
@@ -41,7 +46,6 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatBadgeModule } from '@angular/material/badge';
@@ -50,11 +54,17 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatGridListModule } from '@angular/material/grid-list';
 import {AuthGuard} from "./auth.guard";
 import {MatTabsModule} from "@angular/material/tabs";
-import {MatInputModule} from "@angular/material/input";
 import {FilterPipe} from "./filter.pipe";
 import {MatMenuModule} from "@angular/material/menu";
 import { ScheduleModule, RecurrenceEditorModule } from '@syncfusion/ej2-angular-schedule';
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {MatOptionModule} from "@angular/material/core";
+import {MatSelectModule} from "@angular/material/select";
+import { NavbarComponent } from './navbar/navbar/navbar.component';
+import { AddQuizComponent } from './add-quiz/add-quiz.component';
+import { UpdateQuizComponent } from './update-quiz/update-quiz.component';
+import { ViewQuestionsComponent } from './view-questions/view-questions.component';
+import { AddQuestionComponent } from './add-question/add-question.component';
 
 @NgModule({
   declarations: [
@@ -77,7 +87,12 @@ import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
     StudentsComponent,
     SettingsComponent,
     FormationsComponent,
-    FilterPipe
+    FilterPipe,
+    NavbarComponent,
+    AddQuizComponent,
+    UpdateQuizComponent,
+    ViewQuestionsComponent,
+    AddQuestionComponent
   ],
   imports: [
     BrowserModule,
@@ -89,8 +104,8 @@ import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
     NgForOf,
     NgIf,
     MatDialogModule,
-
-
+    MatSnackBarModule,
+    MatSlideToggleModule,
     // ✅ Material modules
     MatSidenavModule,
     MatListModule,
@@ -108,8 +123,8 @@ import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
     MatFormFieldModule,
     MatInputModule,
     MatListModule,
-    MatIconModule,
     FormsModule,
+    MatIconModule,
     NgIf,
     ReactiveFormsModule,
     HttpClientModule,
@@ -124,7 +139,7 @@ import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
     MatTabsModule,
     MatInputModule,
     MatMenuModule,
-    ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule,
+    ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule,
   ],
   providers: [AuthGuard],
   bootstrap: [AppComponent]

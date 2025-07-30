@@ -1,22 +1,47 @@
+/* Reset global */
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Conteneur principal */
 .admin-container {
   display: flex;
   min-height: 100vh;
-  background-color: #f9fafe;
 }
 
-/* Supprimer complètement cette règle */
-.admin-content.with-sidebar {
-  /* ❌ À supprimer */
-  /* margin-left: 250px; */
+/* Sidebar (déjà positionnée en fixed dans sidebar CSS) */
+.admin-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 260px;
+  height: 100vh;
+  z-index: 1000;
 }
 
-app-sidebar {
-  width: 220px; /* ou 250px si tu veux l'augmenter */
-  flex-shrink: 0;
-}
-
+/* Contenu */
 .admin-content {
+  margin-left: 260px; /* 💡 IMPORTANT : même largeur que la sidebar */
   flex: 1;
-  padding: 2rem;
-  background-color: #fff;
+  padding: 20px;
+  overflow-y: auto;
+  background-color: #f9fafb;
+}
+
+/* Reset éléments */
+h1, h2, h3, p, ul {
+  margin: 0;
+  padding: 0;
+}
+
+/* Composant dashboard */
+app-dashboard {
+  display: block;
+  width: 100%;
+}
+
+main.main-content {
+  padding: 0 !important;
+  margin: 0 !important;
 }

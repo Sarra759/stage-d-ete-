@@ -12,6 +12,10 @@ import { FormationDetailsComponent } from './formation-details/formation-details
 import { AddCourseComponent } from './add-course/add-course.component';
 import {FormationsComponent} from "./formations/formations.component";
 import {AuthGuard} from "./auth.guard";
+import {AddQuizComponent} from "./add-quiz/add-quiz.component";
+import {UpdateQuizComponent} from "./update-quiz/update-quiz.component";
+import {ViewQuestionsComponent} from "./view-questions/view-questions.component";
+import {AddQuestionComponent} from "./add-question/add-question.component";
 
 
 
@@ -26,6 +30,12 @@ const routes: Routes = [
   { path: 'formation/:id', component: FormationDetailsComponent },
   { path: 'add-course', component: AddCourseComponent },
   { path: 'my-courses', component: MyCoursesComponent },
+  { path: 'quizzes/:id', component: AddQuizComponent },
+  { path: 'quiz/:qid', component: UpdateQuizComponent },
+  { path: 'view-questions/:qid/:title', component: ViewQuestionsComponent },
+  { path: 'add-question/:qid', component: AddQuestionComponent },
+
+
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),

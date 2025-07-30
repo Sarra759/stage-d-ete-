@@ -1,0 +1,79 @@
+<button mat-button (click)="goBack()" style="margin-bottom: 10px;">
+  <mat-icon>arrow_back</mat-icon>
+  Back to training
+</button>
+<mat-card>
+  <h1>Add New Quiz</h1>
+  <div class="row">
+    <div class='col-md-10 offset-md-1'>
+      <form>
+        <mat-form-field class="w100" appearance="fill">
+          <mat-label>Enter Title</mat-label>
+          <input
+            [(ngModel)]="quizData.title"
+            type="text" name="title" placeholder="Enter Quiz Title" matInput>
+        </mat-form-field>
+        <mat-form-field class="w100" appearance="fill">
+          <mat-label>Enter Description</mat-label>
+          <textarea
+            [(ngModel)]="quizData.description"
+            name="description" placeholder="Enter Quiz Description" matInput rows="2"></textarea>
+        </mat-form-field>
+        <div class="row">
+          <div class="col-md-6">
+            <mat-form-field class="w100" appearance="fill">
+              <mat-label>Maximum Marks</mat-label>
+              <input
+
+                [(ngModel)]="quizData.maxMarks"
+
+                type="text" name="maxMarks" matInput>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6">
+            <mat-form-field class="w100" appearance="fill">
+              <mat-label>Number of Questions</mat-label>
+              <input
+                [(ngModel)]="quizData.numberOfQuestions"
+
+
+                type="text" name="numberOfQuestions" matInput>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <mat-slide-toggle
+name="active"
+          [(ngModel)]="quizData.active"
+          class="mt20"
+          [ngStyle]="{
+    'color': '#ff9800'
+  }">
+          Publish Status
+        </mat-slide-toggle>
+
+        <br />
+        <br>
+        <!-- Category select -->
+        <mat-form-field appearance="fill" class="mt20 w100">
+          <mat-label>Sélectionner une section</mat-label>
+          <mat-select [(ngModel)]="quizData.sectionId"  name="sectionId">
+            <mat-option *ngFor="let s of sections" [value]="s.id">
+              {{ s.title }}
+            </mat-option>
+
+          </mat-select>
+        </mat-form-field>
+        <button mat-raised-button type="button"
+                style="background-color: #ff9800; color: white;"
+                (click)="submitQuiz()">
+          Add
+        </button>
+
+
+
+      </form>
+    </div>
+  </div>
+</mat-card>

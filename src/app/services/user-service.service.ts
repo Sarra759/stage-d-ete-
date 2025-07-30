@@ -182,5 +182,9 @@ export class UserService {
     return this.http.get<number>(`${this.baseUrl}/cadres/count`);
   }
 
+  getUserById(id: number): Observable<User> {
+    return this.http.get<User>(`${this.baseUrl}/users/${id}`);
+  }
+
 
 }

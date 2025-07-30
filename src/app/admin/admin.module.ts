@@ -5,6 +5,7 @@ import { AdminRoutingModule } from './admin-routing.module';
 import { AdminComponent } from './admin.component';
 import { AdminDashboardComponent } from './dashboard/admin-dashboard/admin-dashboard.component';
 import { SidebarComponent } from './sidebar/sidebar.component';
+import { MatTableModule } from '@angular/material/table';
 
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
@@ -20,6 +21,10 @@ import {OperatorAccessCalendarComponent} from "./operator-access-calendar/operat
 import { FullCalendarModule } from '@fullcalendar/angular';
 import {ScheduleModule,RecurrenceEditorModule,DayService,WeekService,MonthService,MonthAgendaService} from "@syncfusion/ej2-angular-schedule";
 import { EditFormationModalComponent } from './edit-formation-modal/edit-formation-modal/edit-formation-modal.component';
+import {MatListModule} from "@angular/material/list";
+import {MatCardModule} from "@angular/material/card";
+import { ProfilComponent } from './profil/profil.component';
+import {MatMenuModule} from "@angular/material/menu";
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -34,14 +39,16 @@ export function HttpLoaderFactory(http: HttpClient) {
     AdminaddCourseComponent,
     AdminaddformationComponent,
     OperatorAccessCalendarComponent,
-    EditFormationModalComponent
+    EditFormationModalComponent,
+    ProfilComponent
   ],
   imports: [
     CommonModule,
     AdminRoutingModule,
     HttpClientModule,
     FullCalendarModule,
-    ScheduleModule,RecurrenceEditorModule,
+    ScheduleModule, RecurrenceEditorModule,
+    MatTableModule,
 
     TranslateModule.forRoot({
       loader: {
@@ -56,7 +63,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     FormsModule,
     NgForOf,
     NgIf,
-    ReactiveFormsModule
+    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule
 
   ],
   providers:[DayService,WeekService,MonthService,MonthAgendaService],

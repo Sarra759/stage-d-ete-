@@ -36,7 +36,7 @@
                class="form-control shadow-sm"
                placeholder="Enter line name"
                [(ngModel)]="selectedLigne"
-               (input)="filterFormations()" />
+               (input)="filterFormations()"/>
 
       </div>
     </div>
@@ -59,8 +59,9 @@
 
         <!-- Image with Overlay Buttons -->
         <div class="position-relative">
-          <img [src]="formation.imageBase64.startsWith('data:image') ? formation.imageBase64 : 'data:image/png;base64,' + formation.imageBase64"
-               class="card-img-top" style="height: 200px; object-fit: cover;" alt="Formation image" />
+          <img
+            [src]="formation.imageBase64.startsWith('data:image') ? formation.imageBase64 : 'data:image/png;base64,' + formation.imageBase64"
+            class="card-img-top" style="height: 200px; object-fit: cover;" alt="Formation image"/>
 
           <!-- Overlay Join Button -->
           <div class="position-absolute bottom-0 w-100 d-flex justify-content-center bg-gradient p-2"

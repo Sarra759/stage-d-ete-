@@ -223,3 +223,15 @@ button:hover {
   font-size: 28px;
   color: white;
 }
+.avatar-icon {
+  width: 70px;
+  height: 70px;
+  background-color: #e0e0e0;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28px;
+  color: #555;
+  margin: 0 auto 20px;
+}

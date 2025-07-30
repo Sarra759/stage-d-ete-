@@ -1,0 +1,55 @@
+<mat-card class="quiz-update-card"*ngIf="quizLoaded">
+  <h1>Update Quiz</h1>
+  <form>
+    <mat-form-field class="w100" appearance="fill">
+      <mat-label>Enter Title</mat-label>
+      <input [(ngModel)]="quiz.title" name="title" matInput placeholder="Quiz Title" />
+    </mat-form-field>
+
+    <mat-form-field class="w100" appearance="fill">
+      <mat-label>Enter Description</mat-label>
+      <textarea [(ngModel)]="quiz.description" name="description" matInput rows="3"></textarea>
+    </mat-form-field>
+
+    <div class="row">
+      <div class="col-md-6">
+        <mat-form-field class="w100" appearance="fill">
+          <mat-label>Maximum Marks</mat-label>
+          <input [(ngModel)]="quiz.maxMarks" name="maxMarks" matInput />
+        </mat-form-field>
+      </div>
+      <div class="col-md-6">
+        <mat-form-field class="w100" appearance="fill">
+          <mat-label>Number of Questions</mat-label>
+          <input [(ngModel)]="quiz.numberOfQuestions" name="numberOfQuestions" matInput />
+        </mat-form-field>
+        <mat-slide-toggle class="mt20" [(ngModel)]="quiz.active" name="active">
+          Publish Status
+        </mat-slide-toggle>
+        <mat-form-field appearance="fill" class="w100 mt20">
+          <mat-label>Sélectionner une section</mat-label>
+          <mat-select [(ngModel)]="selectedSectionId" name="sectionId">
+            <mat-option *ngFor="let s of sections" [value]="s.id">
+              {{ s.title }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+
+      </div>
+    </div>
+
+
+
+    <!-- 🔽 Ajoute ici le select section si nécessaire -->
+
+    <button mat-raised-button type="button"
+            style="background-color: #ff9800; color: white;"
+            (click)="updateQuiz()">
+      Save Quiz
+    </button>
+
+  </form>
+</mat-card>
+<mat-spinner *ngIf="!quizLoaded" diameter="40" style="margin: auto; display: block;"></mat-spinner>
+

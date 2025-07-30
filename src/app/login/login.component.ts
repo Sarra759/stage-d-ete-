@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserService, LoginRequest, LoginResponse } from '../services/user-service.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-login',
@@ -15,14 +16,12 @@ export class LoginComponent {
   loginmsg: string = '';
   loggedIn: boolean = false;
   loggedOut: boolean = true;
-
   constructor(private router: Router, private userService: UserService) {
     this.loginForm = new FormGroup({
       email: new FormControl('', [Validators.required, Validators.email]),
       password: new FormControl('', [Validators.required]),
     });
   }
-
   login() {
     if (this.loginForm.valid) {
       const request = this.loginForm.value;
@@ -31,6 +30,13 @@ export class LoginComponent {
         (data: LoginResponse) => {
           console.log("Utilisateur connecté :", data);
           this.successlogin = true;
+          Swal.fire({
+            icon: 'success',
+            title: 'Login Successful',
+            text: 'You have been logged in successfully!',
+            timer: 2000,
+            showConfirmButton: false
+          });
           this.alert2 = "alert-success";
           this.loginmsg = data.message;
 
@@ -72,24 +78,35 @@ export class LoginComponent {
           this.successlogin = true;
           this.alert2 = "alert-danger";
 
-          if (error.status === 403) {
-            this.loginmsg = "Votre compte est banni.";
-          } else if (error.status === 401) {
-            this.loginmsg = "Mot de passe incorrect.";
-          } else if (error.status === 400) {
-            this.loginmsg = error.error || "Utilisateur non trouvé.";
-          } else {
-            this.loginmsg = "Une erreur est survenue. Veuillez réessayer.";
+          if (error.status === 401) {
+            Swal.fire({
+              icon: 'error',
+              title: 'Login Error',
+              text: 'Incorrect password.'
+            });
+          } else if (error.status === 404) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'User not found',
+              text: 'No account found with this email.'
+            });
+          }else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Server Error',
+              text: 'Unable to connect to the server. Please try again later.'
+            });
           }
         }
       );
     } else {
-      this.successlogin = true;
-      this.alert2 = "alert-danger";
-      this.loginmsg = "Veuillez remplir correctement tous les champs.";
+      Swal.fire({
+        icon: 'warning',
+        title: 'Form Incomplete',
+        text: 'Please fill in all the fields correctly.',
+      });
     }
   }
-
   logout() {
     this.loggedIn = false;
     this.loggedOut = true;

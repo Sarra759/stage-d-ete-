@@ -10,6 +10,8 @@ import { FormationService } from '../services/formation.service';
 import { Formation } from '../models/formation';
 import { UserService } from '../services/user-service.service';
 import {Section, SectionService} from "../services/section.service";
+import {Quiz, QuizService} from "../services/quiz.service";
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-formation-details',
@@ -18,7 +20,6 @@ import {Section, SectionService} from "../services/section.service";
 })
 export class FormationDetailsComponent implements OnInit {
   @ViewChild('accessDialog') accessDialogTemplate!: TemplateRef<any>;
-
   formationId!: number;
   userId!: number;
   userRole: string = '';
@@ -41,12 +42,15 @@ export class FormationDetailsComponent implements OnInit {
   accessDialogCourseId: number | null = null;
   coursesLoading = false;
   membersLoading = false;
+  selectedSectionId: number | null = null;
 
   operateurs: any[] = [];
   showSelector: Record<number, boolean> = {};
   selectedUsersByCourse: Record<number, Set<number>> = {};
 
   formationMembers: { id: number; name: string; email: string; role: string }[] = [];
+  quizzes: Quiz[] = [];
+  formation!: Formation; // ✅ Ajoute cette ligne
 
   expandedCourseId: number | null = null;
 
@@ -62,6 +66,7 @@ export class FormationDetailsComponent implements OnInit {
     private userService: UserService,
     private sanitizer: DomSanitizer,
     private dialog: MatDialog,
+    private quizService: QuizService,
     private sectionService: SectionService,
 
     private router: Router
@@ -76,12 +81,16 @@ export class FormationDetailsComponent implements OnInit {
     this.loadCourses();
     this.loadFormationMembers();
     this.loadSections();
+    this.loadQuizzes();
+
 // ✅ Ajoute cette ligne
 
   }
   loadFormationDetails(): void {
     this.formationService.getFormationDTOById(this.formationId).subscribe({
       next: (formation: Formation) => {
+        this.formation = formation; // ✅ Stocke la formation complète ici
+
         this.formateurName = formation.formateurName;
         this.formateurId = formation.formateurId;
         this.formateurImage = formation.formateurImage?.startsWith('data:image')
@@ -110,13 +119,11 @@ export class FormationDetailsComponent implements OnInit {
 
   loadCourses(): void {
     this.coursesLoading = true;
-    const start = performance.now(); // Pour mesurer le temps
 
     this.courseService.getCoursesVisible(this.formationId, this.userId, this.userRole).subscribe({
       next: data => {
         this.courses = data;
-        const end = performance.now();
-        console.log(`⏱ Temps de chargement des cours : ${Math.round(end - start)} ms`);
+        this.groupCoursesBySection(); // ✅ Regroupe les cours dans les sections après chargement
         this.coursesLoading = false;
       },
       error: err => {
@@ -371,6 +378,48 @@ export class FormationDetailsComponent implements OnInit {
 
   hasCourses(sectionId: number): boolean {
     return !!this.coursesBySection?.[sectionId]?.length;
+  }
+
+  goToAddQuiz(): void {
+    this.router.navigate(['/quizzes', this.formationId]);
+  }
+
+  loadQuizzes() {
+    this.quizService.getQuizzesByFormation(this.formationId).subscribe(data => {
+      console.log("🎯 Quizzes reçus du backend :", data); // <-- ajoute ceci
+      this.quizzes = data;
+    });
+  }
+
+  deleteQuiz(qId?: number): void {
+    if (qId === undefined) {
+      console.warn("Quiz without ID, deletion ignored.");
+      return;
+    }
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'This quiz will be permanently deleted.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.quizService.deleteQuiz(qId).subscribe({
+          next: () => {
+            this.quizzes = this.quizzes.filter(q => q.qid !== qId);
+            Swal.fire('Deleted!', 'The quiz has been successfully deleted.', 'success');
+          },
+          error: (err) => {
+            console.error("Quiz deletion error:", err);
+            Swal.fire('Error', 'Unable to delete the quiz.', 'error');
+          }
+        });
+      }
+    });
   }
 
 }

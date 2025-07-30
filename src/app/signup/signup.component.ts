@@ -3,7 +3,9 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { UserService } from '../services/user-service.service';
 import { UserRole, Department } from '../models/user';
-import {Categorie} from "../models/formation"; // Ajout de Department
+import {Categorie} from "../models/formation";
+import {MatSnackBar} from "@angular/material/snack-bar"; // Ajout de Department
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-signup',
@@ -21,12 +23,15 @@ imageBase64: string = '';
   constructor(
     private fb: FormBuilder,
     private auth: UserService,
+    private snack:MatSnackBar,
     private router: Router
   ) {
     this.signupForm = this.fb.group({
       name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      email: ['', [
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@gmail\.com$/)
+      ]],      password: ['', [Validators.required, Validators.minLength(6)]],
       role: ['Operateur', Validators.required],
       department: ['', Validators.required],
       category: [''],  // champ dynamique
@@ -58,20 +63,20 @@ onSubmit() {
 
   this.auth.register(formData).subscribe({
     next: () => {
-      alert('✅ Registration successful');
+     // alert('✅ Registration successful');
+  Swal.fire( 'Success', '✅ Registration successful', 'success');
       this.router.navigate(['/login']);
     },
     error: (err: any) => {
-      alert('❌ Signup failed: ' + err.error);
+      //alert('❌ Signup failed: ' + err.error);
+      Swal.fire('Error', '❌ Signup failed: ' + err.error, 'error');
       this.loading = false;
     }
   });
 }
-
   shouldShowCategoryField(): boolean {
     return this.signupForm.get('department')?.value === 'PRODUCTION';
   }
-
   shouldShowLigneField(): boolean {
     const dept = this.signupForm.get('department')?.value;
     const cat = this.signupForm.get('category')?.value;

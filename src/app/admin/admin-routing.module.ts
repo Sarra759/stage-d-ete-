@@ -10,6 +10,7 @@ import {AdminaddCourseComponent} from "./adminadd-course/adminadd-course/adminad
 import {AdminaddformationComponent} from "./adminaddformation/adminaddformation/adminaddformation.component";
 import {OperatorAccessCalendarComponent} from "./operator-access-calendar/operator-access-calendar.component";
 import {EditFormationModalComponent} from "./edit-formation-modal/edit-formation-modal/edit-formation-modal.component";
+import {ProfilComponent} from "./profil/profil.component";
 
 const routes: Routes = [
   {
@@ -25,6 +26,7 @@ const routes: Routes = [
       { path:  'create-formation', component: AdminaddformationComponent },
       { path: 'operateurs', component: OperatorAccessCalendarComponent },
       { path: 'edit-formation/:id', component: EditFormationModalComponent },
+      { path: 'profile', component: ProfilComponent },
 
     ]
   }

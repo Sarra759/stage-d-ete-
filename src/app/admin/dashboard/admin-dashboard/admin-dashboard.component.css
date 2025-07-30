@@ -2083,3 +2083,47 @@ h3 {
   align-items: center;
   margin-bottom: 8px;
 }
+main {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+:host {
+  display: block;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.admin-content {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.dashboard-container {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+:host {
+  display: block;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.dashboard-wrapper, .dashboard-container {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+:host {
+  display: block;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.dashboard-content {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+section, div, .stats-section, .card {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}

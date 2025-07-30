@@ -1,0 +1,46 @@
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1rem;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.app-title {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.icon-button {
+  color: white;
+}
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+.toolbar-section {
+  display: flex;
+  align-items: center;
+}
+
+.app-title {
+  margin-left: 8px;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.toolbar-center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.user-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  margin-left: 8px;
+}

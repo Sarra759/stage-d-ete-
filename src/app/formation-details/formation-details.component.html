@@ -1,20 +1,22 @@
+
+<div class="page-title-wrapper">
+  <p class="page-subtitle">Training Program</p>
+  <h1 class="page-title">
+    <span class="label">Formation</span>
+    <span class="highlight">{{ formationTitle }}</span>
+  </h1>
+</div>
+
+<mat-tab-group>
+  <mat-tab label="Contenu">
 <div class="container-fluid p-4">
-
-  <!-- 🔷 Header -->
-  <div class="page-title-wrapper">
-    <p class="page-subtitle">Training Program</p>
-    <h1 class="page-title">
-      <span class="label">Formation</span>
-      <span class="highlight">{{ formationTitle }}</span>
-    </h1>
-  </div>
-
   <!-- ✅ Layout : Gauche = contenu | Droite = sidebar formateur + membres -->
   <div class="row">
+
     <!-- 🧾 Colonne gauche -->
     <div class="col-lg-8 col-md-7">
       <!-- Description -->
-      <div class="course-description-container">
+      <div class="course-description-container" *ngIf="formationLoaded && !isFormateurDeCetteFormation">
         <div class="description-header">
           <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">Description</h3>
         </div>
@@ -44,6 +46,8 @@
             <div class="card-header d-flex justify-content-between align-items-center"
                  (click)="toggleSection(section.id)" style="cursor: pointer;">
               <div class="fw-bold fs-6">{{ section.title }}</div>
+
+
               <div>
                 <i class="cil-chevron-bottom" *ngIf="expandedSections[section.id]"></i>
                 <i class="cil-chevron-right" *ngIf="!expandedSections[section.id]"></i>
@@ -57,6 +61,8 @@
                   Aucun contenu disponible dans cette section.
                 </div>
               </ng-template>
+              <!-- 🔘 Bouton moderne : Ajouter un quiz -->
+
 
               <div *ngFor="let course of coursesBySection[section.id]" class="px-3 py-3 border-bottom d-flex align-items-center">
                 <mat-icon style="margin-right: 12px; color: #666;">
@@ -110,15 +116,17 @@
         </div>
       </div>
     </div>
+
+
+
     <!-- 👤 Colonne droite -->
     <div class="col-lg-4 col-md-5">
       <div *ngIf="formationLoaded && !isFormateurDeCetteFormation" class="trainer-profile-card">
         <div class="trainer-header">
           <div class="trainer-avatar">
-            <mat-icon class="avatar-icon" style="font-size: 48px; color: #3f51b5;">
-              account_circle
-            </mat-icon>
+            <img src="assets/img/coach.png" alt="Trainer Image" class="trainer-image" />
           </div>
+
           <span class="trainer-title">LEAD TRAINER</span>
           <h4 class="trainer-name">{{ formateurName || 'Nom du formateur' }}</h4>
         </div>
@@ -130,7 +138,6 @@
             <p>Show members of this course</p>
           </div>
         </div>
-
         <div class="members-section">
           <div *ngIf="membersLoading" class="loading-state">
             <mat-spinner diameter="40"></mat-spinner>
@@ -193,3 +200,71 @@
   </ng-template>
 
 </div>
+  </mat-tab>
+
+
+  <mat-tab label="Quiz">
+    <mat-card
+      class="mt10 mr20 ml20"
+      *ngFor="let q of quizzes"
+    >    <mat-card-header>
+       <div mat-card-avatar class="example-header-image"></div>
+       <mat-card-title>
+         {{q.title}}
+       </mat-card-title>
+     <mat-card-subtitle>
+       {{ q.section?.title }}
+     </mat-card-subtitle>
+     </mat-card-header>
+     <mat-card-content>
+       <p>{{q.description}}</p>
+     </mat-card-content>
+     <mat-card-actions>
+       <button
+         [routerLink]="'/view-questions/' +q.qid+ '/' +q.title"
+
+         mat-flat-button style="background-color: #ff9800; color: white;">
+         Questions
+       </button>
+
+       <button mat-stroked-button color="accent" style="margin-left: 20px;">
+         Max Marks {{ q.maxMarks }}
+       </button>
+
+       <button mat-stroked-button color="accent" style="margin-left: 20px;">
+         Questions {{ q.numberOfQuestions }}
+       </button>
+
+
+       <button
+         [routerLink]="['/quiz', q.qid]"
+         [queryParams]="{ formationId: formationId }"
+         mat-flat-button
+         style="background-color: #ff9800; color: white; margin-left: 20px;">
+         Update
+       </button>
+
+
+
+
+       <button mat-flat-button style="background-color: #ff9800; color: white; margin-left: 20px;">
+         Attempts
+       </button>
+       <button
+         mat-flat-button
+         color="warn"
+         style="margin-left: 20px;"
+         (click)="deleteQuiz(q.qid)">
+         Delete
+       </button>
+
+
+     </mat-card-actions>
+
+   </mat-card>
+    <div class="container text-center mt20">
+      <button mat-raised-button color="accent"(click)="goToAddQuiz()"> Add New Quiz</button>
+    </div>
+  </mat-tab>
+
+</mat-tab-group>
