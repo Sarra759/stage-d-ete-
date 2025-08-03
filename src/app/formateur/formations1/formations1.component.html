@@ -1,0 +1,95 @@
+<!-- ✅ HEADER SECTION (espacement réduit) -->
+<section class="py-3 bg-gradient text-center" style="background: linear-gradient(to right, #fff5eb, #fff);">
+  <div class="container">
+    <h2 class="display-6 fw-bold text-orange mb-2">Training Catalog</h2>
+    <p class="lead text-muted mb-0">Browse trainings by trainer, department, category or line</p>
+  </div>
+</section>
+
+<!-- ✅ FILTER FORM (margin top réduit) -->
+<div class="container mt-3 mb-5">
+  <div class="card shadow-sm rounded-4 p-3 border-0">
+    <div class="row g-3 align-items-end">
+
+      <!-- Department Filter -->
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-uppercase small text-muted">Department</label>
+        <select class="form-select shadow-sm" [(ngModel)]="selectedDepartment" (change)="filterFormations()">
+          <option value="">All</option>
+          <option *ngFor="let dpt of departements" [value]="dpt">{{ dpt }}</option>
+        </select>
+      </div>
+      <!-- Category Filter -->
+      <div class="col-md-3" *ngIf="showCategory">
+        <label class="form-label fw-semibold text-uppercase small text-muted">Category</label>
+        <select class="form-select shadow-sm" [(ngModel)]="selectedCategory" (change)="filterFormations()">
+          <option value="">All</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+
+      <!-- Line Filter -->
+      <div class="col-md-3" *ngIf="showLigne">
+        <label class="form-label fw-semibold text-uppercase small text-muted">Search by Line</label>
+        <input type="text"
+               class="form-control shadow-sm"
+               placeholder="Enter line name"
+               [(ngModel)]="selectedLigne"
+               (input)="filterFormations()"/>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="text-center my-4">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div *ngIf="!isLoading && filteredFormations.length === 0" class="text-muted text-center my-4">
+  No trainings found for this selection.
+</div>
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" *ngFor="let formation of filteredFormations">
+      <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden position-relative">
+
+        <!-- Image with Overlay Buttons -->
+        <div class="position-relative">
+          <img
+            [src]="formation.imageBase64.startsWith('data:image') ? formation.imageBase64 : 'data:image/png;base64,' + formation.imageBase64"
+            class="card-img-top" style="height: 200px; object-fit: cover;" alt="Formation image"/>
+
+          <!-- Overlay Join Button -->
+          <div class="position-absolute bottom-0 w-100 d-flex justify-content-center bg-gradient p-2"
+               style="background: rgba(255,255,255,0.8);">
+            <a [routerLink]="['/formation', formation.id]"
+               class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold shadow">
+              Join Now
+            </a>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="card-body text-center">
+          <h5 class="fw-bold text-dark text-uppercase mb-3" style="font-size: 1.2rem;">
+            {{ formation.title }}
+          </h5>
+        </div>
+
+        <!-- Meta Info -->
+        <div class="card-footer bg-white border-0 d-flex justify-content-between px-3 pb-3">
+          <small class="text-muted">
+            <i class="bi bi-calendar-event me-1"></i>
+            {{ formation.createdAt | date:'dd/MM/yyyy' }}
+          </small>
+          <span class="badge bg-success-subtle text-success fw-semibold">Free</span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

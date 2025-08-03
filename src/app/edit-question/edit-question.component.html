@@ -1,0 +1,103 @@
+<div class="container">
+  <h2>Edit Question</h2>
+
+  <mat-card class="quiz-card" style="padding: 20px;">
+    <mat-card-header>
+      <mat-card-subtitle>
+        Edit the details of the question below:
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form (ngSubmit)="updateQuestion()">
+
+        <!-- Question Content -->
+        <div style="margin-bottom: 24px;">
+          <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #424242;">Question Content</label>
+          <ckeditor
+            *ngIf="Editor"
+            [(ngModel)]="question.content"
+            name="content"
+            [editor]="Editor"
+            [config]="editorConfig"
+            style="border: 1px solid #e0e0e0; border-radius: 4px; padding: 8px;">
+          </ckeditor>
+        </div>
+
+        <!-- Affichage du type de question -->
+        <mat-form-field appearance="fill" style="width: 100%; margin-bottom: 20px;">
+          <mat-label>Question Type</mat-label>
+          <input matInput [value]="question.type" disabled />
+        </mat-form-field>
+
+        <!-- MULTIPLE CHOICE -->
+        <div *ngIf="question.type === 'multiple'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Options</h3>
+          <div class="row" style="display: flex; flex-wrap: wrap; gap: 20px;">
+            <div style="flex: 1 1 48%;">
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Option 1</mat-label>
+                <input matInput [(ngModel)]="question.option1" name="option1" required />
+              </mat-form-field>
+            </div>
+            <div style="flex: 1 1 48%;">
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Option 2</mat-label>
+                <input matInput [(ngModel)]="question.option2" name="option2" required />
+              </mat-form-field>
+            </div>
+            <div style="flex: 1 1 48%;">
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Option 3</mat-label>
+                <input matInput [(ngModel)]="question.option3" name="option3" />
+              </mat-form-field>
+            </div>
+            <div style="flex: 1 1 48%;">
+              <mat-form-field appearance="fill" style="width: 100%;">
+                <mat-label>Option 4</mat-label>
+                <input matInput [(ngModel)]="question.option4" name="option4" />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Correct Answer -->
+          <mat-form-field appearance="fill" style="width: 100%; margin-top: 20px;">
+            <mat-label>Select Correct Answer</mat-label>
+            <mat-select [(ngModel)]="question.answer" name="answer">
+              <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
+              <mat-option *ngIf="question.option2" [value]="question.option2">{{ question.option2 }}</mat-option>
+              <mat-option *ngIf="question.option3" [value]="question.option3">{{ question.option3 }}</mat-option>
+              <mat-option *ngIf="question.option4" [value]="question.option4">{{ question.option4 }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- TRUE / FALSE -->
+        <div *ngIf="question.type === 'truefalse'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Select the correct answer</h3>
+          <mat-radio-group [(ngModel)]="question.answer" name="answer" style="display: flex; gap: 30px;">
+            <mat-radio-button value="true">True</mat-radio-button>
+            <mat-radio-button value="false">False</mat-radio-button>
+          </mat-radio-group>
+        </div>
+
+        <!-- MATCHING -->
+        <div *ngIf="question.type === 'matching'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 8px;">Matching Question</h3>
+          <p style="font-size: 14px; color: #616161;">This type requires a custom interface (e.g., drag-and-drop).</p>
+        </div>
+
+        <!-- IMAGE -->
+        <div *ngIf="question.type === 'image'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 8px;">Image-Based Question</h3>
+          <p style="font-size: 14px; color: #616161;">Add image-related options or descriptive text here.</p>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center" style="margin-top: 20px;">
+          <button mat-raised-button color="primary" type="submit">Update Question</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

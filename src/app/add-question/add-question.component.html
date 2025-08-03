@@ -1,1 +1,129 @@
-<p>add-question works!</p>
+<div class="container" style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+  <div class="row">
+    <div class="col-md-12">
+      <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 28px; color: #3f51b5; margin-bottom: 8px;">Adding Question to <span style="font-weight: 600; color: #1a237e;">{{ qTitle }}</span></h1>
+        <mat-divider style="margin-bottom: 16px;"></mat-divider>
+      </div>
+
+      <mat-card class="quiz-card" style="padding: 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        <mat-card-header style="margin-bottom: 16px;">
+          <mat-card-subtitle style="font-size: 16px; color: #616161;">
+            Enter the details of the new question you want to add to the quiz
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form (submit)="formSubmit()">
+
+            <!-- ✅ CKEditor (contenu de la question) -->
+            <div style="margin-bottom: 24px;">
+              <label style="display: block; margin-bottom: 8px; font-weight: 500; color: #424242;">Question Content</label>
+              <ckeditor
+                *ngIf="Editor"
+                [(ngModel)]="question.content"
+                name="content"
+                [editor]="Editor"
+                [config]="editorConfig"
+                style="border: 1px solid #e0e0e0; border-radius: 4px; padding: 8px;">
+              </ckeditor>
+            </div>
+
+            <!-- ✅ Type de question -->
+            <mat-form-field appearance="outline" style="width: 100%; margin-bottom: 24px;">
+              <mat-label>Question Type</mat-label>
+              <mat-select [(ngModel)]="question.type" name="type" required>
+                <mat-option value="multiple">Multiple Choice</mat-option>
+                <mat-option value="truefalse">True / False</mat-option>
+                <mat-option value="matching">Matching</mat-option>
+                <mat-option value="image">Image Based</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- ✅ Si type = multiple -->
+            <div *ngIf="question.type === 'multiple'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+              <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Options</h3>
+              <div class="row" style="display: flex; flex-wrap: wrap; gap: 16px;">
+                <div style="flex: 1 1 48%;">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Option 1</mat-label>
+                    <input required matInput [(ngModel)]="question.option1" name="option1" />
+                  </mat-form-field>
+                </div>
+                <div style="flex: 1 1 48%;">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Option 2</mat-label>
+                    <input required matInput [(ngModel)]="question.option2" name="option2" />
+                  </mat-form-field>
+                </div>
+                <div style="flex: 1 1 48%;">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Option 3</mat-label>
+                    <input matInput [(ngModel)]="question.option3" name="option3" />
+                  </mat-form-field>
+                </div>
+                <div style="flex: 1 1 48%;">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Option 4</mat-label>
+                    <input matInput [(ngModel)]="question.option4" name="option4" />
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- ✅ Réponse -->
+              <mat-form-field appearance="outline" style="width: 100%; margin-top: 16px;">
+                <mat-label>Correct Answer</mat-label>
+                <mat-select [(ngModel)]="question.answer" name="answer">
+                  <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
+                  <mat-option *ngIf="question.option2" [value]="question.option2">{{ question.option2 }}</mat-option>
+                  <mat-option *ngIf="question.option3" [value]="question.option3">{{ question.option3 }}</mat-option>
+                  <mat-option *ngIf="question.option4" [value]="question.option4">{{ question.option4 }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <!-- ✅ Si type = truefalse -->
+            <div *ngIf="question.type === 'truefalse'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+              <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Select the correct answer</h3>
+              <mat-radio-group [(ngModel)]="question.answer" name="answer" style="display: flex; gap: 30px;">
+                <mat-radio-button value="true" style="color: #424242;">True</mat-radio-button>
+                <mat-radio-button value="false" style="color: #424242;">False</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            <!-- ✅ Si type = matching -->
+            <div *ngIf="question.type === 'matching'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+              <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 8px;">Matching Question</h3>
+              <p style="font-size: 14px; color: #616161;">
+                This type requires a custom interface (e.g., drag-and-drop or word-definition pairing).
+              </p>
+            </div>
+
+            <!-- ✅ Si type = image -->
+            <div *ngIf="question.type === 'image'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+              <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 8px;">Image Based Question</h3>
+              <p style="font-size: 14px; color: #616161;">
+                For this type, add an illustrated question or "Spot the difference".
+              </p>
+            </div>
+
+            <!-- ✅ Bouton Enregistrement -->
+            <div class="text-center" style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 16px;">
+              <button mat-raised-button color="primary" [disabled]="!question.type" style="padding: 0 24px; height: 42px;">
+                Save Question
+              </button>
+
+              <!-- 🔙 Bouton Retour -->
+              <button mat-stroked-button color="primary" [routerLink]="['/view-questions', qid, qTitle]" style="padding: 0 24px; height: 42px;">
+                <div class="back-button-content" style="display: flex; align-items: center;">
+                  <mat-icon class="back-icon" style="font-size: 18px; height: 18px; width: 18px; margin-right: 8px;">arrow_back_ios</mat-icon>
+                  <span>Back to Questions</span>
+                </div>
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

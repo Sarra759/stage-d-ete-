@@ -45,8 +45,27 @@
           <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center"
                  (click)="toggleSection(section.id)" style="cursor: pointer;">
-              <div class="fw-bold fs-6">{{ section.title }}</div>
-
+              <div class="d-flex align-items-center" style="font-weight: 600; font-size: 15px; color: #2d3748;">
+                <div style="position: relative; margin-right: 12px;">
+                  <mat-icon
+                    style="font-size: 22px; width: 22px; height: 22px; color: #4a5568;"
+                    [class.text-primary]="expandedSections[section.id]">
+                    {{ expandedSections[section.id] ? 'folder_open' : 'folder' }}
+                  </mat-icon>
+                  <div *ngIf="expandedSections[section.id]"
+                       style="position: absolute; bottom: -2px; right: -2px; width: 8px; height: 8px;
+                background: #4299e1; border-radius: 50%; border: 2px solid #f7fafc;">
+                  </div>
+                </div>
+                <span [style.color]="expandedSections[section.id] ? '#2b6cb0' : '#2d3748'">
+    {{ section.title }}
+  </span>
+                <span *ngIf="hasCourses(section.id)"
+                      style="margin-left: 8px; background: #e2e8f0; color: #4a5568;
+               padding: 2px 8px; border-radius: 10px; font-size: 12px;">
+    {{ coursesBySection[section.id]?.length }} item{{ coursesBySection[section.id]?.length !== 1 ? 's' : '' }}
+  </span>
+              </div>
 
               <div>
                 <i class="cil-chevron-bottom" *ngIf="expandedSections[section.id]"></i>
@@ -202,68 +221,93 @@
 </div>
   </mat-tab>
 
-
   <mat-tab label="Quiz">
-    <mat-card
-      class="mt10 mr20 ml20"
-      *ngFor="let q of quizzes"
-    >    <mat-card-header>
-       <div mat-card-avatar class="example-header-image"></div>
-       <mat-card-title>
-         {{q.title}}
-       </mat-card-title>
-     <mat-card-subtitle>
-       {{ q.section?.title }}
-     </mat-card-subtitle>
-     </mat-card-header>
-     <mat-card-content>
-       <p>{{q.description}}</p>
-     </mat-card-content>
-     <mat-card-actions>
-       <button
-         [routerLink]="'/view-questions/' +q.qid+ '/' +q.title"
+    <div style="padding: 24px;">
+      <!-- State when no quizzes exist -->
+      <div *ngIf="quizzes.length === 0" class="empty-state" style="text-align: center; padding: 40px 24px; border-radius: 8px; background: #f8f9fa;">
+        <mat-icon style="font-size: 48px; color: #e0e0e0; margin-bottom: 16px;">quiz</mat-icon>
+        <h3 style="font-size: 18px; color: #424242; margin-bottom: 8px;">No Quizzes Available</h3>
+        <p style="color: #757575; max-width: 500px; margin: 0 auto 24px;">Create your first quiz to evaluate participants' knowledge</p>
+        <button mat-raised-button color="primary" (click)="goToAddQuiz()" style="padding: 8px 24px;">
+          <mat-icon style="margin-right: 8px;">add</mat-icon>
+          Create New Quiz
+        </button>
+      </div>
 
-         mat-flat-button style="background-color: #ff9800; color: white;">
-         Questions
-       </button>
+      <!-- Grid layout for quizzes -->
+      <div *ngIf="quizzes.length > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+        <mat-card *ngFor="let q of quizzes" style="border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 1px solid #e0e0e0;">
+          <mat-card-header style="padding: 16px; background: #f5f5f5; border-bottom: 1px solid #e0e0e0;">
+            <div mat-card-avatar style="background-color: #3f51b5; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+              <mat-icon>quiz</mat-icon>
+            </div>
+            <mat-card-title style="font-size: 16px; font-weight: 500; color: #212121;">
+              {{q.title}}
+            </mat-card-title>
+            <mat-card-subtitle style="font-size: 13px; color: #616161; margin-top: 4px;">
+              {{ q.section?.title || 'No section' }}
+            </mat-card-subtitle>
+          </mat-card-header>
 
-       <button mat-stroked-button color="accent" style="margin-left: 20px;">
-         Max Marks {{ q.maxMarks }}
-       </button>
+          <mat-card-content style="padding: 16px;">
+            <p style="color: #424242; font-size: 14px; margin-bottom: 16px; min-height: 40px;">
+              {{q.description || 'No description provided'}}
+            </p>
 
-       <button mat-stroked-button color="accent" style="margin-left: 20px;">
-         Questions {{ q.numberOfQuestions }}
-       </button>
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <span style="background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 16px; font-size: 12px; display: flex; align-items: center;">
+              <mat-icon style="font-size: 16px; margin-right: 4px;">star</mat-icon>
+              Max: {{ q.maxMarks }} pts
+            </span>
+              <span style="background: #e8f5e9; color: #388e3c; padding: 4px 10px; border-radius: 16px; font-size: 12px; display: flex; align-items: center;">
+              <mat-icon style="font-size: 16px; margin-right: 4px;">help_outline</mat-icon>
+                {{ q.numberOfQuestions }} Qs
+            </span>
+            </div>
+          </mat-card-content>
 
-
-       <button
-         [routerLink]="['/quiz', q.qid]"
-         [queryParams]="{ formationId: formationId }"
-         mat-flat-button
-         style="background-color: #ff9800; color: white; margin-left: 20px;">
-         Update
-       </button>
-
-
-
-
-       <button mat-flat-button style="background-color: #ff9800; color: white; margin-left: 20px;">
-         Attempts
-       </button>
-       <button
-         mat-flat-button
-         color="warn"
-         style="margin-left: 20px;"
-         (click)="deleteQuiz(q.qid)">
-         Delete
-       </button>
+          <mat-card-actions style="padding: 12px 16px; border-top: 1px solid #f5f5f5; display: flex; flex-wrap: wrap; gap: 8px;">
+            <button [routerLink]="'/view-questions/' + q.qid + '/' + q.title"
+                    [queryParams]="{ formationId: formationId }"
+                    mat-stroked-button
+                    style="color: #3f51b5; border-color: #3f51b5;">
+              <mat-icon style="margin-right: 4px;">question_answer</mat-icon>
+              Questions
+            </button>
 
 
-     </mat-card-actions>
+            <button [routerLink]="['/quiz', q.qid]"
+                    [queryParams]="{ formationId: formationId }"
+                    mat-stroked-button
+                    style="color: #ff9800; border-color: #ff9800;">
+              <mat-icon style="margin-right: 4px;">edit</mat-icon>
+              Edit
+            </button>
 
-   </mat-card>
-    <div class="container text-center mt20">
-      <button mat-raised-button color="accent"(click)="goToAddQuiz()"> Add New Quiz</button>
+            <button mat-stroked-button
+                    style="color: #4caf50; border-color: #4caf50;">
+              <mat-icon style="margin-right: 4px;">bar_chart</mat-icon>
+              Results
+            </button>
+
+            <button mat-stroked-button
+                    color="warn"
+                    (click)="deleteQuiz(q.qid)"
+                    style="margin-left: auto;">
+              <mat-icon style="margin-right: 4px;">delete</mat-icon>
+              Delete
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+
+      <!-- Add new quiz button (shown when quizzes exist) -->
+      <div *ngIf="quizzes.length > 0" class="text-center">
+        <button mat-raised-button color="primary" (click)="goToAddQuiz()" style="padding: 8px 24px;">
+          <mat-icon style="margin-right: 8px;">add</mat-icon>
+          Add New Quiz
+        </button>
+      </div>
     </div>
   </mat-tab>
 

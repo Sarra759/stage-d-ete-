@@ -1,29 +1,152 @@
-import {Component, OnInit} from '@angular/core';
-import {ActivatedRoute} from "@angular/router";
-
+import { Component, OnInit } from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import { Question, QuestionService } from '../services/questions.service';
+import Swal from 'sweetalert2';
+ // ✅ le bon nom de package
 @Component({
   selector: 'app-add-question',
   templateUrl: './add-question.component.html',
   styleUrls: ['./add-question.component.css']
 })
-export class AddQuestionComponent  implements  OnInit{
-qid :any;
-constructor(private _route:ActivatedRoute) {
-
-}
-
-  question = {
-    quiz: {},
+export class AddQuestionComponent implements OnInit {
+  qid: number = 0; // Initialize with a default value
+  qTitle: string = ''; // Initialize with an empty string
+  public Editor: any; // ✅ Corrigé ici
+  // ✅ Ajoute cette partie ici
+  public editorConfig = {
+    simpleUpload: {
+      uploadUrl: 'http://localhost:8088/question/upload-image', // ou l’URL de ton backend
+      // headers: { Authorization: 'Bearer xyz' } // si tu as un token à envoyer
+    }
+  };
+  question: Question = {
     content: '',
     option1: '',
     option2: '',
     option3: '',
     option4: '',
-    answer: ''
+    answer: '',
+    type: 'multiple', // ✅ Ajout ici avec valeur par défaut
+    quiz: {
+      qid: 0, // Default value
+      title: '',
+      description: '',
+      maxMarks: '',
+      numberOfQuestions: '',
+      active: false
+    },
+    questId: 0
   };
-  ngOnInit(): void {
-    this.qid = this._route.snapshot.params['qid'];  // ✅ Use bracket notation
-    console.log(this.qid);
-  }
-}
 
+  constructor(private _route: ActivatedRoute, private _question: QuestionService,private router: Router // Inject Router
+  ) {}
+
+  ngOnInit(): void {
+    this.Editor = (window as any).ClassicEditor; // ✅ Chargé depuis angular.json script
+
+    if (window && (window as any).ClassicEditor) {
+      this.Editor = (window as any).ClassicEditor;
+    } else {
+      console.error('ClassicEditor is not defined in window. Make sure ckeditor.js is loaded via angular.json scripts.');
+    }
+    this.qid = +this._route.snapshot.params['qid'] || 0; // Safe assignment with fallback
+    this.qTitle = this._route.snapshot.params['title'] || ''; // Safe assignment with fallback
+    this.question.quiz.qid = this.qid; // Ensure quiz.qid is set correctly
+  }
+  formSubmit(): void {
+    const plainContent = this.stripHtml(this.question.content || '');
+
+    if (!plainContent.trim()) {
+      Swal.fire('Erreur', 'Le contenu de la question est requis', 'warning');
+      return;
+    }
+
+    // Valider selon le type de question
+    if (this.question.type === 'multiple') {
+      if (!this.question.option1?.trim()) {
+        Swal.fire('Erreur', "L'option 1 est requise", 'warning');
+        return;
+      }
+
+      if (!this.question.option2?.trim()) {
+        Swal.fire('Erreur', "L'option 2 est requise", 'warning');
+        return;
+      }
+
+      if (!this.question.answer?.trim()) {
+        Swal.fire('Erreur', 'La réponse est requise', 'warning');
+        return;
+      }
+    }
+
+    if (this.question.type === 'truefalse') {
+      if (this.question.answer !== 'true' && this.question.answer !== 'false') {
+        Swal.fire('Erreur', 'Veuillez choisir entre Vrai ou Faux', 'warning');
+        return;
+      }
+
+      // Remplir option1 et option2 automatiquement
+      this.question.option1 = 'true';
+      this.question.option2 = 'false';
+      this.question.option3 = '';
+      this.question.option4 = '';
+    }
+
+    if (!this.question.quiz?.qid || this.question.quiz.qid === 0) {
+      Swal.fire('Erreur', 'Le Quiz ID est manquant ou invalide', 'error');
+      return;
+    }
+
+    const questionToSend = {
+      content: this.question.content,
+      type: this.question.type,
+      option1: this.question.option1,
+      option2: this.question.option2,
+      option3: this.question.option3 || '',
+      option4: this.question.option4 || '',
+      answer: this.question.answer,
+      quiz: {
+        qId: this.question.quiz.qid
+      }
+    };
+
+    this._question.addQuestion(questionToSend).subscribe({
+      next: (data) => {
+        Swal.fire('Succès', 'Question ajoutée avec succès', 'success');
+        this.router.navigate(['/view-questions', this.qid, this.qTitle]);
+        this.resetForm();
+      },
+      error: (error) => {
+        console.error(error);
+        Swal.fire('Erreur', 'Erreur lors de l\'ajout de la question', 'error');
+      }
+    });
+  }
+
+
+  resetForm() {
+    this.question = {
+      content: '',
+      option1: '',
+      option2: '',
+      option3: '',
+      option4: '',
+      answer: '',
+      quiz: {
+        qid: this.qid,  // Preserve quiz ID
+        title: '',
+        description: '',
+        maxMarks: '',
+        numberOfQuestions: '',
+        active: false
+      },
+      questId: 0
+    };
+  }
+  stripHtml(html: string): string {
+    const div = document.createElement('div');
+    div.innerHTML = html;
+    return div.textContent || div.innerText || '';
+  }
+
+}

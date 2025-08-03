@@ -1,46 +1,108 @@
-<h1 class="mt20">Questions Of {{ qTitle }}</h1>
+<div class="admin-dashboard">
+  <div class="header">
+    <h2>{{ qTitle }} - Gestion des Questions</h2>
+    <button mat-flat-button color="primary" [routerLink]="'/add-question/' + qid + '/' + qTitle">
+      <mat-icon>add</mat-icon> Add Question
+    </button>
 
-<div class="bootstrap-wrapper">
-  <div class="row">
-    <div class="col-md-12">
-      <div  class="container text-center">
-        <button mat-raised-button color ="primary"  [routerLink]="'/add-question/'+ qid"> Add Question</button>
+
+  </div>
+
+  <div *ngIf="loading" class="loading-indicator">
+    <mat-spinner diameter="50"></mat-spinner>
+    <span>Loading questions...</span>
+  </div>
+
+  <div class="questions-list">
+    <div *ngFor="let q of questions; let i = index" class="question-item">
+
+      <!-- En-tête question -->
+      <div class="question-header">
+        <span class="question-number">Q{{ i + 1 }}</span>
+        <div class="question-actions">
+          <button mat-icon-button color="primary" title="Modifier"
+                                              [routerLink]="['/edit-question', qid, q.questId, qTitle]"
+                                              [queryParams]="{ formationId: formationId }">
+          <mat-icon>edit</mat-icon>
+        </button>
+
+
+          <button mat-icon-button color="warn" title="Supprimer" (click)="deleteQuestion(q.questId)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
       </div>
-      <mat-card *ngFor="let q of questions; let i = index" class="mt20">
-        <mat-card-content>
-          <p>
-            <b>Q {{ i + 1 }}) </b> <span class="ml20" [innerHtml]="q.content"></span>
 
-          </p>
+      <!-- Contenu -->
+      <div class="question-content" [innerHtml]="q.content"></div>
 
+      <!-- Affichage du type -->
+      <div class="question-type" *ngIf="q.type">
+        <mat-chip color="accent" selected>{{ q.type.toUpperCase() }}</mat-chip>
+      </div>
 
+      <!-- Switch selon le type de question -->
+      <ng-container [ngSwitch]="q.type">
 
-          <div
-            class="container-fluid">
-            <div class="row">
-              <div class="col-md-6">
-                <p> 1) {{q.option1}}</p>
-              </div>
-              <div class="col-md-6">
-                <p> 2) {{q.option2}}</p>
-              </div>
-              <div class="col-md-6">
-                <p> 3) {{q.option3}}</p>
-              </div>
-              <div class="col-md-6">
-                <p> 4) {{q.option3}}</p>
-              </div>
-
-            </div>
-
-            <mat-divider>
-            </mat-divider>
-
-            <p class="mt20"><b>Correct Answer: {{q.answer}}</b></p>
-
+        <!-- ✅ CHOIX MULTIPLE -->
+        <div *ngSwitchCase="'multiple'" class="options-grid">
+          <div *ngIf="q.option1" class="option" [class.correct]="q.answer === q.option1">
+            <span>1. {{q.option1}}</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+          <div *ngIf="q.option2" class="option" [class.correct]="q.answer === q.option2">
+            <span>2. {{q.option2}}</span>
+          </div>
+          <div *ngIf="q.option3" class="option" [class.correct]="q.answer === q.option3">
+            <span>3. {{q.option3}}</span>
+          </div>
+          <div *ngIf="q.option4" class="option" [class.correct]="q.answer === q.option4">
+            <span>4. {{q.option4}}</span>
+          </div>
+        </div>
+
+        <!-- ✅ VRAI / FAUX -->
+        <div *ngSwitchCase="'truefalse'" class="options-grid">
+          <div class="option" [class.correct]="q.answer === 'true'">
+            <span>✔ Vrai</span>
+          </div>
+          <div class="option" [class.correct]="q.answer === 'false'">
+            <span>✖ Faux</span>
+          </div>
+        </div>
+
+        <!-- ✅ CORRESPONDANCE -->
+        <div *ngSwitchCase="'matching'" class="matching-block">
+          <p><i>Ce type « matching » nécessite un affichage personnalisé.</i></p>
+          <!-- Exemple de représentation future -->
+        </div>
+
+        <!-- ✅ IMAGE -->
+        <div *ngSwitchCase="'image'" class="image-block">
+          <img *ngIf="q.image" [src]="q.image" alt="Question Image" style="max-width: 100%; margin: 10px 0;">
+          <!-- Tu peux aussi afficher des options ici -->
+        </div>
+
+        <!-- ✅ PAR DÉFAUT -->
+        <div *ngSwitchDefault>
+          <p style="color: red;">Type de question non reconnu.</p>
+        </div>
+
+      </ng-container>
+
+      <!-- Réponse correcte -->
+      <div class="answer-info" *ngIf="q.answer">
+        <mat-icon>check_circle</mat-icon>
+        <span>Réponse correcte: {{ q.answer }}</span>
+      </div>
+
     </div>
   </div>
 </div>
+<button mat-stroked-button
+        color="primary"
+        [routerLink]="'/formation/' + formationId"
+        style="margin-right: auto;">
+  <mat-icon style="margin-right: 6px;">arrow_back</mat-icon>
+  Retour à la formation
+</button>
+

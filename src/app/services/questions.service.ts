@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import {Quiz} from "./quiz.service";
 
 const BASE_URL = 'http://localhost:8088/question'; // Update if your backend uses a different port
 export interface Question {
@@ -12,6 +13,9 @@ export interface Question {
   option3?: string;
   option4?: string;
   answer?: string;
+  type?: string; // 'single' or 'multiple'
+  quiz: Quiz;
+
 }
 
 @Injectable({

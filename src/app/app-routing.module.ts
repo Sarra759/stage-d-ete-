@@ -4,9 +4,6 @@ import { HomeComponent } from './home/home.component';
 import { LoginComponent } from './login/login.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { SignupComponent } from './signup/signup.component';
-import { CadreComponent } from './dashboard/cadre/cadre.component';
-import { OperateurComponent } from './dashboard/operateur/operateur.component';
-import { CreateFormationComponent } from './create-formation/create-formation.component';
 import { MyCoursesComponent } from './my-courses/my-courses.component';
 import { FormationDetailsComponent } from './formation-details/formation-details.component';
 import { AddCourseComponent } from './add-course/add-course.component';
@@ -16,6 +13,8 @@ import {AddQuizComponent} from "./add-quiz/add-quiz.component";
 import {UpdateQuizComponent} from "./update-quiz/update-quiz.component";
 import {ViewQuestionsComponent} from "./view-questions/view-questions.component";
 import {AddQuestionComponent} from "./add-question/add-question.component";
+import {CreateFormationComponent} from "./create-formation/create-formation.component";
+import {EditQuestionComponent} from "./edit-question/edit-question.component";
 
 
 
@@ -33,7 +32,8 @@ const routes: Routes = [
   { path: 'quizzes/:id', component: AddQuizComponent },
   { path: 'quiz/:qid', component: UpdateQuizComponent },
   { path: 'view-questions/:qid/:title', component: ViewQuestionsComponent },
-  { path: 'add-question/:qid', component: AddQuestionComponent },
+{ path: 'add-question/:qid/:title', component: AddQuestionComponent },
+  { path: 'edit-question/:qid/:quesId/:title', component: EditQuestionComponent },
 
 
   {

@@ -1000,3 +1000,186 @@ video {
   background-image: url("/assets/img/exam-time.png");
   background-size: cover;
 }
+/* Structure de base pour les onglets */
+mat-tab-group {
+  background: #f8f9fa;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* En-tête */
+.page-title-wrapper {
+  background: linear-gradient(135deg, #3f51b5, #5c6bc0);
+  color: white;
+  padding: 30px 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+}
+.page-subtitle {
+  font-size: 18px;
+  font-weight: 300;
+  margin-bottom: 4px;
+}
+.page-title {
+  font-size: 30px;
+  font-weight: bold;
+}
+.page-title .highlight {
+  font-weight: bold;
+  color: #ffeb3b;
+}
+
+/* Cartes de contenu */
+.card {
+  border-radius: 8px;
+  border: none;
+  background: white;
+}
+.card-header {
+  background: #f1f3f4;
+  border-bottom: 1px solid #dee2e6;
+}
+.card-body {
+  background: #ffffff;
+}
+
+/* Boutons */
+mat-card-actions button {
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+mat-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Conteneur général */
+.container-fluid {
+  background: #fff;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+}
+
+/* Titre des sections */
+h3 {
+  font-size: 20px;
+  color: #3f51b5;
+}
+
+/* Quiz */
+mat-card {
+  margin-bottom: 25px;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+mat-card-title {
+  font-weight: bold;
+  font-size: 18px;
+}
+mat-card-subtitle {
+  font-size: 14px;
+  color: #888;
+}
+
+/* Séparateur visuel entre les tabs */
+.mat-tab-label {
+  font-weight: bold;
+  font-size: 16px;
+  color: #3f51b5 !important;
+}
+.mat-tab-label-active {
+  border-bottom: 3px solid #ff9800 !important;
+  background-color: #f5f5f5;
+}
+
+/* Membres */
+.member-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 10px;
+  background-color: #fafafa;
+}
+
+/* Chevron icon fix */
+.cil-chevron-bottom::before,
+.cil-chevron-right::before {
+  content: '';
+  display: inline-block;
+  border: solid #333;
+  border-width: 0 2px 2px 0;
+  padding: 4px;
+}
+.cil-chevron-bottom::before {
+  transform: rotate(45deg);
+}
+.cil-chevron-right::before {
+  transform: rotate(-45deg);
+}
+.page-title-wrapper {
+  background: #f5f7fb; /* Couleur plus douce */
+  color: #2e3a59; /* Texte plus sobre */
+  padding: 30px 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  border: 1px solid #dfe4ea;
+}
+
+.page-title .highlight {
+  font-weight: bold;
+  color: #4a90e2; /* Bleu calme */
+}
+
+.mat-tab-label-active {
+  border-bottom: 3px solid #4a90e2 !important;
+  background-color: #f0f4f8;
+}
+
+mat-card {
+  background-color: #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 12px;
+}
+
+button.mat-flat-button {
+  background-color: #4a90e2;
+  color: white;
+}
+.folder-item {
+  font-weight: 500;
+  font-size: 15px;
+  color: #4a5568;
+  transition: all 0.2s ease;
+  padding: 6px 0;
+}
+
+.folder-open .folder-name {
+  color: #3182ce;
+  font-weight: 600;
+}
+
+.folder-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  margin-right: 12px;
+  color: #718096;
+  transition: all 0.2s ease;
+}
+
+.folder-open .folder-icon {
+  color: #3182ce;
+}
+
+.item-count {
+  margin-left: 8px;
+  background: #edf2f7;
+  color: #4a5568;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}

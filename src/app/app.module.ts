@@ -13,19 +13,11 @@ import { LoginComponent } from './login/login.component';
 import { HomeComponent } from './home/home.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { SignupComponent } from './signup/signup.component';
-import { AdminComponent } from './dashboard/admin/admin.component';
-import { CadreComponent } from './dashboard/cadre/cadre.component';
-import { OperateurComponent } from './dashboard/operateur/operateur.component';
-import { CreateFormationComponent } from './create-formation/create-formation.component';
+
 import { MyCoursesComponent } from './my-courses/my-courses.component';
 import { FormationDetailsComponent } from './formation-details/formation-details.component';
 import { AddCourseComponent } from './add-course/add-course.component';
-import { AdminLayoutComponent } from './layouts/admin-layout/admin-layout.component';
-import { CoursesComponent } from './dashboard/admin/courses/courses.component';
-import { FeedbackComponent } from './dashboard/admin/feedback/feedback.component';
-import { LessonsComponent } from './dashboard/admin/lessons/lessons.component';
-import { StudentsComponent } from './dashboard/admin/students/students.component';
-import { SettingsComponent } from './dashboard/admin/settings/settings.component';
+
 import { FormationsComponent } from './formations/formations.component';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
@@ -35,7 +27,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import  {MatToolbarModule} from '@angular/material/toolbar';
-
+import {CKEditorModule} from "@ckeditor/ckeditor5-angular";
 
 import { FormsModule } from '@angular/forms';
 export function HttpLoaderFactory(http: HttpClient) {
@@ -60,12 +52,13 @@ import { ScheduleModule, RecurrenceEditorModule } from '@syncfusion/ej2-angular-
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {MatOptionModule} from "@angular/material/core";
 import {MatSelectModule} from "@angular/material/select";
-import { NavbarComponent } from './navbar/navbar/navbar.component';
 import { AddQuizComponent } from './add-quiz/add-quiz.component';
 import { UpdateQuizComponent } from './update-quiz/update-quiz.component';
 import { ViewQuestionsComponent } from './view-questions/view-questions.component';
 import { AddQuestionComponent } from './add-question/add-question.component';
-
+import { CreateFormationComponent } from './create-formation/create-formation.component';
+import { EditQuestionComponent } from './edit-question/edit-question.component';
+import {MatRadioModule} from "@angular/material/radio";
 @NgModule({
   declarations: [
     AppComponent,
@@ -73,26 +66,19 @@ import { AddQuestionComponent } from './add-question/add-question.component';
     HomeComponent,
     ForgotPasswordComponent,
     SignupComponent,
-    AdminComponent,
-    CadreComponent,
-    OperateurComponent,
-    CreateFormationComponent,
+
     MyCoursesComponent,
     FormationDetailsComponent,
     AddCourseComponent,
-    AdminLayoutComponent,
-    CoursesComponent,
-    FeedbackComponent,
-    LessonsComponent,
-    StudentsComponent,
-    SettingsComponent,
+
     FormationsComponent,
     FilterPipe,
-    NavbarComponent,
     AddQuizComponent,
     UpdateQuizComponent,
     ViewQuestionsComponent,
-    AddQuestionComponent
+    CreateFormationComponent,
+    AddQuestionComponent,
+    EditQuestionComponent,
   ],
   imports: [
     BrowserModule,
@@ -108,6 +94,8 @@ import { AddQuestionComponent } from './add-question/add-question.component';
     MatSlideToggleModule,
     // ✅ Material modules
     MatSidenavModule,
+    CKEditorModule,
+
     MatListModule,
     MatIconModule,
     MatButtonModule,
@@ -139,9 +127,12 @@ import { AddQuestionComponent } from './add-question/add-question.component';
     MatTabsModule,
     MatInputModule,
     MatMenuModule,
-    ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule,
+    ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule, MatRadioModule,
   ],
   providers: [AuthGuard],
+  exports: [
+    FilterPipe
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

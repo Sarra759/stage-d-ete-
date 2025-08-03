@@ -20,3 +20,28 @@ main.main-content {
   min-height: calc(100vh - 80px);
   background-color: #f8fafc;
 }
+.ck-editor__editable_inline {
+  min-height: 200px;
+}
+.ck-content .image-style-alignLeft,
+.ck-content .image-style-alignRight {
+  max-width: 48%;
+  display: inline-block;
+  margin: 4px;
+  vertical-align: top;
+}
+/* Pour aligner deux images côte à côte ajoutées via CKEditor */
+.ck-content .image-style-side {
+  float: left;
+  margin-right: 1.5rem;
+  max-width: 48%;
+  display: inline-block;
+  vertical-align: top;
+}
+
+/* Nettoyer après le float */
+.ck-content::after {
+  content: "";
+  display: block;
+  clear: both;
+}
