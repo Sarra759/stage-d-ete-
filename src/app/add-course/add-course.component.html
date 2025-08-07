@@ -3,22 +3,10 @@
     <div class="col-md-8 col-lg-6">
       <div class="card shadow-lg border-0 rounded-4">
         <div class="card-body p-5">
-
           <h4 class="fw-bold text-center mb-4 text-dark">
             <i class="fas fa-plus-circle me-2 text-warning"></i> Ajouter un nouveau cours
           </h4>
-
           <form (ngSubmit)="submitCourse()">
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Titre du cours</label>
-              <input type="text"
-                     class="form-control"
-                     [(ngModel)]="course.title"
-                     name="title"
-                     placeholder="Ex : Introduction Angular"
-                     required>
-            </div>
-
             <div class="mb-3">
               <label class="form-label fw-semibold">Type de contenu</label>
               <select class="form-select"
@@ -30,7 +18,6 @@
                 <option value="video">Vidéo</option>
               </select>
             </div>
-
             <div class="mb-4">
               <label class="form-label fw-semibold">Fichier (PDF ou vidéo)</label>
               <input type="file"
@@ -39,14 +26,12 @@
                      accept=".pdf,.mp4"
                      required>
             </div>
-
             <button type="submit"
                     class="btn btn-visteon w-100 py-2"
-                    [disabled]="!selectedFile || !course.title || !course.type">
+                    [disabled]="!selectedFile ||  !course.type">
               <i class="fas fa-upload me-2"></i> Ajouter le cours
             </button>
           </form>
-
         </div>
       </div>
     </div>

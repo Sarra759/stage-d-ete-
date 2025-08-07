@@ -46,4 +46,9 @@ export class QuizService {
     return this.http.put(`${this.baseUrl}/quiz2`, quiz);
   }
 
+  getVisibleQuizzes(formationId: number, userId: number): Observable<Quiz[]> {
+    return this.http.get<Quiz[]>(`${this.baseUrl}/visible?formationId=${formationId}&userId=${userId}`);
+  }
+
+
 }

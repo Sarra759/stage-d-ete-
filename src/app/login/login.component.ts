@@ -51,11 +51,9 @@ export class LoginComponent {
           sessionStorage.setItem("role", data.role);
           sessionStorage.setItem("name", data.name);
           sessionStorage.setItem("imageBase64", imageData); // ✅ Corrigé ici
-
           this.loggedIn = true;
           this.loggedOut = false;
           this.loginForm.reset();
-
           switch(data.role) {
             case 'ADMIN':
               this.router.navigate(['/admin']); // Redirection directe vers le dashboard admin

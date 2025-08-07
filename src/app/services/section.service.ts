@@ -9,7 +9,12 @@ export interface Section {
   quiz?: any; // 👈 ajoute cette ligne pour indiquer que "quiz" peut exister
 
 }
-
+export interface SectionWithCourseDTO {
+  sectionTitle: string;
+  courseContent: string;
+  courseType: string;
+  formationId: number;
+}
 @Injectable({ providedIn: 'root' })
 export class SectionService {
   private baseUrl = 'http://localhost:8088/api/sections';
@@ -31,4 +36,8 @@ export class SectionService {
   deleteSection(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+  addSectionWithCourse(formData: FormData): Observable<any> {
+    return this.http.post(`${this.baseUrl}/with-course`, formData);
+  }
+
 }

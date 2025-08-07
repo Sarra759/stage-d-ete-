@@ -24,7 +24,9 @@ export interface Formation {
   department: Departement;  // utilisation de l'enum
   createdAt?: string;
   formateurId: number; // ✅ Ajout ici
-  formateurImage?: string; // ❗ Tu dois juste AJOUTER cette ligne
+  formateurImage?: string;
+  createdBy: number; // 👈 AJOUT ICI
+// ❗ Tu dois juste AJOUTER cette ligne
   ligne: string; // 👈 nouveau champ requis
   category: Categorie ;
 visibleTo?: UserRole[]; // ✅ liste de rôles visibles

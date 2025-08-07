@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FormationsComponent } from './formations.component';
+import { FormationsAdminComponent } from './formationsAdmin.component';
 
 describe('FormationsComponent', () => {
-  let component: FormationsComponent;
-  let fixture: ComponentFixture<FormationsComponent>;
+  let component: FormationsAdminComponent;
+  let fixture: ComponentFixture<FormationsAdminComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FormationsComponent]
+      declarations: [FormationsAdminComponent]
     });
-    fixture = TestBed.createComponent(FormationsComponent);
+    fixture = TestBed.createComponent(FormationsAdminComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -1,0 +1,72 @@
+<div class="notifications-container">
+  <div class="notifications-header">
+    <div class="header-content">
+      <h2 class="header-title">
+        <mat-icon class="header-icon">notifications</mat-icon>
+        Notifications
+        <span class="badge-count" *ngIf="notifications.length > 0">{{notifications.length}}</span>
+      </h2>
+      <div class="header-actions">
+        <button mat-stroked-button (click)="markAllAsRead()" [disabled]="notifications.length === 0">
+          <mat-icon>done_all</mat-icon>
+          Mark all as read
+        </button>
+        <button mat-icon-button matTooltip="Notification settings">
+          <mat-icon>settings</mat-icon>
+        </button>
+        <button mat-icon-button matTooltip="Refresh notifications">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+    <mat-divider></mat-divider>
+  </div>
+
+  <div *ngIf="notifications.length === 0" class="empty-state">
+    <div class="empty-state-content">
+      <mat-icon class="empty-icon">notifications_off</mat-icon>
+      <h3 class="empty-title">No notifications</h3>
+      <p class="empty-message">You don't have any notifications yet.</p>
+    </div>
+  </div>
+
+  <div class="notifications-list">
+    <div *ngFor="let notif of notifications" class="notification-item" [class.unread]="!notif.read">
+      <div class="notification-avatar">
+        <div class="avatar-circle">
+          <img *ngIf="notif.senderImageBase64" [src]="notif.senderImageBase64" alt="sender avatar">
+          <mat-icon *ngIf="!notif.senderImageBase64">account_circle</mat-icon>
+        </div>
+      </div>
+
+      <div class="notification-body">
+        <div class="notification-message">
+          <span class="message-text">{{notif.message}}</span>
+          <span *ngIf="!notif.read" class="unread-indicator"></span>
+        </div>
+        <div class="notification-footer">
+          <span class="notification-time">{{notif.timestamp | date:'MMM d, y, h:mm a'}}</span>
+          <div class="notification-actions">
+            <button mat-button color="primary" (click)="markAsRead(notif.id)" *ngIf="!notif.read">
+              <mat-icon>check_circle</mat-icon>
+              Mark as read
+            </button>
+            <button mat-icon-button [matMenuTriggerFor]="menu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item>
+                <mat-icon>delete</mat-icon>
+                <span>Delete</span>
+              </button>
+              <button mat-menu-item>
+                <mat-icon>archive</mat-icon>
+                <span>Archive</span>
+              </button>
+            </mat-menu>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

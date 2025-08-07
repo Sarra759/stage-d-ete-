@@ -1,0 +1,81 @@
+<div class="form-container">
+  <div class="form-card">
+    <h2 class="form-title">
+      <i class="fas fa-plus-circle"></i> Add a New Course
+    </h2>
+
+    <form (ngSubmit)="onSubmit()" #sectionForm="ngForm" class="professional-form">
+      <!-- Section Title -->
+      <div class="form-group">
+        <label for="sectionTitle" class="form-label">
+          <i class="fas fa-heading"></i> Section Title
+        </label>
+        <input type="text" id="sectionTitle" [(ngModel)]="sectionTitle" name="sectionTitle"
+               class="form-input" placeholder="Enter section title" required>
+      </div>
+
+      <!-- Course Type -->
+      <div class="form-group">
+        <label for="courseType" class="form-label">
+          <i class="fas fa-file-alt"></i> Content Type
+        </label>
+        <select id="courseType" [(ngModel)]="courseType" name="courseType"
+                class="form-select" required>
+          <option value="" disabled selected>Select a type</option>
+          <option value="rich">Rich Content (HTML/Text)</option>
+          <option value="pdf">PDF Document</option>
+          <option value="video">Video</option>
+        </select>
+      </div>
+
+      <!-- Dynamic Content -->
+      <div class="form-group dynamic-content">
+        <ng-container *ngIf="courseType === 'rich'">
+          <label class="form-label">
+            <i class="fas fa-align-left"></i> Rich Content
+          </label>
+          <textarea [(ngModel)]="courseContent" name="courseContent"
+                    class="form-textarea rich-text"
+                    placeholder="Enter your content here..." required></textarea>
+        </ng-container>
+
+        <ng-container *ngIf="courseType !== 'rich'">
+          <label class="form-label">
+            <i class="fas fa-upload"></i> {{ courseType === 'pdf' ? 'PDF File' : 'Video File' }}
+          </label>
+          <div class="file-upload-container">
+            <label class="file-upload-label">
+              <input type="file" (change)="onFileSelected($event)" class="file-input" required>
+              <div class="upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Drag & drop your file or <span>browse</span></p>
+                <small *ngIf="selectedFile">Selected file: {{ selectedFile.name }}</small>
+              </div>
+            </label>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Associated Formation -->
+      <div class="form-group">
+        <label for="formationId" class="form-label">
+          <i class="fas fa-book"></i> Associated Formation
+        </label>
+        <select id="formationId" [(ngModel)]="formationId" name="formationId"
+                class="form-select" required>
+          <option value="" disabled selected>Select a formation</option>
+          <option *ngFor="let f of formations" [value]="f.id">
+            {{ f.title }} ({{ f.department | titlecase }} - {{ f.category | titlecase }})
+          </option>
+        </select>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" [disabled]="sectionForm.invalid">
+          <i class="fas fa-save"></i> Save Section
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { UserService } from 'src/app/services/user-service.service';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
+import {NotificationsService} from "../../services/notifications.service";
 @Component({
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
@@ -13,11 +14,14 @@ export class SidebarComponent implements OnInit {
   userName: string = 'Admin';
   userImage: string = 'assets/images/default-profile.png';
   userRole: string = 'Admin'; // ✅ AJOUTÉ
+  notificationCount: number = 0; // Compteur dynamique
 
   constructor(
     private translate: TranslateService,
     private authService: UserService,
-    private router: Router
+    private notificationsService: NotificationsService, // ✅
+
+  private router: Router
   ) {
     const lang = localStorage.getItem('lang') || 'fr';
     translate.use(lang);
@@ -32,7 +36,15 @@ export class SidebarComponent implements OnInit {
   ngOnInit(): void {
     this.userName = sessionStorage.getItem('name') || 'Admin';
     this.userImage = sessionStorage.getItem('imageBase64') || 'assets/images/default-profile.png';
-    this.userRole = sessionStorage.getItem('role') || 'Admin'; // ✅ AJOUTÉ
+    this.userRole = sessionStorage.getItem('role') || 'Admin';
+
+    const userId = Number(sessionStorage.getItem('userId')); // ✅
+    if (userId) {
+      this.notificationsService.getUnreadCountForUser(userId).subscribe({
+        next: count => this.notificationCount = count,
+        error: err => console.error('Erreur chargement count:', err)
+      });
+    }// ✅ AJOUTÉ
   }
 
   switchLanguage(lang: string) {
@@ -68,4 +80,22 @@ export class SidebarComponent implements OnInit {
       }
     });
   }
+
+  onImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    target.src = 'assets/img/default-avatar.png'; // ou un autre chemin par défaut
+  }
+
+  notifications: { message: string }[] = [
+    { message: 'New course added successfully!' },
+    { message: '2 users registered today' }
+  ];
+
+
+
+  clearAllNotifications() {
+    this.notifications = [];
+  }
+
+
 }

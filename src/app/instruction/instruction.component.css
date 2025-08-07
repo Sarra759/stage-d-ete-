@@ -1,0 +1,83 @@
+.instruction-card {
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.header-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.header-subtitle {
+  font-size: 14px;
+  color: #7f8c8d;
+  margin-top: 4px;
+}
+
+.quiz-title {
+  font-size: 18px;
+  font-weight: 500;
+  color: #34495e;
+}
+
+.quiz-description {
+  font-size: 15px;
+  color: #555;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #2c3e50;
+}
+
+.instruction-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.instruction-list li {
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+  color: #333;
+}
+
+.divider {
+  margin: 20px 0;
+}
+
+.button-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.start-btn {
+  padding: 10px 30px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.instruction-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.instruction-list li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 8px;
+  color: #333;
+}
+
+.instruction-list li::before {
+  content: "–"; /* ou "*" si tu préfères */
+  position: absolute;
+  left: 0;
+  color: #555;
+  font-weight: bold;
+}

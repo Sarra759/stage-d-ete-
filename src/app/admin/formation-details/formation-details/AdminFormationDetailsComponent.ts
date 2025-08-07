@@ -5,6 +5,7 @@ import { CourseService } from 'src/app/services/course.service';
 import { Course } from 'src/app/models/course';
 import { FormationService } from 'src/app/services/formation.service';
 import { SectionService, Section } from "src/app/services/section.service";
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-formation-details',
@@ -54,6 +55,7 @@ export class AdminFormationDetailsComponent implements OnInit {
     this.courseService.getCoursesByFormation(this.formationId).subscribe({
       next: (data: Course[]) => {
         this.courses = data;
+        console.log('Cours chargés :', this.courses); // ← ajoute ça ici
         this.groupCoursesBySection();
       },
       error: (err) => console.error('Erreur de chargement des cours', err)
@@ -69,6 +71,17 @@ export class AdminFormationDetailsComponent implements OnInit {
     });
   }
 
+  saveCourse(course: Course): void {
+    this.onEditCourse(course);
+  }
+  deleteSection(sectionId: number): void {
+    this.sectionService.deleteSection(sectionId).subscribe(() => {
+      this.sections = this.sections.filter(s => s.id !== sectionId);
+      delete this.coursesBySection[sectionId];
+    });
+  }
+
+
   extractFileName(url: string): string {
     if (!url) return '';
     return url.split('/').pop()!;
@@ -77,6 +90,46 @@ export class AdminFormationDetailsComponent implements OnInit {
 
   toggleCourse(courseId: number): void {
     this.expandedCourseId = this.expandedCourseId === courseId ? null : courseId;
+  }
+  encodeUrl(url: string): string {
+    return encodeURI(url);
+  }
+  loading: boolean = false;
+
+
+  getSectionStats(sectionId: number): string {
+    const count = this.coursesBySection[sectionId]?.length || 0;
+    return count === 0 ? 'Aucun contenu' : `${count} contenu${count > 1 ? 's' : ''}`;
+  }
+  getSafeVideoUrl(rawUrl: string | undefined): any {
+    if (!rawUrl) return '';
+    return this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+  }
+
+  cancelEditSection(): void {
+    this.editingSectionId = null;
+  }
+  onMetadataLoaded(event: Event, course: Course): void {
+    const videoElement = event.target as HTMLVideoElement;
+    course.duration = videoElement.duration;
+  }
+
+  formatDuration(seconds: number | undefined): string {
+    if (!seconds) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' + secs : secs}`;
+  }
+
+
+  addCourseToSection(sectionId: number): void {
+    this.redirectToCreateCourse(sectionId);
+  }
+
+  confirmDeleteCourse(course: Course): void {
+    if (confirm(`Supprimer le cours "${course.title}" ?`)) {
+      this.deleteCourse(course.id!);
+    }
   }
 
   addSection(): void {
@@ -97,14 +150,15 @@ export class AdminFormationDetailsComponent implements OnInit {
     });
   }
 
-  deleteSection(sectionId: number) {
-    if (confirm("Supprimer cette section ?")) {
-      this.sectionService.deleteSection(sectionId).subscribe(() => {
-        this.sections = this.sections.filter(s => s.id !== sectionId);
-        delete this.coursesBySection[sectionId];
-      });
-    }
+
+  getSafeFileUrl(rawUrl: string | undefined): string {
+    if (!rawUrl) return ''; // ou une valeur par défaut
+    const parts = rawUrl.split('/');
+    const base = parts.slice(0, -1).join('/');
+    const file = encodeURIComponent(parts[parts.length - 1]);
+    return `${base}/${file}`;
   }
+
   expandedSections: { [key: number]: boolean } = {};
 
   toggleSection(sectionId: number): void {
@@ -117,7 +171,7 @@ export class AdminFormationDetailsComponent implements OnInit {
 
   // 🔽 Cours
   redirectToCreateCourse(sectionId: number): void {
-    this.router.navigate(['/admin/adminadd-course'], {
+    this.router.navigate(['/admin/adminadd-course1'], {
       queryParams: {
         formationId: this.formationId,
         sectionId: sectionId
@@ -196,13 +250,39 @@ export class AdminFormationDetailsComponent implements OnInit {
   groupCoursesBySection(): void {
     this.coursesBySection = {};
     for (const course of this.courses) {
-      const sectionId = course.sectionId || 0;
+      const sectionId = course.sectionId;
+      if (!sectionId) continue; // Ne traite pas les cours sans section
+
       if (!this.coursesBySection[sectionId]) {
         this.coursesBySection[sectionId] = [];
       }
       this.coursesBySection[sectionId].push(course);
     }
   }
+  confirmDeleteSection(section: Section): void {
+    Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you really want to delete the section "${section.title}"?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: 'Yes, delete it',
+      cancelButtonText: 'Cancel'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.deleteSection(section.id);
+        Swal.fire({
+          icon: 'success',
+          title: 'Deleted!',
+          text: 'The section has been deleted.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    });
+  }
+
   toggleEditMode(): void {
     this.isEditMode = !this.isEditMode;
   }
@@ -215,5 +295,26 @@ export class AdminFormationDetailsComponent implements OnInit {
   hasCourses(sectionId: number): boolean {
     return !!this.coursesBySection?.[sectionId]?.length;
   }
+  openHelpModal(): void {
+    Swal.fire({
+      icon: 'info',
+      title: 'Training Module Management',
+      html: `
+      <p>This dashboard allows administrators to organize and manage educational content by thematic sections.</p>
+      <ul style="text-align: left;">
+        <li><strong>Edit Mode:</strong> Enable editing to modify section titles or manage training content.</li>
+        <li><strong>Add Content:</strong> Insert videos, PDF documents, or HTML-based material in each section.</li>
+        <li><strong>Save Changes:</strong> Ensure you save after any modification to avoid data loss.</li>
+        <li><strong>Section Control:</strong> Expand sections to view or edit their content. You can also rename or delete them.</li>
+        <li><strong>Course Management:</strong> Edit, delete, or update course files directly within each section.</li>
+      </ul>
+      <p class="mt-2">If you encounter any issues, please refer to the internal documentation or support team.</p>
+    `,
+      confirmButtonText: 'Got it!',
+      confirmButtonColor: '#3085d6',
+      width: 700
+    });
+  }
+
 
 }

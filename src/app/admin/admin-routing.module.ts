@@ -6,11 +6,15 @@ import {UsersComponent} from "./users/users/users.component";
 import {FormationsComponent} from "../formations/formations.component";
 import {FormationDetailsComponent} from "../formation-details/formation-details.component";
 import {AdminFormationDetailsComponent} from "./formation-details/formation-details/AdminFormationDetailsComponent";
-import {AdminaddCourseComponent} from "./adminadd-course/adminadd-course/adminadd-course.component";
 import {AdminaddformationComponent} from "./adminaddformation/adminaddformation/adminaddformation.component";
 import {OperatorAccessCalendarComponent} from "./operator-access-calendar/operator-access-calendar.component";
 import {EditFormationModalComponent} from "./edit-formation-modal/edit-formation-modal/edit-formation-modal.component";
 import {ProfilComponent} from "./profil/profil.component";
+import {FormationsAdminComponent} from "./formations/formations/formationsAdmin.component";
+import {AddsectionComponent} from "./addsection/addsection.component";
+import {AddCourseComponent} from "../add-course/add-course.component";
+import {AdminaddCourseComponent} from "./adminadd-course/adminadd-course/adminadd-course.component";
+import {NotificationsComponent} from "./notifications/notifications.component";
 
 const routes: Routes = [
   {
@@ -20,13 +24,15 @@ const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: AdminDashboardComponent },
       { path: 'users', component: UsersComponent },
-      { path: 'formations', component: FormationsComponent },
+      { path: 'formations', component: FormationsAdminComponent },
       { path: 'formation/:id', component: AdminFormationDetailsComponent },
-      { path:  'adminadd-course', component: AdminaddCourseComponent },
       { path:  'create-formation', component: AdminaddformationComponent },
       { path: 'operateurs', component: OperatorAccessCalendarComponent },
       { path: 'edit-formation/:id', component: EditFormationModalComponent },
       { path: 'profile', component: ProfilComponent },
+      { path: 'adminadd-course', component: AddsectionComponent },
+      { path: 'adminadd-course1', component: AdminaddCourseComponent },
+      { path: 'notifications', component: NotificationsComponent },
 
     ]
   }

@@ -11,7 +11,7 @@ import { HttpClientModule, HttpClient } from '@angular/common/http';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { UsersComponent } from './users/users/users.component';
-import { FormationsComponent } from './formations/formations/formations.component';
+import { FormationsAdminComponent } from './formations/formations/formationsAdmin.component';
 import { AdminFormationDetailsComponent } from './formation-details/formation-details/AdminFormationDetailsComponent';
 import {MatIconModule} from "@angular/material/icon";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
@@ -25,6 +25,21 @@ import {MatListModule} from "@angular/material/list";
 import {MatCardModule} from "@angular/material/card";
 import { ProfilComponent } from './profil/profil.component';
 import {MatMenuModule} from "@angular/material/menu";
+import {MatInputModule} from "@angular/material/input";
+import {MatSelectModule} from "@angular/material/select";
+import {MatProgressBarModule} from "@angular/material/progress-bar";
+import { AddsectionComponent } from './addsection/addsection.component';
+import {CKEditorModule} from "@ckeditor/ckeditor5-angular";
+import { CoursesComponent } from './courses/courses.component';
+import { NotificationsComponent } from './notifications/notifications.component';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import {MatPaginatorModule} from "@angular/material/paginator";
+
+import { MatFormFieldModule } from '@angular/material/form-field';
+import {MatLegacyChipsModule} from "@angular/material/legacy-chips";
+import {MatSortModule} from "@angular/material/sort";
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -34,13 +49,16 @@ export function HttpLoaderFactory(http: HttpClient) {
     AdminDashboardComponent,
     SidebarComponent,
     UsersComponent,
-    FormationsComponent,
+    FormationsAdminComponent,
     AdminFormationDetailsComponent,
     AdminaddCourseComponent,
     AdminaddformationComponent,
     OperatorAccessCalendarComponent,
     EditFormationModalComponent,
-    ProfilComponent
+    ProfilComponent,
+    AddsectionComponent,
+    CoursesComponent,
+    NotificationsComponent
   ],
   imports: [
     CommonModule,
@@ -49,6 +67,10 @@ export function HttpLoaderFactory(http: HttpClient) {
     FullCalendarModule,
     ScheduleModule, RecurrenceEditorModule,
     MatTableModule,
+    MatButtonModule,
+    MatTooltipModule,
+    MatDividerModule,
+    MatFormFieldModule,
 
     TranslateModule.forRoot({
       loader: {
@@ -63,7 +85,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     FormsModule,
     NgForOf,
     NgIf,
-    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule
+    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule, MatInputModule, MatSelectModule, MatProgressBarModule, CKEditorModule, MatPaginatorModule, MatLegacyChipsModule, MatSortModule
 
   ],
   providers:[DayService,WeekService,MonthService,MonthAgendaService],

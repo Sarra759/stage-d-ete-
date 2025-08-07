@@ -15,6 +15,7 @@ export interface Question {
   answer?: string;
   type?: string; // 'single' or 'multiple'
   quiz: Quiz;
+  givenAnswer?: string;
 
 }
 
@@ -38,6 +39,9 @@ export class QuestionService {
   public getQuestionsOfQuiz(qid: number): Observable<any> {
     return this.http.get(`${BASE_URL}/quiz/all/${qid}`);
   }
+  public getQuestionsOfQuizForTest(qid: number): Observable<any> {
+    return this.http.get(`${BASE_URL}/quiz/${qid}`);
+  }
 
   // ✅ Get a single question by ID
   public getQuestion(quesId: number): Observable<any> {
@@ -48,4 +52,11 @@ export class QuestionService {
   public deleteQuestion(quesId: number): Observable<any> {
     return this.http.delete(`${BASE_URL}/${quesId}`);
   }
+
+  //eval quiz
+  public evalQuiz(questions: Question[], userId: number): Observable<any> {
+    return this.http.post(`${BASE_URL}/eval-quiz?userId=${userId}`, questions);
+  }
+
+
 }

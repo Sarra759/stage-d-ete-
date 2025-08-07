@@ -1,0 +1,151 @@
+<div class="quiz-wrapper" *ngIf="!isSubmit">
+  <div class="container-fluid">
+    <div class="row gx-4">
+      <!-- 📘 Instructions Panel -->
+      <div class="col-md-3">
+        <div class="instruction-card">
+          <h3 class="instruction-header">
+            <mat-icon>help_outline</mat-icon> Instructions
+          </h3>
+          <mat-divider class="my-3"></mat-divider>
+          <ul class="instruction-list">
+            <li><mat-icon>circle</mat-icon> Read each question carefully</li>
+            <li><mat-icon>circle</mat-icon> Select only one answer per question</li>
+          </ul>
+          <mat-divider class="my-3"></mat-divider>
+          <mat-card class="progress-card elevation-4">
+            <mat-card-header class="d-flex flex-column align-items-center text-center pb-0">
+              <mat-icon class="mat-icon-lg text-primary mb-2">query_stats</mat-icon>
+              <mat-card-title class="fw-bold fs-5">Progress Overview</mat-card-title>
+              <mat-card-subtitle class="text-muted small mt-1 d-flex align-items-center">
+                <mat-icon class="text-warning me-1">schedule</mat-icon>
+                Auto-submit at 0:00
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content class="text-center pt-2">
+              <!-- Timer Text -->
+              <div class="mt-3 mb-2">
+                <div class="fs-6 text-secondary">Time Remaining</div>
+                <div class="fw-bold fs-4 text-primary">
+                  {{ getFormattedTime() }}
+                </div>
+              </div>
+              <!-- Progress Circle WITHOUT overlay -->
+              <div class="position-relative d-flex justify-content-center align-items-center my-3">
+                <mat-spinner
+                  mode="determinate"
+                  color="accent"
+                  diameter="110"
+                  [value]="(timer / (questions.length * 2 * 60)) * 100">
+                </mat-spinner>
+              </div>
+              <!-- Time Breakdown -->
+              <div class="mt-2">
+                <div class="d-flex justify-content-between small text-muted">
+                  <span>Total Time:</span>
+                  <span>{{ questions.length * 2 }} min</span>
+                </div>
+                <div class="d-flex justify-content-between small text-muted">
+                  <span>Elapsed:</span>
+                  <span>{{ ((questions.length * 2 * 60 - timer) / 60).toFixed(1) }} min</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+        </div>
+      <!-- 📝 Quiz Content -->
+      <div class="col-md-6">
+        <ng-container *ngIf="questions.length > 0">
+          <div class="quiz-header">
+            <h1 class="quiz-title">
+              <span class="quiz-label">Current Quiz</span>
+              <span class="quiz-name">{{ questions[0].quiz.title }}</span>
+            </h1>
+            <div class="quiz-meta">
+              <span class="question-count">{{ questions.length }} Questions</span>
+            </div>
+          </div>
+        </ng-container>
+        <mat-card *ngFor="let q of questions; let i = index" class="question-card">
+          <mat-card-content>
+            <div class="question-header">
+              <span class="question-number">Question {{ i + 1 }}</span>
+            </div>
+
+            <div class="question-content" [innerHTML]="q.content"></div>
+
+            <div class="row mt-3">
+              <div class="col-md-6" *ngFor="let opt of getOptions(q)">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    [value]="opt"
+                    [name]="'question' + q.questId"
+                    [(ngModel)]="q.givenAnswer"
+                    (ngModelChange)="logChange(i, q.givenAnswer)"
+                    [id]="'option' + i + '-' + opt"
+                  />
+                  <label class="form-check-label" [for]="'option' + i + '-' + opt">
+                    {{ opt }}
+                  </label>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <div class="quiz-footer d-flex justify-content-center mt-4 mb-4">
+          <button mat-raised-button color="primary" class="submit-button" (click)="submitQuiz()">
+            <mat-icon>send</mat-icon> Submit Quiz
+          </button>
+        </div>
+    </div>
+    </div>
+  </div>
+</div>
+<!--show the result of the quiz-->
+<div class="bootstrap-wrapper" *ngIf="isSubmit">
+  <div class="row">
+    <div class="col-md-6 offset-md-3 text-center">
+      <mat-card class="result-card">
+        <mat-card-header class="result-header">
+          <mat-card-title class="result-title">
+            <mat-icon class="result-icon">assignment_turned_in</mat-icon>
+            Quiz Results
+          </mat-card-title>
+          <mat-card-subtitle class="result-subtitle">Your performance summary</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content class="result-content">
+          <div class="result-item">
+            <div class="result-label">Marks Obtained</div>
+            <div class="result-value marks">{{marksGot}}</div>
+          </div>
+
+          <div class="result-item">
+            <div class="result-label">Correct Answers</div>
+            <div class="result-value correct">{{correctAnswers}}</div>
+          </div>
+
+          <div class="result-item">
+            <div class="result-label">Questions Attempted</div>
+            <div class="result-value correct">{{attempted}}</div>
+          </div>
+        </mat-card-content>
+        <mat-card-actions class="result-actions">
+          <button mat-raised-button color="primary" class="print-btn">
+            <mat-icon>print</mat-icon>
+            Print Results
+          </button>
+          <button
+            mat-raised-button
+            color="accent"
+            [routerLink]="['/formation', formationId]">
+            View Formation
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </div>
+  </div>
+</div>

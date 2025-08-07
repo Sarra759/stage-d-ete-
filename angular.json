@@ -34,8 +34,7 @@
               "node_modules/@coreui/icons/css/all.min.css",
               "src/styles.css",
               "./node_modules/@syncfusion/ej2-material-theme/styles/material.css",
-              "./node_modules/bootstrap-grid-only-css/dist/css/bootstrap-grid.min.css",
-              "src/assets/ckeditor-custom/ckeditor.js"
+              "./node_modules/bootstrap-grid-only-css/dist/css/bootstrap-grid.min.css"
 
             ],
             "scripts": [
@@ -45,6 +44,7 @@
               "node_modules/wowjs/dist/wow.min.js",
               "src/assets/js/main.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+              "src/assets/ckeditor-custom/ckeditor.js"
 
             ]
           },

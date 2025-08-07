@@ -15,6 +15,9 @@ import {ViewQuestionsComponent} from "./view-questions/view-questions.component"
 import {AddQuestionComponent} from "./add-question/add-question.component";
 import {CreateFormationComponent} from "./create-formation/create-formation.component";
 import {EditQuestionComponent} from "./edit-question/edit-question.component";
+import {InstructionComponent} from "./instruction/instruction.component";
+import {StartComponent} from "./start/start.component";
+import { FormateurQuizResultsComponent } from './formateur-quiz-results/formateur-quiz-results.component';
 
 
 
@@ -34,7 +37,9 @@ const routes: Routes = [
   { path: 'view-questions/:qid/:title', component: ViewQuestionsComponent },
 { path: 'add-question/:qid/:title', component: AddQuestionComponent },
   { path: 'edit-question/:qid/:quesId/:title', component: EditQuestionComponent },
-
+  { path: 'instructions/:qid', component: InstructionComponent },
+  { path: 'start/:qid', component: StartComponent },
+  { path: 'quiz/:quizId/results', component: FormateurQuizResultsComponent },
 
   {
     path: 'admin',

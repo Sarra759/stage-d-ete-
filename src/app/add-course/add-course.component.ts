@@ -10,7 +10,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class AddCourseComponent implements OnInit {
   courseContent: string = '';
   course = {
-    title: '',
     type: ''
   };
   selectedFile: File | null = null;
@@ -35,7 +34,6 @@ export class AddCourseComponent implements OnInit {
   submitCourse() {
     const formData = new FormData();
     formData.append("file", this.selectedFile!);
-    formData.append("title", this.course.title);
     formData.append("type", this.course.type);
 
     this.http.post(`http://localhost:8088/api/courses/formation/${this.formationId}/upload`, formData)

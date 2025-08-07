@@ -1,9 +1,8 @@
 <aside class="admin-sidebar">
   <!-- Profil utilisateur -->
   <div class="user-profile">
-    <!-- Avatar cliquable déclenchant le menu -->
     <button mat-icon-button [matMenuTriggerFor]="userMenu" class="avatar-btn">
-      <img [src]="userImage" alt="Avatar" class="avatar" />
+      <img [src]="userImage" alt="Avatar" class="avatar" (error)="onImageError($event)" />
     </button>
     <div class="user-info">
       <div class="username">{{ userName }}</div>
@@ -11,14 +10,25 @@
     </div>
   </div>
 
+
   <!-- Menu déroulant du profil -->
   <mat-menu #userMenu="matMenu">
     <button mat-menu-item [routerLink]="'/admin/profile'">
       <mat-icon>person</mat-icon>
       <span>Profile</span>
     </button>
-
   </mat-menu>
+  <!-- Notifications -->
+  <!-- Notifications -->
+  <div class="notifications-section">
+    <div class="menu-title">Notifications</div>
+    <a routerLink="/admin/notifications" routerLinkActive="active" class="menu-item">
+      <mat-icon class="menu-icon">notifications</mat-icon>
+      <span class="menu-label">Notifications</span>
+      <span class="notification-badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+    </a>
+  </div>
+
 
   <!-- Menu -->
   <nav class="menu">
@@ -29,23 +39,31 @@
         <mat-icon class="menu-icon">dashboard</mat-icon>
         <span class="menu-label">Dashboard</span>
       </a>
+
       <a routerLink="/admin/users" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">group</mat-icon>
         <span class="menu-label">Users</span>
       </a>
+
       <a routerLink="/admin/formations" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">menu_book</mat-icon>
         <span class="menu-label">Courses</span>
       </a>
+
+      <a routerLink="/admin/adminadd-course" routerLinkActive="active" class="menu-item">
+        <mat-icon class="menu-icon">add</mat-icon>
+        <span class="menu-label">Create Courses</span>
+      </a>
+
       <a routerLink="/admin/settings" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">settings</mat-icon>
         <span class="menu-label">Settings</span>
       </a>
+
       <a routerLink="/admin/reports" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">bar_chart</mat-icon>
         <span class="menu-label">Reports</span>
       </a>
-
     </div>
 
     <div class="menu-footer">

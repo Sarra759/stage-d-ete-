@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute, Router } from "@angular/router";
 
@@ -7,9 +7,10 @@ import { ActivatedRoute, Router } from "@angular/router";
   templateUrl: './adminadd-course.component.html',
   styleUrls: ['./adminadd-course.component.css']
 })
-export class AdminaddCourseComponent {
+
+export class AdminaddCourseComponent implements OnInit {
+
   course = {
-    title: '',
     type: '',
     sectionId: 0 // ✅ ajoute ça ici
   };
@@ -40,7 +41,6 @@ export class AdminaddCourseComponent {
       formData.append("file", this.selectedFile);
     }
 
-    formData.append("title", this.course.title);
     formData.append("type", this.course.type);
     formData.append("sectionId", this.course.sectionId.toString()); // ✅ important
 

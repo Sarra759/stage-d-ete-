@@ -1,54 +1,90 @@
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-      <div class="card shadow-lg border-0 rounded-4">
-        <div class="card-body p-5">
-
-          <h4 class="fw-bold text-center mb-4 text-dark">
-            <i class="fas fa-plus-circle me-2 text-warning"></i> Ajouter un nouveau cours
-          </h4>
-
-          <form (ngSubmit)="submitCourse()">
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Titre du cours</label>
-              <input type="text"
-                     class="form-control"
-                     [(ngModel)]="course.title"
-                     name="title"
-                     placeholder="Ex : Introduction Angular"
-                     required>
-            </div>
-
-            <div class="mb-3">
-              <label class="form-label fw-semibold">Type de contenu</label>
-              <select class="form-select"
-                      [(ngModel)]="course.type"
-                      name="type"
-                      required>
-                <option value="" disabled selected>-- Sélectionner --</option>
-                <option value="pdf">PDF</option>
-                <option value="video">Vidéo</option>
-              </select>
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label fw-semibold">Fichier (PDF ou vidéo)</label>
-              <input type="file"
-                     class="form-control"
-                     (change)="onFileSelected($event)"
-                     accept=".pdf,.mp4"
-                     required>
-            </div>
-
-            <button type="submit"
-                    class="btn btn-visteon w-100 py-2"
-                    [disabled]="!selectedFile || !course.title || !course.type">
-              <i class="fas fa-upload me-2"></i> Ajouter le cours
-            </button>
-          </form>
-
-        </div>
+<div class="course-creation-container">
+  <div class="creation-card">
+    <div class="card-header">
+      <div class="header-icon">
+        <i class="fas fa-book-open"></i>
       </div>
+      <h2 class="card-title">New Course</h2>
+      <p class="card-subtitle">Add new training content</p>
+    </div>
+
+    <div class="card-body">
+      <form (ngSubmit)="submitCourse()" class="course-form">
+        <!-- Content Type -->
+        <div class="form-section">
+          <label class="section-label">
+            <i class="fas fa-file-alt"></i> Content Type
+          </label>
+          <div class="type-selector">
+            <div class="type-option"
+                 [class.active]="course.type === 'pdf'"
+                 (click)="course.type = 'pdf'">
+              <div class="option-icon">
+                <i class="fas fa-file-pdf"></i>
+              </div>
+              <span>PDF Document</span>
+            </div>
+
+            <div class="type-option"
+                 [class.active]="course.type === 'video'"
+                 (click)="course.type = 'video'">
+              <div class="option-icon">
+                <i class="fas fa-video"></i>
+              </div>
+              <span>Video</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File Upload -->
+        <div class="form-section">
+          <label class="section-label">
+            <i class="fas fa-cloud-upload-alt"></i> File Upload
+          </label>
+
+          <div class="file-uploader" [class.has-file]="selectedFile">
+            <input #fileInput type="file"
+                   (change)="onFileSelected($event)"
+                   [accept]="course.type === 'pdf' ? '.pdf' : '.mp4,.mov,.avi'"
+                   class="file-input">
+
+
+            <div class="upload-area">
+              <div class="upload-icon">
+                <i class="fas"
+                   [class.fa-file-pdf]="course.type === 'pdf'"
+                   [class.fa-video]="course.type === 'video'"></i>
+              </div>
+
+              <div class="upload-text" *ngIf="!selectedFile">
+                <h4>Drag and drop your file here</h4>
+                <p>or <span class="browse-link" (click)="fileInput.click()">browse</span> your files</p>
+                <small>Accepted formats: {{course.type === 'pdf' ? 'PDF' : 'MP4, MOV, AVI'}}</small>
+              </div>
+
+              <div class="file-preview" *ngIf="selectedFile">
+                <div class="file-info">
+                  <i class="fas"
+                     [class.fa-file-pdf]="course.type === 'pdf'"
+                     [class.fa-video]="course.type === 'video'"></i>
+                  <div>
+                    <h5>{{selectedFile.name}}</h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button type="submit"
+                  class="submit-btn"
+                  [disabled]="!selectedFile || !course.type">
+            <i class="fas fa-plus-circle"></i> Create Course
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

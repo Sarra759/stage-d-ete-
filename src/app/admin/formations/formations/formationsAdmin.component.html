@@ -1,0 +1,78 @@
+<div class="training-dashboard-container">
+  <!-- Dashboard Header -->
+  <div class="dashboard-toolbar">
+    <div class="toolbar-title">
+      <mat-icon class="title-icon">dashboard</mat-icon>
+      <h2>Training Dashboard</h2>
+      <span class="training-count">{{ recentCourses.length }} trainings available</span>
+    </div>
+
+    <div class="toolbar-actions">
+      <!-- Role Filter -->
+      <mat-form-field appearance="outline" class="role-filter">
+        <mat-label>Filter by role</mat-label>
+        <mat-select [(value)]="selectedRole" (selectionChange)="filterCoursesByRole()">
+          <mat-option value="">All roles</mat-option>
+          <mat-option value="Operateur">Operators</mat-option>
+          <mat-option value="Cadre">Managers</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Create Button -->
+      <button mat-flat-button color="primary" class="create-btn" (click)="goToCreateFormation()">
+        <mat-icon>add</mat-icon>
+        New Training
+      </button>
+    </div>
+  </div>
+
+  <!-- Training Cards Grid -->
+  <div class="training-cards-grid">
+    <mat-card class="training-card" *ngFor="let course of recentCourses" (click)="goToDetails(course.id)">
+
+      <!-- Card Menu -->
+      <button mat-icon-button class="card-menu" (click)="$event.stopPropagation()" [matMenuTriggerFor]="courseMenu">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #courseMenu="matMenu">
+        <button mat-menu-item (click)="editFormation(course.id); $event.stopPropagation()">
+          <mat-icon>edit</mat-icon>
+          <span>Edit</span>
+        </button>
+        <button mat-menu-item class="delete-item" (click)="deleteFormation(course.id); $event.stopPropagation()">
+          <mat-icon>delete</mat-icon>
+          <span>Delete</span>
+        </button>
+      </mat-menu>
+
+      <!-- Card Content -->
+      <div class="card-content">
+        <mat-icon class="training-icon">school</mat-icon>
+        <h3 class="training-title">{{ course.title }}</h3>
+
+        <div class="training-meta">
+          <div class="meta-item">
+            <mat-icon>person</mat-icon>
+            <span>{{ course.formateurName || 'Not assigned' }}</span>
+          </div>
+          <div class="meta-item">
+            <mat-icon>calendar_today</mat-icon>
+            <span>{{ course.createdAt | date: 'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Section -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span>Completion</span>
+          <span>{{ course.progress }}%</span>
+        </div>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="course.progress">
+        </mat-progress-bar>
+      </div>
+    </mat-card>
+  </div>
+</div>

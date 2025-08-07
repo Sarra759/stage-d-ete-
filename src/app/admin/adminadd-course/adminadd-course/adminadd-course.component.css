@@ -1,0 +1,287 @@
+/* Container principal */
+.course-creation-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: #f8fafc;
+}
+
+/* Carte de création */
+.creation-card {
+  width: 100%;
+  max-width: 700px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+/* En-tête de la carte */
+.card-header {
+  padding: 2rem;
+  background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+  color: white;
+  text-align: center;
+  position: relative;
+}
+
+.header-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.card-title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.card-subtitle {
+  opacity: 0.9;
+  font-weight: 300;
+  margin: 0;
+}
+
+/* Corps de la carte */
+.card-body {
+  padding: 2.5rem;
+}
+
+/* Sections du formulaire */
+.form-section {
+  margin-bottom: 2rem;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 500;
+  color: #4a5568;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+.section-label i {
+  color: #4361ee;
+}
+
+/* Sélecteur de type */
+.type-selector {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.type-option {
+  flex: 1;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.type-option:hover {
+  border-color: #4361ee;
+  background-color: #f8fafc;
+}
+
+.type-option.active {
+  border-color: #4361ee;
+  background-color: #f0f5ff;
+}
+
+.option-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background-color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: #4a5568;
+  transition: all 0.2s;
+}
+
+.type-option.active .option-icon {
+  background-color: #4361ee;
+  color: white;
+}
+
+/* Zone d'upload */
+.file-uploader {
+  margin-top: 1rem;
+}
+
+.file-input {
+  display: none;
+}
+
+.upload-area {
+  border: 2px dashed #e2e8f0;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.file-uploader.has-file .upload-area {
+  border-color: #4361ee;
+  background-color: #f8fafc;
+  padding: 1.5rem;
+}
+
+.upload-icon {
+  font-size: 2.5rem;
+  color: #a0aec0;
+  margin-bottom: 1rem;
+}
+
+.file-uploader.has-file .upload-icon {
+  display: none;
+}
+
+.upload-text h4 {
+  margin: 0 0 0.5rem;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.upload-text p {
+  margin: 0 0 0.5rem;
+  color: #718096;
+}
+
+.browse-link {
+  color: #4361ee;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.upload-text small {
+  color: #a0aec0;
+  font-size: 0.85rem;
+}
+
+/* Aperçu du fichier */
+.file-preview {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.file-uploader.has-file .file-preview {
+  display: flex;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.file-info i {
+  font-size: 2rem;
+  color: #4361ee;
+}
+
+.file-info h5 {
+  margin: 0;
+  font-size: 1rem;
+  color: #2d3748;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 300px;
+}
+
+.file-info p {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #718096;
+}
+
+.remove-btn {
+  background: none;
+  border: none;
+  color: #e53e3e;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.remove-btn:hover {
+  background-color: #fff5f5;
+}
+
+/* Bouton de soumission */
+.form-actions {
+  margin-top: 2.5rem;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+}
+
+.submit-btn:disabled {
+  background: #e2e8f0;
+  color: #a0aec0;
+  cursor: not-allowed;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+  margin-left: 10px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Animation pour le drag and drop */
+.drag-over {
+  background-color: #f0f5ff !important;
+  border-color: #4361ee !important;
+}

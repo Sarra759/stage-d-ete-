@@ -49,7 +49,6 @@ import {MatTabsModule} from "@angular/material/tabs";
 import {FilterPipe} from "./filter.pipe";
 import {MatMenuModule} from "@angular/material/menu";
 import { ScheduleModule, RecurrenceEditorModule } from '@syncfusion/ej2-angular-schedule';
-import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {MatOptionModule} from "@angular/material/core";
 import {MatSelectModule} from "@angular/material/select";
 import { AddQuizComponent } from './add-quiz/add-quiz.component';
@@ -59,6 +58,14 @@ import { AddQuestionComponent } from './add-question/add-question.component';
 import { CreateFormationComponent } from './create-formation/create-formation.component';
 import { EditQuestionComponent } from './edit-question/edit-question.component';
 import {MatRadioModule} from "@angular/material/radio";
+import { InstructionComponent } from './instruction/instruction.component';
+import { StartComponent } from './start/start.component';
+import{ MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {NgxUiLoaderHttpModule, NgxUiLoaderModule} from "ngx-ui-loader";
+import { FormateurQuizResultsComponent } from './formateur-quiz-results/formateur-quiz-results.component';
+import {MatTableModule} from "@angular/material/table";
+import {MatPaginatorModule} from "@angular/material/paginator";
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -79,56 +86,63 @@ import {MatRadioModule} from "@angular/material/radio";
     CreateFormationComponent,
     AddQuestionComponent,
     EditQuestionComponent,
+    InstructionComponent,
+    StartComponent,
+    FormateurQuizResultsComponent,
   ],
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    AppRoutingModule,
-    HttpClientModule,
-    ReactiveFormsModule,
-    FormsModule,
-    NgForOf,
-    NgIf,
-    MatDialogModule,
-    MatSnackBarModule,
-    MatSlideToggleModule,
-    // ✅ Material modules
-    MatSidenavModule,
-    CKEditorModule,
-
-    MatListModule,
-    MatIconModule,
-    MatButtonModule,
-    MatToolbarModule,
-    MatCardModule,
-    MatProgressBarModule,
-    MatBadgeModule,
-    MatChipsModule,
-    MatCheckboxModule,
-    MatGridListModule,
-    NgForOf,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatListModule,
-    FormsModule,
-    MatIconModule,
-    NgIf,
-    ReactiveFormsModule,
-    HttpClientModule,
-    TranslateModule.forRoot({
-      defaultLanguage: 'fr',
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    }),
-    MatTabsModule,
-    MatInputModule,
-    MatMenuModule,
-    ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule, MatRadioModule,
-  ],
+    imports: [
+        BrowserModule,
+        BrowserAnimationsModule,
+        AppRoutingModule,
+        HttpClientModule,
+        ReactiveFormsModule,
+        FormsModule,
+        NgForOf,
+        NgIf,
+        MatDialogModule,
+        MatSnackBarModule,
+        MatSlideToggleModule,
+        // ✅ Material modules
+        MatSidenavModule,
+        CKEditorModule,
+        MatProgressSpinnerModule,
+        MatListModule,
+        MatIconModule,
+        MatButtonModule,
+        MatToolbarModule,
+        MatCardModule,
+        MatProgressBarModule,
+        MatBadgeModule,
+        MatChipsModule,
+        MatCheckboxModule,
+        MatGridListModule,
+        NgForOf,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatListModule,
+        FormsModule,
+        NgxUiLoaderModule,
+        NgxUiLoaderHttpModule.forRoot({
+            showForeground: true,
+        }),
+        MatIconModule,
+        NgIf,
+        ReactiveFormsModule,
+        HttpClientModule,
+        TranslateModule.forRoot({
+            defaultLanguage: 'fr',
+            loader: {
+                provide: TranslateLoader,
+                useFactory: HttpLoaderFactory,
+                deps: [HttpClient]
+            }
+        }),
+        MatTabsModule,
+        MatInputModule,
+        MatMenuModule,
+        ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule, MatRadioModule, MatTableModule, MatPaginatorModule,
+    ],
   providers: [AuthGuard],
   exports: [
     FilterPipe

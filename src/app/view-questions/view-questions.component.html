@@ -1,11 +1,18 @@
 <div class="admin-dashboard">
   <div class="header">
     <h2>{{ qTitle }} - Gestion des Questions</h2>
-    <button mat-flat-button color="primary" [routerLink]="'/add-question/' + qid + '/' + qTitle">
-      <mat-icon>add</mat-icon> Add Question
+    <button mat-flat-button
+            color="accent"
+            class="add-button"
+            [routerLink]="['/add-question', qid, qTitle]"
+            [queryParams]="{ formationId: formationId }"
+            aria-label="Ajouter une question">
+      <div class="button-content">
+        <mat-icon class="add-icon" aria-hidden="true">add</mat-icon>
+        <span class="button-text">Add  question</span>
+        <div class="hover-overlay"></div>
+      </div>
     </button>
-
-
   </div>
 
   <div *ngIf="loading" class="loading-indicator">
@@ -98,11 +105,16 @@
     </div>
   </div>
 </div>
-<button mat-stroked-button
-        color="primary"
-        [routerLink]="'/formation/' + formationId"
-        style="margin-right: auto;">
-  <mat-icon style="margin-right: 6px;">arrow_back</mat-icon>
-  Retour à la formation
+<button *ngIf="formationId"
+        [routerLink]="['/formation', formationId]"
+        class="animated-back-button"
+        aria-label="Retour à la formation"
+        mat-stroked-button>
+  <div class="button-content">
+    <mat-icon class="icon" aria-hidden="true">arrow_back</mat-icon>
+    <span class="button-label">Retour à la formation</span>
+    <div class="hover-effect"></div>
+  </div>
 </button>
+
 

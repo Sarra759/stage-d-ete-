@@ -14,6 +14,7 @@ export class AppComponent {
   userName: string = ''; // Ajouté pour le nom d'utilisateur
   userImage: string = '';
   hoverDropdown: boolean = false; // ✅ Ajoute cette ligne
+  hideNavLinks = false;
 
   constructor(private router: Router, private userService: UserService) {
     this.router.events.subscribe(event => {
@@ -25,8 +26,10 @@ export class AppComponent {
         const hideRoutes = ['/login', '/signup', '/forgot-password'];
         const mustHide = hideRoutes.some(r => url.startsWith(r));
         const isAdminDash = url.startsWith('/dashboard');
+        const isQuizStart = url.startsWith('/start/'); // ⬅️ quiz en cours
 
         this.showNavbar = loggedIn && !mustHide && !isAdminDash;
+        this.hideNavLinks = isQuizStart;
         this.isAdmin = sessionStorage.getItem('role') === 'ADMIN';
         this.userRole = (sessionStorage.getItem('role') || '').toLowerCase();
         this.userName = sessionStorage.getItem('username') || ''; // Récupère le nom d'utilisateur
@@ -69,5 +72,9 @@ export class AppComponent {
     return base64.startsWith('data:image') ? base64 : 'data:image/png;base64,' + base64;
   }
 
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = 'assets/img/default-avatar.png';
+  }
 
 }

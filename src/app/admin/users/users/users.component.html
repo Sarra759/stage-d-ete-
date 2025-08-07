@@ -1,78 +1,257 @@
-<!-- Wrapper -->
-<div class="card mt-4 shadow-sm border-0">
-  <div class="card-header bg-white border-bottom-0 d-flex justify-content-between align-items-center">
-    <h5 class="mb-0 text-primary fw-bold">
-      <i class="bi bi-people-fill me-2"></i> User List
-    </h5>
-    <button class="btn btn-success btn-sm" [routerLink]="['/users/list/add']">
-      <i class="bi bi-person-plus-fill me-1"></i> Add User
-    </button>
-  </div>
+<div class="admin-dashboard-container">
+  <!-- Header avec boutons d'action -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="title-group">
+        <mat-icon class="header-icon" color="primary">admin_panel_settings</mat-icon>
+        <h1 class="dashboard-title">Admin Dashboard</h1>
+      </div>
+      <div class="header-actions">
 
-  <div class="p-3">
-    <input
-      type="text"
-      [(ngModel)]="searchTerm"
-      (input)="filterUsers()"
-      class="form-control"
-      placeholder="Search by name or email"
-    />
-  </div>
+        <button mat-icon-button matTooltip="Rafraîchir" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+        </button>
 
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-striped table-hover align-middle mb-0">
-        <thead class="table-light text-center">
-        <tr>
-          <th>Name</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th>Password</th>
-          <th>Department</th>
-          <th>Category</th>
-          <th>Ligne</th>
-          <th>Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr *ngFor="let u of filteredUsers" class="text-center">
-          <td class="text-capitalize">{{ u.name }}</td>
-          <td>{{ u.email }}</td>
-          <td>
-              <span
-                class="badge"
-                [ngClass]="{
-                  'bg-primary': u.role === 'Cadre',
-                  'bg-info': u.role === 'Operateur',
-                  'bg-warning text-dark': u.role === 'Formateur'
-                }"
-              >
-                {{ u.role }}
-              </span>
-          </td>
-          <td><code>{{ u.plainPassword }}</code></td>
-          <td class="text-uppercase text-muted">{{ u.department }}</td>
-          <td class="text-center align-middle">
-              <span
-                *ngIf="u.category && u.category.trim() !== ''"
-                class="badge bg-secondary text-uppercase"
-              >
-                {{ u.category }}
-              </span>
-            <span *ngIf="!u.category || u.category.trim() === ''" class="text-muted">-</span>
-          </td>
-          <td class="text-center align-middle">
-            <span *ngIf="u.ligne && u.ligne.trim() !== ''">{{ u.ligne }}</span>
-            <span *ngIf="!u.ligne || u.ligne.trim() === ''" class="text-muted">-</span>
-          </td>
-          <td>
-            <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(u.id)">
-              <i class="bi bi-trash-fill"></i> Delete
-            </button>
-          </td>
-        </tr>
-        </tbody>
-      </table>
+        <button mat-icon-button [matMenuTriggerFor]="viewMenu">
+          <mat-icon>view_comfy</mat-icon>
+        </button>
+        <mat-menu #viewMenu="matMenu">
+
+
+        </mat-menu>
+      </div>
     </div>
   </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="stats-grid">
+    <!-- Carte Formateurs -->
+    <mat-card class="stat-card formateur">
+      <div class="card-content">
+        <div class="icon-wrapper">
+          <mat-icon>school</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formateurCount }}</div>
+          <div class="stat-label">Formateurs</div>
+
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Carte Apprenants -->
+    <mat-card class="stat-card apprenant">
+      <div class="card-content">
+        <div class="icon-wrapper">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ operateurCount }}</div>
+          <div class="stat-label">Apprenants</div>
+          <div class="stat-change" [class.positive]="operateurChange >= 0" [class.negative]="operateurChange < 0">
+            <mat-icon>{{ operateurChange >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ operateurChange }}% ce mois
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Carte Total -->
+    <mat-card class="stat-card total">
+      <div class="card-content">
+        <div class="icon-wrapper">
+          <mat-icon>people_alt</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ allUsers.length }}</div>
+          <div class="stat-label">Utilisateurs</div>
+          <div class="stat-change" [class.positive]="totalChange >= 0" [class.negative]="totalChange < 0">
+            <mat-icon>{{ totalChange >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ totalChange }}% ce mois
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Carte Activité -->
+    <mat-card class="stat-card activity">
+      <div class="card-content">
+        <div class="icon-wrapper">
+          <mat-icon>activity</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ activeUsers }}</div>
+          <div class="stat-label">Actifs (24h)</div>
+          <div class="stat-change" [class.positive]="activityChange >= 0" [class.negative]="activityChange < 0">
+            <mat-icon>{{ activityChange >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            {{ activityChange }}% hier
+          </div>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Tableau avec fonctionnalités avancées -->
+  <mat-card class="data-card">
+    <div class="card-toolbar">
+      <div class="search-filter-group">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label><mat-icon>search</mat-icon> Search</mat-label>
+          <input matInput [(ngModel)]="searchQuery" (input)="applyFilter()" placeholder="Nom, email, rôle...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Filter by Role</mat-label>
+          <mat-select [(value)]="roleFilter" multiple (selectionChange)="applyFilter()">
+            <mat-select-trigger>
+              {{roleFilter.length > 0 ? roleFilter[0] : ''}}
+              <span *ngIf="roleFilter.length > 1" class="additional-selection">
+                (+{{roleFilter.length - 1}} {{roleFilter.length === 2 ? 'autre' : 'autres'}})
+              </span>
+            </mat-select-trigger>
+            <mat-option value="Formateur">Formateur</mat-option>
+            <mat-option value="Operateur">Opérateur</mat-option>
+            <mat-option value="Cadre">Cadre</mat-option>
+
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="action-buttons">
+        <button mat-stroked-button (click)="exportData()">
+          <mat-icon>file_download</mat-icon>
+          Exporter
+        </button>
+        <button mat-stroked-button [matMenuTriggerFor]="exportMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportAsCSV()">
+            <mat-icon>text_snippet</mat-icon>
+            CSV
+          </button>
+          <button mat-menu-item (click)="exportAsExcel()">
+            <mat-icon>table_chart</mat-icon>
+            Excel
+          </button>
+          <button mat-menu-item (click)="exportAsPDF()">
+            <mat-icon>picture_as_pdf</mat-icon>
+            PDF
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+
+
+        <!-- Colonne Utilisateur avec tri -->
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortData($event)" class="user-table">
+
+            <!-- Colonne Utilisateur avec tri -->
+            <ng-container matColumnDef="user">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Users</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="user-cell">
+                  <div class="avatar-container">
+                    <img [src]="user.imageBase64 || 'assets/default-avatar.png'"
+                         alt="Avatar" class="user-avatar"
+                         onerror="this.src='assets/default-avatar.png'">
+                    <div class="status-badge" [ngClass]="{'active': user.active, 'inactive': !user.active}"></div>
+                  </div>
+                  <div class="user-info">
+                    <span class="user-name">{{ user.name }}</span>
+                    <span class="user-email">{{ user.email }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Rôle -->
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Rôle</th>
+              <td mat-cell *matCellDef="let user">
+                <mat-chip-list>
+                  <mat-chip [ngClass]="user.role.toLowerCase()" selected>
+                    {{ user.role }}
+                  </mat-chip>
+                </mat-chip-list>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Dernière activité avec tri -->
+            <ng-container matColumnDef="lastActivity">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Dernière Activité</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="activity-cell">
+                  <mat-icon class="activity-icon">schedule</mat-icon>
+                  <div class="activity-details">
+                    <span class="activity-time">{{ user.lastSeen | date:'shortTime' }}</span>
+                    <span class="activity-date">{{ user.lastSeen | date:'mediumDate' }}</span>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Statut -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="status-cell">
+                  <div class="status-indicator" [ngClass]="user.active ? 'active' : 'inactive'"></div>
+                  <span>{{ user.active ? 'Actif' : 'Inactif' }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Colonne Actions -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-header">Actions</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="actions-cell">
+                  <button mat-icon-button color="primary" matTooltip="Modifier" (click)="editUser(user)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="confirmDelete(user)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                  <button mat-icon-button [matMenuTriggerFor]="userMenu" matTooltip="Plus d'options">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #userMenu="matMenu">
+                    <button mat-menu-item (click)="viewDetails(user)">
+                      <mat-icon>visibility</mat-icon>
+                      Voir détails
+                    </button>
+                    <button mat-menu-item (click)="sendMessage(user)">
+                      <mat-icon>email</mat-icon>
+                      Envoyer message
+                    </button>
+                    <button mat-menu-item (click)="resetPassword(user)">
+                      <mat-icon>lock_reset</mat-icon>
+                      Réinit. mot de passe
+                    </button>
+                  </mat-menu>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- En-têtes et lignes -->
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+            <!-- Aucune donnée -->
+            <tr class="no-data-row" *matNoDataRow>
+              <td [attr.colspan]="displayedColumns.length">
+                <div class="no-data-content">
+                  <mat-icon>search_off</mat-icon>
+                  <span>No users found</span>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+
+
+
+  </mat-card>
 </div>

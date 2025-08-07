@@ -114,12 +114,21 @@
               </button>
 
               <!-- 🔙 Bouton Retour -->
-              <button mat-stroked-button color="primary" [routerLink]="['/view-questions', qid, qTitle]" style="padding: 0 24px; height: 42px;">
+              <button
+                mat-stroked-button
+                color="primary"
+                [routerLink]="['/view-questions', qid, qTitle]"
+                [queryParams]="{ formationId: formationId }"
+                style="padding: 0 24px; height: 42px;"
+              >
                 <div class="back-button-content" style="display: flex; align-items: center;">
-                  <mat-icon class="back-icon" style="font-size: 18px; height: 18px; width: 18px; margin-right: 8px;">arrow_back_ios</mat-icon>
+                  <mat-icon class="back-icon" style="font-size: 18px; height: 18px; width: 18px; margin-right: 8px;">
+                    arrow_back_ios
+                  </mat-icon>
                   <span>Back to Questions</span>
                 </div>
               </button>
+
             </div>
           </form>
         </mat-card-content>

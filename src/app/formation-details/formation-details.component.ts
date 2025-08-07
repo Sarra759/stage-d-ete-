@@ -31,6 +31,8 @@ export class FormationDetailsComponent implements OnInit {
   formationTitle: string = '';
   menuMap: { [key: number]: any } = {};
   isFormateurDeCetteFormation: boolean = false;
+  isCreateurDeCetteFormation: boolean = false;
+  canManageQuizzes: boolean = false;
 
   courses: Course[] = [];
   editingCourseId: number | null = null;
@@ -100,6 +102,8 @@ export class FormationDetailsComponent implements OnInit {
         this.formationTitle = formation.title;
         this.formationLoaded = true;
         this.isFormateurDeCetteFormation = this.userId === formation.formateurId;
+        this.isCreateurDeCetteFormation = this.userId === formation.createdBy;
+        this.canManageQuizzes = this.isFormateurDeCetteFormation || this.isCreateurDeCetteFormation;
 
         // ✅ Appel à fetchOperateurs déplacé ici
         this.userService.getOperateursFiltrés(
@@ -384,10 +388,15 @@ export class FormationDetailsComponent implements OnInit {
     this.router.navigate(['/quizzes', this.formationId]);
   }
 
-  loadQuizzes() {
-    this.quizService.getQuizzesByFormation(this.formationId).subscribe(data => {
-      console.log("🎯 Quizzes reçus du backend :", data); // <-- ajoute ceci
-      this.quizzes = data;
+  loadQuizzes(): void {
+    this.quizService.getVisibleQuizzes(this.formationId, this.userId).subscribe({
+      next: data => {
+        this.quizzes = data;
+        console.log("🎯 Quizzes visibles :", data);
+      },
+      error: err => {
+        console.error("Erreur chargement quizzes visibles :", err);
+      }
     });
   }
 

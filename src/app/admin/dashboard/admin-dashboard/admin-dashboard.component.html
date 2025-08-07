@@ -1,268 +1,62 @@
-
-  <!-- Contenu Principal -->
-  <div class="admin-content">
-    <!-- En-tête -->
-    <!-- Statistiques - Opérateurs -->
-    <div class="dashboard-container">
-      <!-- Tableau de bord - Opérateurs -->
-      <div class="operator-dashboard">
-        <div class="dashboard-header">
-          <h3 class="dashboard-title">
-            <i class="fas fa-user-tie"></i> Statistiques - Opérateurs
-          </h3>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-content">
-              <p class="stat-label">Formations disponibles</p>
-              <h4 class="stat-value">{{ operatorFormationCount }}</h4>
-            </div>
-            <div class="stat-icon">
-              <i class="fas fa-book-open"></i>
-            </div>
+<!-- Contenu Principal -->
+<div class="admin-content">
+  <!-- Tableau de bord des statistiques -->
+  <section class="dashboard-section">
+    <div class="dashboard-card">
+      <h3><i class="fas fa-user-tie"></i> Statistiques - Opérateurs</h3>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-info">
+            <span>Formations disponibles</span>
+            <strong>{{ operatorFormationCount }}</strong>
           </div>
-
-          <div class="stat-card highlight">
-            <div class="stat-content">
-              <div class="stat-header">
-                <p class="stat-label">Total Opérateurs</p>
-                <button class="calendar-access-btn" (click)="goToOperateurList()" aria-label="Accéder au calendrier">
-                  <i class="fas fa-calendar-alt"></i>
-                  <span class="btn-tooltip">Voir calendrier</span>
-                </button>
-              </div>
-              <h4 class="stat-value">{{ operateurCount }}</h4>
-            </div>
-            <div class="stat-icon">
-              <i class="fas fa-users"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tableau de bord - Cadres -->
-      <div class="cadre-dashboard">
-        <div class="dashboard-header">
-          <h3 class="dashboard-title">
-            <i class="fas fa-briefcase"></i> Statistiques - Cadres
-          </h3>
+          <i class="fas fa-book-open stat-icon"></i>
         </div>
 
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-content">
-              <p class="stat-label">Formations disponibles</p>
-              <h4 class="stat-value">{{ cadreFormationCount }}</h4>
-            </div>
-            <div class="stat-icon">
-              <i class="fas fa-book-open"></i>
-            </div>
-          </div>
-
-          <div class="stat-card">
-            <div class="stat-content">
-              <p class="stat-label">Auteurs (cadres)</p>
-              <h4 class="stat-value">{{ cadreAuteurFormationCount }}</h4>
-            </div>
-            <div class="stat-icon">
-              <i class="fas fa-pen-fancy"></i>
-            </div>
-          </div>
-
-          <div class="stat-card highlight">
-            <div class="stat-content">
-              <p class="stat-label">Total Cadres</p>
-              <h4 class="stat-value">{{ cadreCount }}</h4>
-            </div>
-            <div class="stat-icon">
-              <i class="fas fa-user-tie"></i>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Deux colonnes -->
-    <div class="content-grid">
-      <!-- Cours récents -->
-
-      <!-- Section Cours récents stylisée -->
-      <div class="content-card">
-        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <h3><i class="fas fa-book"></i> Formations récents</h3>
-
-            <!-- ✅ Filtre à droite du titre -->
-            <select
-              [(ngModel)]="selectedRole"
-              (change)="filterCoursesByRole()"
-              class="role-filter"
-            >
-              <option value="">Tous</option>
-              <option value="Operateur">Opérateurs</option>
-              <option value="Cadre">Cadres</option>
-            </select>
-
-          </div>
-
-          <a href="#" class="view-all">Voir tout →</a>
-        </div>
-
-
-        <div class="course-list">
-          <div class="course-item" *ngFor="let course of recentCourses" (click)="goToDetails(course.id)">
-
-          <div class="course-icon" [ngClass]="getCategoryIcon(course.category)">
-              <i class="fas fa-code"></i>
-            </div>
-            <div class="course-info">
-              <h4>{{ course.title }}</h4>
-              <div class="course-meta">
-                <span><i class="fas fa-user"></i> {{ course.formateurName }}</span>
-                <span><i class="fas fa-calendar-alt"></i> {{ course.createdAt | date:'dd/MM/yyyy' }}</span>
-              </div>
-            </div>
-            <div class="course-progress">
-              <div class="progress-bar">
-                <div class="progress-fill" [style.width.%]="course.progress"></div>
-              </div>
-              <span>{{ course.progress }}% complété</span>
-            </div>
-
-            <!-- 🎯 MENU 3 POINTS -->
-            <div class="formation-actions" (click)="$event.stopPropagation()">
-              <div class="dropdown">
-                <button class="action-btn" type="button" data-bs-toggle="dropdown">
-                  <i class="fas fa-ellipsis-v"></i>
-                </button>
-                <ul class="dropdown-menu">
-                  <li>
-                    <button class="dropdown-item" (click)="editFormation(course.id); $event.stopPropagation()">
-                      <i class="fas fa-edit me-2"></i> Modifier
-                    </button>
-                  </li>
-                  <li>
-                    <button class="dropdown-item delete-item" (click)="deleteFormation(course.id); $event.stopPropagation()">
-                      <i class="fas fa-trash-alt me-2"></i> Supprimer
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-
-      <!-- Activité récente -->
-      <div class="content-card">
-        <div class="card-header">
-          <h3><i class="fas fa-list-alt"></i> Activité récente</h3>
-          <a routerLink="/admin/notifications" class="view-all">Voir tout →</a>
-        </div>
-
-
-        <div class="activity-list">
-          <div class="activity-item" *ngFor="let notif of notifications">
-            <div class="activity-avatar">
-              <img [src]="notif.avatar" alt="User" class="user-avatar">
-            </div>
-            <div class="activity-content">
-              <p>{{ notif.message }}</p>
-              <small>{{ notif.timestamp | date:'short' }}</small>
-            </div>
-
-          </div>
-        </div>
-      </div>
-
-    </div>
-    <div class="content-card users-table">
-      <div class="card-header">
-        <div class="header-content">
-          <i class="fas fa-user-friends header-icon"></i>
-          <h3>Tous les utilisateurs</h3>
-          <span class="user-count">{{ allUsers.length }} utilisateurs</span>
-        </div>
-        <div class="card-actions">
-          <button class="action-btn refresh-btn">
-            <i class="fas fa-sync-alt"></i> Actualiser
-          </button>
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table class="user-table">
-          <thead>
-          <tr>
-            <th class="user-col">UTILISATEUR</th>
-            <th class="email-col">EMAIL</th>
-            <th class="role-col">RÔLE</th>
-            <th class="status-col">STATUT</th>
-            <th class="activity-col">DERNIÈRE ACTIVITÉ</th>
-            <th class="actions-col">ACTIONS</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let user of allUsers">
-            <td>
-              <div class="user-info">
-                <img [src]="user.imageBase64 || 'assets/images/default-profile.png'"
-                     alt="Avatar"
-                     class="user-avatar">
-                <div class="user-details">
-                  <span class="user-name">{{ user.name }}</span>
-                </div>
-              </div>
-            </td>
-            <td class="email-cell">
-              <a href="mailto:{{ user.email }}" class="email-link">{{ user.email }}</a>
-            </td>
-            <td>
-            <span class="role-badge" [class.role-admin]="user.role === 'Admin'"
-                  [class.role-formateur]="user.role === 'Formateur'"
-                  [class.role-apprenant]="user.role === 'Apprenant'">
-              {{ user.role }}
-            </span>
-            </td>
-            <td>
-            <span class="status-badge" [class.active]="user.active"
-                  [class.inactive]="!user.active">
-              <span class="status-dot"></span>
-              {{ user.active ? 'Actif' : 'Inactif' }}
-            </span>
-            </td>
-            <td class="activity-cell">
-              <div class="last-activity">
-                <span class="activity-time">{{ user.lastSeen | date:'M/d/yy, h:mm a' }}</span>
-
-              </div>
-            </td>
-            <td class="actions-cell">
-              <button class="icon-btn" title="Supprimer">
-                <i class="fas fa-trash-alt"></i>
+        <div class="stat-box highlight">
+          <div class="stat-info">
+            <div class="stat-header">
+              <span>Total Opérateurs</span>
+              <button (click)="goToOperateurList()" class="btn-icon" aria-label="Voir calendrier">
+                <i class="fas fa-calendar-alt"></i>
               </button>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="table-footer">
-        <div class="pagination-info">
-          Affichage 1-{{ allUsers.length }} sur {{ allUsers.length }} entrées
-        </div>
-        <div class="pagination-controls">
-          <button class="pagination-btn" disabled>
-            <i class="fas fa-chevron-left"></i>
-          </button>
-          <span class="current-page">1</span>
-          <button class="pagination-btn">
-            <i class="fas fa-chevron-right"></i>
-          </button>
+            </div>
+            <strong>{{ operateurCount }}</strong>
+          </div>
+          <i class="fas fa-users stat-icon"></i>
         </div>
       </div>
     </div>
-  </div>
+
+    <div class="dashboard-card">
+      <h3><i class="fas fa-briefcase"></i> Statistiques - Cadres</h3>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-info">
+            <span>Formations disponibles</span>
+            <strong>{{ cadreFormationCount }}</strong>
+          </div>
+          <i class="fas fa-book-open stat-icon"></i>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-info">
+            <span>Auteurs (cadres)</span>
+            <strong>{{ cadreAuteurFormationCount }}</strong>
+          </div>
+          <i class="fas fa-pen-fancy stat-icon"></i>
+        </div>
+
+        <div class="stat-box highlight">
+          <div class="stat-info">
+            <span>Total Cadres</span>
+            <strong>{{ cadreCount }}</strong>
+          </div>
+          <i class="fas fa-user-tie stat-icon"></i>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</div>

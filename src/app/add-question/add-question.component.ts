@@ -11,7 +11,9 @@ import Swal from 'sweetalert2';
 export class AddQuestionComponent implements OnInit {
   qid: number = 0; // Initialize with a default value
   qTitle: string = ''; // Initialize with an empty string
-  public Editor: any; // ✅ Corrigé ici
+  public Editor: any;
+  formationId: number = 0;
+// ✅ Corrigé ici
   // ✅ Ajoute cette partie ici
   public editorConfig = {
     simpleUpload: {
@@ -49,6 +51,8 @@ export class AddQuestionComponent implements OnInit {
     } else {
       console.error('ClassicEditor is not defined in window. Make sure ckeditor.js is loaded via angular.json scripts.');
     }
+    this.formationId = +this._route.snapshot.queryParams['formationId'] || 0; // 👈 AJOUTE CECI
+
     this.qid = +this._route.snapshot.params['qid'] || 0; // Safe assignment with fallback
     this.qTitle = this._route.snapshot.params['title'] || ''; // Safe assignment with fallback
     this.question.quiz.qid = this.qid; // Ensure quiz.qid is set correctly
@@ -113,7 +117,9 @@ export class AddQuestionComponent implements OnInit {
     this._question.addQuestion(questionToSend).subscribe({
       next: (data) => {
         Swal.fire('Succès', 'Question ajoutée avec succès', 'success');
-        this.router.navigate(['/view-questions', this.qid, this.qTitle]);
+        this.router.navigate(['/view-questions', this.qid, this.qTitle], {
+          queryParams: { formationId: this.formationId }
+        });
         this.resetForm();
       },
       error: (error) => {

@@ -1,142 +1,218 @@
-<!-- ✅ Professional Section Header for Admin Dashboard -->
-<div class="bg-light rounded-3 py-5 px-4 text-center shadow-sm mb-5 border">
-  <h1 class="display-4 fw-bold text-dark mb-3">
-    <i class="fas fa-chalkboard-teacher me-2 text-primary"></i>
-    Course Sections Management
-  </h1>
-  <p class="lead text-secondary mb-0">
-    Manage all training modules by section – add, edit, or remove course resources with ease.
-  </p>
+<!-- ✅ Professional Dashboard Header -->
+<div class="dashboard-header bg-white rounded-3 shadow-sm p-4 mb-4 border">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+    <div class="mb-3 mb-md-0">
+      <h1 class="h2 fw-bold text-dark mb-2">
+        <i class="fas fa-layer-group text-primary me-2"></i>
+        Training Modules Management
+      </h1>
+      <p class="text-muted mb-0">
+        Organize and manage educational content by thematic sections
+      </p>
+    </div>
+    <div>
+      <button class="btn btn-outline-primary me-2" (click)="toggleEditMode()">
+        <i class="fas fa-edit me-1"></i>
+        {{ isEditMode ? 'Quitter le mode édition' : 'Mode édition' }}
+      </button>
+      <button class="btn btn-primary" (click)="openHelpModal()">
+        <i class="fas fa-question-circle me-1"></i>
+        Aide
+      </button>
+    </div>
+  </div>
 </div>
 
-<div class="text-end mb-4">
-  <a href="javascript:void(0)" class="text-primary d-inline-flex align-items-center text-decoration-none"
-     (click)="toggleEditMode()">
-    <i class="cil-pencil me-1"></i>
-    {{ isEditMode ? 'Exit Edit Mode' : 'Enable Edit Mode' }}
-  </a>
+<!-- ✅ Progress Indicator -->
+<div class="progress-indicator mb-4" *ngIf="loading">
+  <div class="progress-bar bg-primary" style="width: 100%"></div>
 </div>
 
-<!-- ✅ Sections List -->
-<div *ngFor="let section of sections" class="mb-3">
-  <div class="card shadow-sm">
-    <!-- ✅ Section Header -->
-    <div class="card-header d-flex justify-content-between align-items-center"
-         (click)="toggleSection(section.id)" style="cursor: pointer;">
-      <div class="fw-bold fs-6">
-        <ng-container *ngIf="!isEditMode || editingSectionId !== section.id">{{ section.title }}</ng-container>
-        <input *ngIf="isEditMode && editingSectionId === section.id"
-               [(ngModel)]="section.title"
-               class="form-control form-control-sm w-auto d-inline-block" />
-      </div>
+<!-- ✅ Sections Accordion -->
+<div class="sections-accordion">
+  <!-- Section Item -->
+  <div *ngFor="let section of sections" class="section-card mb-3">
+    <div class="section-header" (click)="toggleSection(section.id)">
+      <div class="section-title">
+        <div class="section-icon">
+          <i class="fas" [ngClass]="expandedSections[section.id] ? 'fa-folder-open' : 'fa-folder'"></i>
+        </div>
 
-      <div>
-        <i class="cil-chevron-bottom" *ngIf="expandedSections[section.id]"></i>
-        <i class="cil-chevron-right" *ngIf="!expandedSections[section.id]"></i>
+        <div class="title-text">
+          <ng-container *ngIf="!isEditMode || editingSectionId !== section.id">
+            <h3 class="h5 mb-0">{{ section.title }}</h3>
+            <small class="text-muted">{{ getSectionStats(section.id) }}</small>
+          </ng-container>
+          <input *ngIf="isEditMode && editingSectionId === section.id"
+                 [(ngModel)]="section.title"
+                 class="form-control edit-input" />
+        </div>
       </div>
-
-      <div *ngIf="isEditMode" (click)="$event.stopPropagation()">
-        <ng-container *ngIf="editingSectionId !== section.id; else editBtns">
-          <button class="btn btn-sm btn-outline-primary me-1" (click)="startEditSection(section.id)">
-            <i class="cil-pencil"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-danger" (click)="deleteSection(section.id)">
-            <i class="cil-trash"></i>
-          </button>
-        </ng-container>
-        <ng-template #editBtns>
-          <button class="btn btn-sm btn-outline-success me-1" (click)="saveSectionTitle(section)">
-            <i class="cil-check"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-secondary" (click)="editingSectionId = null">
-            <i class="cil-x-circle"></i>
-          </button>
-        </ng-template>
+      <div class="section-actions">
+        <i class="fas fa-chevron-down toggle-icon" [class.rotated]="expandedSections[section.id]"></i>
+        <div class="action-buttons" *ngIf="isEditMode" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="editingSectionId !== section.id; else editSectionControls">
+            <button class="btn btn-sm btn-icon" (click)="startEditSection(section.id)">
+              <i class="fas fa-pen"></i>
+            </button>
+            <button class="btn btn-sm btn-icon btn-danger" (click)="confirmDeleteSection(section)">
+              <i class="fas fa-trash"></i>
+            </button>
+          </ng-container>
+          <ng-template #editSectionControls>
+            <button class="btn btn-sm btn-icon btn-success" (click)="saveSectionTitle(section)">
+              <i class="fas fa-check"></i>
+            </button>
+            <button class="btn btn-sm btn-icon btn-secondary" (click)="cancelEditSection()">
+              <i class="fas fa-times"></i>
+            </button>
+          </ng-template>
+        </div>
       </div>
     </div>
 
-    <!-- ✅ Courses Body -->
-    <div class="card-body p-0" *ngIf="expandedSections[section.id]">
-      <ng-container *ngIf="hasCourses(section.id); else noCourses">
-        <div *ngFor="let course of coursesBySection[section.id]" class="px-3 py-2 border-bottom">
-          <!-- Course display (not editing) -->
+    <!-- Section Content -->
+    <div class="section-content" *ngIf="expandedSections[section.id]">
+      <!-- Empty State -->
+      <div *ngIf="!hasCourses(section.id)" class="empty-state">
+        <i class="fas fa-book-open"></i>
+        <p>No content in this section</p>
+        <button *ngIf="isEditMode"
+                class="btn btn-sm btn-primary d-inline-flex align-items-center px-2 py-1"
+                (click)="addCourseToSection(section.id)">
+          <i class="fas fa-plus me-1"></i>
+        </button>
+
+
+      </div>
+
+      <!-- Courses Grid -->
+      <div *ngIf="hasCourses(section.id)" class="courses-grid">
+        <div *ngFor="let course of coursesBySection[section.id]" class="course-card">
+          <!-- Course Display -->
           <ng-container *ngIf="editingCourseId !== course.id">
-
-            <!-- 📹 Video Course -->
-            <div *ngIf="course.type?.toLowerCase() === 'video'" class="text-center mb-3">
-              <div class="course-title-line fw-semibold mb-2 justify-content-center">
-                <span ></span> {{ course.title }}
+            <!-- Video Course -->
+            <div *ngIf="course.type?.toLowerCase() === 'video'" class="video-course">
+              <div class="course-header">
+                <span class="badge bg-primary">VIDEO</span>
+                <h4 class="course-title">{{ course.title }}</h4>
               </div>
-              <video width="480" height="270" controls class="rounded shadow-sm">
-                <source [src]="course.contentUrl" type="video/mp4" />
-              </video>
-            </div>
+              <div class="video-container position-relative">
+                <video
+                  controls
+                  class="video-player w-100"
+                  style="border-radius: 10px;"
+                  (loadedmetadata)="onMetadataLoaded($event, course)"
+                >
+                  <source [src]="getSafeVideoUrl(course.content)" type="video/mp4">
+                  Votre navigateur ne supporte pas la vidéo.
+                </video>
 
-            <!-- 📄 PDF Course -->
-            <div *ngIf="course.type?.toLowerCase() === 'pdf'" class="mb-3 course-title-line">
-              <span class="course-bullet"></span>
-              <a [href]="course.contentUrl" target="_blank" class="text-dark fw-medium text-decoration-none">
-                📄 {{ extractFileName(course.contentUrl) }}
-              </a>
-
-            </div>
-
-            <!-- 📝 HTML/TinyMCE Course -->
-            <div *ngIf="course.type?.toLowerCase() !== 'pdf' && course.type?.toLowerCase() !== 'video'" class="mb-3">
-              <div class="course-title-line fw-semibold mb-2">
-                <span class="course-bullet"></span> {{ course.title }}
               </div>
-              <div class="border p-3 bg-light rounded" [innerHTML]="sanitize(course.contentUrl)"></div>
+              <div class="course-footer">
+  <span class="duration">
+    <i class="fas fa-clock"></i>
+    {{ formatDuration(course.duration) }}
+  </span>
+                <span class="views"><i class="fas fa-eye"></i> 245 vues</span>
+              </div>
+
             </div>
 
+            <!-- PDF Course -->
+            <div *ngIf="course.type?.toLowerCase() === 'pdf'" class="document-course">
+              <div class="course-header">
+                <span class="badge bg-info">PDF</span>
+                <h4 class="course-title">{{ course.title || extractFileName(course.content) }}</h4>
+              </div>
+              <div class="document-preview">
+                <i class="fas fa-file-pdf"></i>
+                <a [href]="getSafeFileUrl(course.content)" target="_blank" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-download me-1"></i> Télécharger
+                </a>
+              </div>
+              <div class="course-footer">
+                <span class="size"><i class="fas fa-file-alt"></i> 2.4 MB</span>
+              </div>
+            </div>
+
+            <!-- HTML Content -->
+            <div *ngIf="course.type?.toLowerCase() !== 'pdf' && course.type?.toLowerCase() !== 'video'" class="html-course">
+              <div class="course-header">
+                <span class="badge bg-success">CONTENU</span>
+                <h4 class="course-title">{{ course.title }}</h4>
+              </div>
+              <div class="html-content" [innerHTML]="sanitize(course.content)"></div>
+            </div>
           </ng-container>
 
-          <!-- Edition buttons -->
-          <div *ngIf="isEditMode">
-            <ng-container *ngIf="editingCourseId !== course.id; else editingForm">
-              <button class="btn btn-sm btn-outline-primary me-1" (click)="startEdit(course.id)">
-                <i class="cil-pencil"></i>
-              </button>
-              <button class="btn btn-sm btn-outline-danger" (click)="deleteCourse(course.id)">
-                <i class="cil-trash"></i>
-              </button>
+          <!-- Edit Mode Controls -->
+          <div *ngIf="isEditMode" class="edit-controls">
+            <ng-container *ngIf="editingCourseId !== course.id; else editCourseForm">
+              <div class="btn-group">
+                <button class="btn btn-sm btn-outline-primary" (click)="startEdit(course.id)">
+                  <i class="fas fa-edit"></i> Modifier
+                </button>
+                <button class="btn btn-sm btn-outline-danger" (click)="confirmDeleteCourse(course)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
             </ng-container>
 
-            <ng-template #editingForm>
-              <div class="d-flex flex-column w-100 mb-3">
-                <input class="form-control form-control-sm mb-1" [(ngModel)]="course.title" />
-                <input type="file" class="form-control form-control-sm mb-1" (change)="onFileChange($event, course.id)" />
-                <div class="text-end">
-                  <button class="btn btn-sm btn-success me-1" (click)="onEditCourse(course)">💾</button>
-                  <button class="btn btn-sm btn-secondary" (click)="cancelEdit()">✖</button>
+            <ng-template #editCourseForm>
+              <div class="edit-form">
+                <div class="form-group">
+                  <label>Titre</label>
+                  <input type="text" class="form-control" [(ngModel)]="course.title">
+                </div>
+                <div class="form-group">
+                  <label>Type de contenu</label>
+                  <select class="form-control" [(ngModel)]="course.type">
+                    <option value="video">Vidéo</option>
+                    <option value="pdf">Document PDF</option>
+                    <option value="html">Contenu HTML</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Fichier</label>
+                  <input type="file" class="form-control" (change)="onFileChange($event, course.id)">
+                </div>
+                <div class="form-actions">
+                  <button class="btn btn-primary" (click)="saveCourse(course)">
+                    <i class="fas fa-save me-1"></i> Enregistrer
+                  </button>
+                  <button class="btn btn-outline-secondary" (click)="cancelEdit()">
+                    Annuler
+                  </button>
                 </div>
               </div>
             </ng-template>
           </div>
         </div>
-      </ng-container>
+      </div>
 
-      <!-- No Courses -->
-      <ng-template #noCourses>
-        <div class="text-center text-muted fst-italic py-3">
-          No resources available.
-        </div>
-      </ng-template>
-
-      <!-- Add Resource -->
-      <div *ngIf="isEditMode" class="text-end p-3">
-        <a href="javascript:void(0)" class="text-primary d-inline-flex align-items-center text-decoration-none"
-           (click)="redirectToCreateCourse(section.id)">
-          <i class="cil-plus me-1"></i> Add an activity or resource
-        </a>
+      <!-- Add Course Button -->
+      <div *ngIf="isEditMode && hasCourses(section.id)" class="add-course-btn">
+        <button class="btn btn-primary" (click)="addCourseToSection(section.id)">
+          <i class="fas fa-plus me-1"></i> Ajouter un contenu
+        </button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- ✅ Add Section -->
-<div *ngIf="isEditMode" class="text-center mt-4">
-  <input [(ngModel)]="newSectionTitle" placeholder="Section title"
-         class="form-control d-inline w-auto me-2" />
-  <button class="btn btn-primary" (click)="addSection()">➕ Add a section</button>
+  <!-- Add Section (Edit Mode) -->
+  <div *ngIf="isEditMode" class="add-section">
+    <div class="add-section-card">
+      <div class="add-section-content">
+        <i class="fas fa-plus-circle"></i>
+        <h4>Ajouter une nouvelle section</h4>
+        <div class="input-group">
+          <input type="text" class="form-control" [(ngModel)]="newSectionTitle" placeholder="Titre de la section">
+          <button class="btn btn-primary" (click)="addSection()">
+            <i class="fas fa-check"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

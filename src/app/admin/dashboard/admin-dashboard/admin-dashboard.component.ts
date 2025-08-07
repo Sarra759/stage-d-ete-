@@ -1,11 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import {Categorie, Formation} from 'src/app/models/formation';
 import { FormationService } from 'src/app/services/formation.service';
 import { UserService ,UserInfoDTO,Notification} from 'src/app/services/user-service.service';
-import {interval, Subscription} from "rxjs";
+import {count, interval, Subscription} from "rxjs";
 import {Router} from "@angular/router";
 import {HttpClient} from "@angular/common/http"; // 👈 À ajouter
+import {MatTableDataSource} from "@angular/material/table";
+import {MatPaginator} from "@angular/material/paginator";
+
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -13,7 +16,13 @@ import {HttpClient} from "@angular/common/http"; // 👈 À ajouter
   styleUrls: ['./admin-dashboard.component.css'],
   providers: [DatePipe]
 })
-export class AdminDashboardComponent implements OnInit {
+export class AdminDashboardComponent implements  OnInit, AfterViewInit{
+
+  displayedColumns: string[] = ['user', 'email', 'role', 'status', 'lastActivity', 'actions'];
+  dataSource = new MatTableDataSource<UserInfoDTO>();
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
   currentDate: Date = new Date();
   userName: string = 'Admin';
   userImage: string = 'assets/images/default-profile.png';
@@ -74,7 +83,7 @@ export class AdminDashboardComponent implements OnInit {
     const currentUserId = Number(sessionStorage.getItem("userId"));
 
     this.userService.getAllUsers().subscribe(users => {
-      this.allUsers = users
+      const cleanedUsers = users
         .filter(user => user.id !== currentUserId)
         .map(user => ({
           ...user,
@@ -82,9 +91,13 @@ export class AdminDashboardComponent implements OnInit {
             ? user.imageBase64
             : (user.imageBase64 ? `data:image/png;base64,${user.imageBase64}` : '')
         }));
+
+      this.allUsers = cleanedUsers;
+      this.dataSource.data = cleanedUsers;
       this.isLoadingUsers = false;
     });
   }
+
 
 
 
@@ -238,6 +251,11 @@ export class AdminDashboardComponent implements OnInit {
       next: (count) => this.cadreAuteurFormationCount = count,
       error: (err) => console.error('Erreur formations créées par Cadre', err)
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+
   }
 
 
