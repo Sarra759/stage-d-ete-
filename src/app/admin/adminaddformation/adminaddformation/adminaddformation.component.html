@@ -34,39 +34,41 @@
     <div class="row g-3">
       <div class="col-md-6">
         <div class="floating-select">
-          <select formControlName="department" id="department" class="form-select">
-            <option value="" disabled selected></option>
-            <option *ngFor="let d of departements" [ngValue]="d">{{ d }}</option>
+          <select formControlName="departmentId" id="departmentId" class="form-select">
+            <option [ngValue]="null" disabled selected></option>
+            <option *ngFor="let d of departements" [ngValue]="d.id">{{ d.name }}</option>
           </select>
-          <label for="department">Department</label>
-          <div class="input-icon">
-            <i class="fas fa-building"></i>
-          </div>
+          <label for="departmentId">Department <span class="text-danger">*</span></label>
+          <div class="input-icon"><i class="fas fa-building"></i></div>
         </div>
       </div>
+
+      <!-- Category (dépend du department) -->
       <div class="col-md-6">
         <div class="floating-select">
-          <select formControlName="category" id="category" class="form-select">
-            <option value="" disabled selected></option>
-            <option *ngFor="let c of categories" [ngValue]="c">{{ c }}</option>
+          <select formControlName="categoryId" id="categoryId" class="form-select" [disabled]="!categories.length">
+            <option [ngValue]="null" selected></option>
+            <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
           </select>
-          <label for="category">Category</label>
-          <div class="input-icon">
-            <i class="fas fa-tags"></i>
-          </div>
+          <label for="categoryId">Category</label>
+          <div class="input-icon"><i class="fas fa-tags"></i></div>
         </div>
       </div>
-      <div *ngIf="shouldShowLigneField()" class="col-12">
-        <div class="floating-input">
-          <input formControlName="ligne" type="text" id="ligne" class="form-control" placeholder=" " required>
-          <label for="ligne">Production Line <span class="text-danger">*</span></label>
-          <div class="input-icon">
-            <i class="fas fa-industry"></i>
-          </div>
+
+      <!-- Line (dépend de la category) -->
+      <div class="col-12" *ngIf="lines.length > 0">
+        <div class="floating-select">
+          <select formControlName="lineId" id="lineId" class="form-select" [disabled]="!lines.length">
+            <option [ngValue]="null" selected></option>
+            <option *ngFor="let l of lines" [ngValue]="l.id">{{ l.nom }}</option>
+          </select>
+          <label for="lineId">Production Line</label>
+          <div class="input-icon"><i class="fas fa-industry"></i></div>
         </div>
       </div>
     </div>
-  </div>
+    </div>
+
 
   <!-- SECTION: Trainer + Image -->
   <div class="form-section">
@@ -105,13 +107,15 @@
   </div>
 
   <!-- SECTION: Visibility -->
-  <div class="form-section">
-    <div class="role-selection">
-      <label>Visible To Roles</label>
-      <div class="role-badges">
-        <div *ngFor="let role of userRoles" class="role-badge" [class.selected]="isRoleSelected(role)" (click)="onToggleRole(role)">
-          <input type="checkbox" [checked]="isRoleSelected(role)" hidden>
-          {{ role }}
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <label class="form-label fw-medium">Visible To Roles</label>
+      <div class="d-flex flex-wrap gap-3 mt-2">
+        <div *ngFor="let role of userRoles" class="form-check">
+          <input class="form-check-input" type="checkbox"
+                 [checked]="isRoleSelected(role)"
+                 (change)="onToggleRole(role, $event)" />
+          <label class="form-check-label">{{ role }}</label>
         </div>
       </div>
     </div>

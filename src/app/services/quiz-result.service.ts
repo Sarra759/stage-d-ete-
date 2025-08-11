@@ -1,9 +1,26 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 const baseUrl = 'http://localhost:8088'; // remplace si nécessaire
-
+export interface QuizResultAdminDTO {
+  resultId: number;
+  userId: number | null;
+  userName: string | null;
+  userEmail: string | null;
+  userRole: string | null;            // ⬅️ ajouté// ⬅️ nouveau
+  formationId: number | null;
+  formationTitle: string | null;
+  sectionId: number | null;
+  sectionTitle: string | null;
+  quizId: number | null;
+  quizTitle: string | null;
+  score: number;
+  correctAnswers: number;
+  attempted: number;
+  quizMaxMarks?: string | number;   // ⬅️ ICI
+  completedAt: string;
+}
 @Injectable({
   providedIn: 'root'
 })
@@ -16,6 +33,19 @@ export class QuizResultService {
 
   getResultsByFormateurAndQuiz(formateurId: number, quizId: number): Observable<any[]> {
     return this.http.get<any[]>(`${baseUrl}/quiz-result/by-formateur/${formateurId}/quiz/${quizId}`);
+  }
+
+  getAdminResults(filters?: {
+    formationId?: number; sectionId?: number; quizId?: number; userId?: number;
+    fromDate?: string; toDate?: string; // ← ajout
+  }) {
+    let params = new HttpParams();
+    if (filters) {
+      Object.entries(filters).forEach(([k, v]) => {
+        if (v !== undefined && v !== null) params = params.set(k, String(v));
+      });
+    }
+    return this.http.get<QuizResultAdminDTO[]>(`${baseUrl}/quiz-result/admin`, { params });
   }
 
 }

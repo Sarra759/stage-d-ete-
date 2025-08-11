@@ -65,8 +65,10 @@
                 class="form-select" required>
           <option value="" disabled selected>Select a formation</option>
           <option *ngFor="let f of formations" [value]="f.id">
-            {{ f.title }} ({{ f.department | titlecase }} - {{ f.category | titlecase }})
+            {{ f.title }}
+            ({{ (f.departmentName || '—') | titlecase }} - {{ (f.categoryName || '—') | titlecase }})
           </option>
+
         </select>
       </div>
 

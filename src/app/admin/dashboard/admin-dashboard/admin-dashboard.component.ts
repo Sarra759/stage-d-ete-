@@ -1,14 +1,15 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import {Categorie, Formation} from 'src/app/models/formation';
-import { FormationService } from 'src/app/services/formation.service';
-import { UserService ,UserInfoDTO,Notification} from 'src/app/services/user-service.service';
-import {count, interval, Subscription} from "rxjs";
-import {Router} from "@angular/router";
-import {HttpClient} from "@angular/common/http"; // 👈 À ajouter
-import {MatTableDataSource} from "@angular/material/table";
-import {MatPaginator} from "@angular/material/paginator";
+import { MatPaginator } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
+import { Formation } from 'src/app/models/formation';
+import { FormationService } from 'src/app/services/formation.service';
+import { UserService, UserInfoDTO, Notification } from 'src/app/services/user-service.service';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -16,44 +17,57 @@ import {MatPaginator} from "@angular/material/paginator";
   styleUrls: ['./admin-dashboard.component.css'],
   providers: [DatePipe]
 })
-export class AdminDashboardComponent implements  OnInit, AfterViewInit{
-
+export class AdminDashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   displayedColumns: string[] = ['user', 'email', 'role', 'status', 'lastActivity', 'actions'];
   dataSource = new MatTableDataSource<UserInfoDTO>();
-
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   currentDate: Date = new Date();
-  userName: string = 'Admin';
-  userImage: string = 'assets/images/default-profile.png';
+  userName = 'Admin';
+  userImage = 'assets/images/default-profile.png';
+
   recentCourses: Formation[] = [];
-  allUsers: UserInfoDTO[] = []; // 👈
+  allUsers: UserInfoDTO[] = [];
   notifications: Notification[] = [];
+
   selectedRole: string = '';
   hiddenCourseIds: number[] = [];
-  cadreCount: number = 0;
-  operatorFormationCount: number = 0;
-  formationCount: number = 0;         // 👈 Ajouté
-  operateurCount: number = 0;         // 👈 Ajouté
+
+  cadreCount = 0;
+  operatorFormationCount = 0;
+  formationCount = 0;
+  operateurCount = 0;
+  formateurCount = 0;
+  cadreFormationCount = 0;
+  cadreAuteurFormationCount = 0;
+
+  isLoadingUsers = false;
+  isLoadingCourses = false;
+
   private refreshSubscription!: Subscription;
-  isLoadingUsers: boolean = false;
-  isLoadingCourses: boolean = false;
-  formateurCount: number = 0;
-  cadreFormationCount: number = 0;
-  cadreAuteurFormationCount: number = 0;
 
-  constructor(private datePipe: DatePipe,private formationService: FormationService,    private userService: UserService ,private router: Router ,private http: HttpClient// 👈 Injecte ici
-              // 👈 Injecte UserService
-
+  constructor(
+    private datePipe: DatePipe,
+    private formationService: FormationService,
+    private userService: UserService,
+    private router: Router,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.userName = sessionStorage.getItem('name') || 'Admin';
-    this.userImage = sessionStorage.getItem('imageBase64') || 'assets/images/default-profile.png';
 
-    // 🔁 Lance sans bloquer
-    setTimeout(() => this.loadUsers(), 0);        // 🔥 lance immédiatement après affichage
-    setTimeout(() => this.loadFormations(), 0);   // 🔥 idem
+    // avatar: rajouter le préfixe si base64 brut
+    const storedImage = sessionStorage.getItem('imageBase64');
+    if (storedImage) {
+      this.userImage = storedImage.startsWith('data:image')
+        ? storedImage
+        : `data:image/png;base64,${storedImage}`;
+    }
+
+    // Lancer rapidement sans bloquer l’affichage
+    setTimeout(() => this.loadUsers(), 0);
+    setTimeout(() => this.loadFormations(), 0);
 
     this.loadStats();
     this.loadNotifications();
@@ -63,8 +77,7 @@ export class AdminDashboardComponent implements  OnInit, AfterViewInit{
     this.loadFormationsForCadres();
     this.loadCadreAuthoredFormations();
 
-
-
+    // refresh toutes les 15s
     this.refreshSubscription = interval(15000).subscribe(() => {
       this.loadUsers();
       this.loadNotifications();
@@ -73,40 +86,42 @@ export class AdminDashboardComponent implements  OnInit, AfterViewInit{
       this.loadOperateurFormations();
       this.loadFormationsForCadres();
       this.loadCadreAuthoredFormations();
-
-
     });
   }
 
-  loadUsers(): void {
-    this.isLoadingUsers = true;
-    const currentUserId = Number(sessionStorage.getItem("userId"));
-
-    this.userService.getAllUsers().subscribe(users => {
-      const cleanedUsers = users
-        .filter(user => user.id !== currentUserId)
-        .map(user => ({
-          ...user,
-          imageBase64: user.imageBase64?.startsWith('data:image')
-            ? user.imageBase64
-            : (user.imageBase64 ? `data:image/png;base64,${user.imageBase64}` : '')
-        }));
-
-      this.allUsers = cleanedUsers;
-      this.dataSource.data = cleanedUsers;
-      this.isLoadingUsers = false;
-    });
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
   }
-
-
-
-
 
   ngOnDestroy(): void {
-    if (this.refreshSubscription) {
-      this.refreshSubscription.unsubscribe();
-    }
+    if (this.refreshSubscription) this.refreshSubscription.unsubscribe();
   }
+
+  /* ========== USERS ========== */
+  loadUsers(): void {
+    this.isLoadingUsers = true;
+    const currentUserId = Number(sessionStorage.getItem('userId'));
+
+    this.userService.getAllUsers()
+      .pipe(finalize(() => (this.isLoadingUsers = false)))
+      .subscribe({
+        next: (users) => {
+          const cleaned = users
+            .filter(u => u.id !== currentUserId)
+            .map(u => ({
+              ...u,
+              imageBase64: u.imageBase64?.startsWith('data:image')
+                ? u.imageBase64
+                : (u.imageBase64 ? `data:image/png;base64,${u.imageBase64}` : '')
+            }));
+          this.allUsers = cleaned;
+          this.dataSource.data = cleaned;
+        },
+        error: (err) => console.error('Erreur chargement utilisateurs', err)
+      });
+  }
+
+  /* ========== FORMATIONS (TOP 3) ========== */
   loadFormations(role?: string): void {
     this.isLoadingCourses = true;
 
@@ -114,150 +129,155 @@ export class AdminDashboardComponent implements  OnInit, AfterViewInit{
       ? this.formationService.getFormationsByRole(role)
       : this.formationService.getAllFormations();
 
-    source$.subscribe((formations) => {
-      const top3 = formations
-        .filter(f => !this.hiddenCourseIds.includes(f.id!)) // ⛔ ignorer les formations masquées
+    source$
+      .pipe(finalize(() => (this.isLoadingCourses = false)))
+      .subscribe({
+        next: (formations) => {
+          const sorted = [...formations]
+            .filter(f => !this.hiddenCourseIds.includes(f.id!))
+            .sort((a, b) => {
+              const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+              const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+              return db - da;
+            });
 
+          const top3 = sorted.slice(0, 3);
 
-    .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
-        .slice(0, 3);
+          this.recentCourses = top3.map(f => ({
+            ...f,
+            progress: 0,                             // <= number, pas string
+            formateurName: f.formateurName || 'Formateur inconnu',
+            createdAt: f.createdAt || new Date().toISOString()
+          }));
 
-      // ✅ Pré-remplit avec progress = '0' et cast
-      this.recentCourses = top3.map(f => ({
-        ...f,
-        progress: '0', // 👈 string pour compatibilité
-        formateurName: f.formateurName || 'Formateur inconnu',
-        createdAt: f.createdAt || new Date().toISOString() // 👈 cast en string ISO
-      })) as Formation[]; // 👈 cast final pour respecter le type Formation[]
+          // Charger le progrès global (non bloquant)
+          this.recentCourses.forEach((f, index) => {
+            if (!f.id) return;
+            this.formationService.getGlobalProgress(f.id).subscribe({
+              // ❌ avant
+              // next: pg => (this.recentCourses[index].progress = String(pg ?? 0)),
 
-      // ✅ Charge les progress sans bloquer l'affichage
-      top3.forEach((f, index) => {
-        this.formationService.getGlobalProgress(f.id!).subscribe(globalProgress => {
-          this.recentCourses[index].progress = String(globalProgress ?? 0);
-        });
+              // ✅ après
+              next: (pg) => {
+                const val = Number(pg ?? 0);
+                this.recentCourses[index].progress = Math.max(0, Math.min(100, isFinite(val) ? val : 0));
+              },
+              error: () => (this.recentCourses[index].progress = 0)
+            });
+          });
+
+        },
+        error: (err) => {
+          console.error('Erreur chargement formations', err);
+          this.recentCourses = [];
+        }
       });
-
-      this.isLoadingCourses = false;
-    });
   }
 
+  filterCoursesByRole(): void {
+    if (!this.selectedRole) this.loadFormations();
+    else this.loadFormations(this.selectedRole);
+  }
 
-
-
+  /* ========== STATS ========== */
   loadStats(): void {
-    this.formationService.getFormationCount().subscribe(count => {
-      this.formationCount = count;
+    this.formationService.getFormationCount().subscribe({
+      next: (c) => (this.formationCount = c ?? 0),
+      error: (e) => console.error('Erreur count formations', e)
     });
 
-    this.userService.getOperateurCount().subscribe(count => {
-      this.operateurCount = count;
+    this.userService.getOperateurCount().subscribe({
+      next: (c) => (this.operateurCount = c ?? 0),
+      error: (e) => console.error('Erreur count opérateurs', e)
     });
   }
 
-  getCategoryIcon(category: Categorie): string {
-    switch (category) {
-      case Categorie.DEVELOPPEMENT_WEB: return 'bg-primary';
-      case Categorie.GENIE_LOGICIEL: return 'bg-success';
-      case Categorie.IA_ET_DATA: return 'bg-warning';
-      default: return 'bg-secondary';
-    }
-  }loadNotifications(): void {
-    const userId = Number(sessionStorage.getItem('userId'));
-    console.log('USER ID:', userId); // 🔍
+  getFormateurCount(): void {
+    this.http.get<number>('http://localhost:8088/api/auth/count/formateurs').subscribe({
+      next: (count) => (this.formateurCount = count ?? 0),
+      error: (err) => console.error('Erreur récupération formateurs:', err)
+    });
+  }
 
-    if (userId) {
-      this.userService.getUserNotifications(userId).subscribe(data => {
-        console.log('🔔 Notifications reçues:', data); // 🔍
+  loadCadreCount(): void {
+    this.userService.getCadreCount().subscribe({
+      next: (count) => (this.cadreCount = count ?? 0),
+      error: (err) => console.error('Erreur chargement cadreCount', err)
+    });
+  }
+
+  loadOperateurFormations(): void {
+    this.formationService.getFormationsByRole('Operateur').subscribe({
+      next: (formations) => (this.operatorFormationCount = formations.length),
+      error: (err) => console.error('Erreur formations Operateur', err)
+    });
+  }
+
+  loadFormationsForCadres(): void {
+    this.formationService.getFormationsByRole('Cadre').subscribe({
+      next: (data) => (this.cadreFormationCount = data.length),
+      error: (err) => console.error('Erreur formations Cadre', err)
+    });
+  }
+
+  loadCadreAuthoredFormations(): void {
+    this.formationService.countFormationsCreatedByRole('Cadre').subscribe({
+      next: (count) => (this.cadreAuteurFormationCount = count ?? 0),
+      error: (err) => console.error('Erreur formations créées par Cadre', err)
+    });
+  }
+
+  /* ========== NOTIFS ========== */
+  loadNotifications(): void {
+    const userId = Number(sessionStorage.getItem('userId'));
+    if (!userId) return;
+
+    this.userService.getUserNotifications(userId).subscribe({
+      next: (data) => {
         this.notifications = data.map(notif => ({
           ...notif,
           avatar: notif.senderImageBase64?.startsWith('data:image')
             ? notif.senderImageBase64
-            : notif.senderImageBase64
-              ? `data:image/png;base64,${notif.senderImageBase64}`
-              : 'assets/images/default-profile.png',
+            : (notif.senderImageBase64 ? `data:image/png;base64,${notif.senderImageBase64}` : 'assets/images/default-profile.png'),
           userName: notif.senderName || 'Utilisateur inconnu'
         }));
-      });
-    }
-  }
-  filterCoursesByRole(): void {
-    if (!this.selectedRole) {
-      this.loadFormations();
-    } else {
-      this.loadFormations(this.selectedRole);
-    }
+      },
+      error: (err) => console.error('Erreur chargement notifications', err)
+    });
   }
 
+  /* ========== UI HELPERS ========== */
+  // si tu veux colorer un chip selon le nom de la catégorie (car plus d'enum côté front)
+  getCategoryColor(categoryName?: string | null): string {
+    const name = (categoryName || '').toLowerCase();
+    if (name.includes('web')) return 'bg-primary';
+    if (name.includes('logiciel') || name.includes('software')) return 'bg-success';
+    if (name.includes('data') || name.includes('ia') || name.includes('ai')) return 'bg-warning';
+    return 'bg-secondary';
+  }
+
+  /* ========== NAV actions ========== */
   goToCreateFormation(): void {
-    this.router.navigate(['/admin/create-formation']); // ou '/admin/create-formation' selon ta route
+    this.router.navigate(['/admin/create-formation']);
   }
-
 
   editFormation(id?: number): void {
-    if (!id) return;
-    this.router.navigate(['/admin/edit-formation', id]);
+    if (id) this.router.navigate(['/admin/edit-formation', id]);
   }
 
   deleteFormation(id?: number): void {
     if (!id) return;
     if (confirm('Voulez-vous masquer cette formation de l’interface ?')) {
-      this.hiddenCourseIds.push(id);      // 👈 On cache localement
-      this.loadFormations();              // 👈 Recharge la liste visible
+      this.hiddenCourseIds.push(id);
+      this.loadFormations(this.selectedRole || undefined);
     }
   }
 
   goToDetails(id?: number): void {
     if (id) this.router.navigate(['/admin/formation', id]);
   }
-  getFormateurCount(): void {
-    this.http.get<number>('http://localhost:8088/api/auth/count/formateurs')
-      .subscribe({
-        next: (count) => this.formateurCount = count,
-        error: (err) => console.error('Erreur récupération formateurs:', err)
-      });
-  }
+
   goToOperateurList(): void {
     this.router.navigate(['/admin/operateurs']);
   }
-
-  loadCadreCount() {
-    this.userService.getCadreCount().subscribe({
-      next: (count) => {
-        this.cadreCount = count;
-      },
-      error: err => console.error('Erreur chargement cadreCount', err)
-    });
-  }
-  loadOperateurFormations() {
-    this.formationService.getFormationsByRole('Operateur').subscribe({
-      next: (formations) => {
-        this.operatorFormationCount = formations.length;
-      },
-      error: (err) => {
-        console.error('❌ Erreur récupération formations opérateurs', err);
-      }
-    });
-  }
-
-  loadFormationsForCadres() {
-    this.formationService.getFormationsByRole('Cadre').subscribe({
-      next: (data) => this.cadreFormationCount = data.length,
-      error: (err) => console.error('Erreur formations visibles Cadre', err)
-    });
-  }
-
-  loadCadreAuthoredFormations() {
-    this.formationService.countFormationsCreatedByRole('Cadre').subscribe({
-      next: (count) => this.cadreAuteurFormationCount = count,
-      error: (err) => console.error('Erreur formations créées par Cadre', err)
-    });
-  }
-
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
-
-  }
-
-
 }
-

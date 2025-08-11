@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
-import {interval, Subscription} from "rxjs";
-import { Formation} from "../../../models/formation";
-import {Notification, UserService} from "../../../services/user-service.service";
-import {FormationService} from "../../../services/formation.service";
-import {Router} from "@angular/router";
-import {HttpClient} from "@angular/common/http";
+import { interval, Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
+import { Formation } from '../../../models/formation';
+import { Notification, UserService } from '../../../services/user-service.service';
+import { FormationService } from '../../../services/formation.service';
+import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+
+type RoleString = 'Operateur' | 'Cadre' | 'Formateur' | 'ADMIN' | '';
 
 @Component({
   selector: 'app-formations',
@@ -13,53 +16,57 @@ import {HttpClient} from "@angular/common/http";
 })
 export class FormationsAdminComponent {
   currentDate: Date = new Date();
-  userName: string = 'Admin';
-  userImage: string = 'assets/images/default-profile.png';
+  userName = 'Admin';
+  userImage = 'assets/images/default-profile.png';
   recentCourses: Formation[] = [];
   notifications: Notification[] = [];
-  selectedRole: string = '';
+  selectedRole: RoleString = '';
+
   hiddenCourseIds: number[] = [];
-  operatorFormationCount: number = 0;
-  // 👈 Ajouté
+
+  operatorFormationCount = 0;
+  cadreFormationCount = 0;
+  formateurCount = 0;
+
+  isLoadingCourses = false;
+
   private refreshSubscription!: Subscription;
-  isLoadingCourses: boolean = false;
-  formateurCount: number = 0;
-  cadreFormationCount: number = 0;
 
-  constructor(private formationService: FormationService,    private userService: UserService ,private router: Router ,private http: HttpClient// 👈 Injecte ici
-              // 👈 Injecte UserService
-
+  constructor(
+    private formationService: FormationService,
+    private userService: UserService,
+    private router: Router,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.userName = sessionStorage.getItem('name') || 'Admin';
-    this.userImage = sessionStorage.getItem('imageBase64') || 'assets/images/default-profile.png';
 
-    // 🔁 Lance sans bloquer
-    setTimeout(() => this.loadFormations(), 0);   // 🔥 idem
+    // avatar: si base64 sans préfixe, on le rajoute
+    const storedImage = sessionStorage.getItem('imageBase64');
+    if (storedImage) {
+      this.userImage = storedImage.startsWith('data:image')
+        ? storedImage
+        : `data:image/png;base64,${storedImage}`;
+    }
 
+    // chargement initial
+   this.loadFormations();
     this.getFormateurCount();
     this.loadOperateurFormations();
     this.loadFormationsForCadres();
 
+    // refresh périodique (15s)
 
-
-    this.refreshSubscription = interval(15000).subscribe(() => {
-      this.getFormateurCount();
-      this.loadOperateurFormations();
-      this.loadFormationsForCadres();
-    });
   }
-
-
-
-
 
   ngOnDestroy(): void {
-    if (this.refreshSubscription) {
-      this.refreshSubscription.unsubscribe();
-    }
+    if (this.refreshSubscription) this.refreshSubscription.unsubscribe();
   }
+
+  // --------- Chargement formations récentes (Top 3) ----------
+
+  /* ========== FORMATIONS (TOP 3) ========== */
   loadFormations(role?: string): void {
     this.isLoadingCourses = true;
 
@@ -67,99 +74,103 @@ export class FormationsAdminComponent {
       ? this.formationService.getFormationsByRole(role)
       : this.formationService.getAllFormations();
 
-    source$.subscribe((formations) => {
-      const top3 = formations
-        .filter(f => !this.hiddenCourseIds.includes(f.id!)) // ⛔ ignorer les formations masquées
+    source$
+      .pipe(finalize(() => (this.isLoadingCourses = false)))
+      .subscribe({
+        next: (formations) => {
+          const sorted = [...formations]
+            .filter(f => !this.hiddenCourseIds.includes(f.id!))
+            .sort((a, b) => {
+              const da = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+              const db = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+              return db - da;
+            });
 
+          const top3 = sorted.slice(0, 3);
 
-        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
-        .slice(0, 3);
+          this.recentCourses = top3.map(f => ({
+            ...f,
+            progress: 0,                             // <= number, pas string
+            formateurName: f.formateurName || 'Formateur inconnu',
+            createdAt: f.createdAt || new Date().toISOString()
+          }));
 
-      // ✅ Pré-remplit avec progress = '0' et cast
-      this.recentCourses = top3.map(f => ({
-        ...f,
-        progress: '0', // 👈 string pour compatibilité
-        formateurName: f.formateurName || 'Formateur inconnu',
-        createdAt: f.createdAt || new Date().toISOString() // 👈 cast en string ISO
-      })) as Formation[]; // 👈 cast final pour respecter le type Formation[]
+          // Charger le progrès global (non bloquant)
+          this.recentCourses.forEach((f, index) => {
+            if (!f.id) return;
+            this.formationService.getGlobalProgress(f.id).subscribe({
+              // ❌ avant
+              // next: pg => (this.recentCourses[index].progress = String(pg ?? 0)),
 
-      // ✅ Charge les progress sans bloquer l'affichage
-      top3.forEach((f, index) => {
-        this.formationService.getGlobalProgress(f.id!).subscribe(globalProgress => {
-          this.recentCourses[index].progress = String(globalProgress ?? 0);
-        });
+              // ✅ après
+              next: (pg) => {
+                const val = Number(pg ?? 0);
+                this.recentCourses[index].progress = Math.max(0, Math.min(100, isFinite(val) ? val : 0));
+              },
+              error: () => (this.recentCourses[index].progress = 0)
+            });
+          });
+
+        },
+        error: (err) => {
+          console.error('Erreur chargement formations', err);
+          this.recentCourses = [];
+        }
       });
-
-      this.isLoadingCourses = false;
-    });
   }
 
-
-
-
-
+  // --------- Filtres ---------
   filterCoursesByRole(): void {
-    if (!this.selectedRole) {
-      this.loadFormations();
-    } else {
-      this.loadFormations(this.selectedRole);
-    }
+    if (!this.selectedRole) this.loadFormations();
+    else this.loadFormations(this.selectedRole);
   }
 
+  // --------- Actions NAV ---------
   goToCreateFormation(): void {
-    this.router.navigate(['/admin/create-formation']); // ou '/admin/create-formation' selon ta route
+    this.router.navigate(['/admin/create-formation']);
   }
-
 
   editFormation(id?: number): void {
-    if (!id) return;
-    this.router.navigate(['/admin/edit-formation', id]);
+    if (id) this.router.navigate(['/admin/edit-formation', id]);
   }
 
   deleteFormation(id?: number): void {
     if (!id) return;
     if (confirm('Voulez-vous masquer cette formation de l’interface ?')) {
-      this.hiddenCourseIds.push(id);      // 👈 On cache localement
-      this.loadFormations();              // 👈 Recharge la liste visible
+      this.hiddenCourseIds.push(id);
+      this.loadFormations(this.selectedRole || undefined);
     }
   }
 
   goToDetails(id?: number): void {
     if (id) this.router.navigate(['/admin/formation', id]);
   }
-  getFormateurCount(): void {
-    this.http.get<number>('http://localhost:8088/api/auth/count/formateurs')
-      .subscribe({
-        next: (count) => this.formateurCount = count,
-        error: (err) => console.error('Erreur récupération formateurs:', err)
-      });
-  }
+
   goToOperateurList(): void {
     this.router.navigate(['/admin/operateurs']);
   }
 
+  // --------- KPIs / Stats ---------
+  getFormateurCount(): void {
+    this.http
+      .get<number>('http://localhost:8088/api/auth/count/formateurs')
+      .subscribe({
+        next: (count) => (this.formateurCount = count ?? 0),
+        error: (err) => console.error('Erreur récupération formateurs:', err)
+      });
+  }
 
-  loadOperateurFormations() {
+  loadOperateurFormations(): void {
     this.formationService.getFormationsByRole('Operateur').subscribe({
-      next: (formations) => {
-        this.operatorFormationCount = formations.length;
-      },
-      error: (err) => {
-        console.error('❌ Erreur récupération formations opérateurs', err);
-      }
+      next: (formations) => (this.operatorFormationCount = formations.length),
+      error: (err) => console.error('❌ Erreur récup formations opérateurs', err)
     });
   }
 
-  loadFormationsForCadres() {
+  loadFormationsForCadres(): void {
     this.formationService.getFormationsByRole('Cadre').subscribe({
-      next: (data) => this.cadreFormationCount = data.length,
+      next: (data) => (this.cadreFormationCount = data.length),
       error: (err) => console.error('Erreur formations visibles Cadre', err)
     });
   }
-
-
-
-
 }
-
-

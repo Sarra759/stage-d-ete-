@@ -1,126 +1,170 @@
 <div class="bootstrap-wrapper">
-  <div class="container">
-    <div class="row" >
-      <div class="col-md-6 offset-md-3">
-        <img src="assets/img/logo2.jpg" alt="Avatar" class="avatar-img mb-3">
-
-        <h1 class="text-center">Register Here !!</h1>
-
-        <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" autocomplete="off">
-
-          <!-- Full Name -->
-          <mat-form-field class="full-width" appearance="fill">
-            <mat-label>Full Name</mat-label>
-            <input
-              matInput
-              placeholder="Enter here"
-              required
-              formControlName="name"
-            />
-
-
-          </mat-form-field>
-
-          <!-- Email -->
-          <mat-form-field class="full-width" appearance="fill">
-            <mat-label>Email</mat-label>
-            <input
-              matInput
-              formControlName="email"
-              placeholder="Enter here"
-              required
-            />
-
-            <mat-error *ngIf="signupForm.get('email')?.hasError('required')">
-              Email is required
-            </mat-error>
-
-            <mat-error *ngIf="signupForm.get('email')?.hasError('pattern')">
-              Email must be in the format: user@gmail.com
-            </mat-error>
-          </mat-form-field>
-
-
-          <!-- Password -->
-          <mat-form-field class="full-width" appearance="fill">
-            <mat-label>Password</mat-label>
-            <input
-              matInput
-              type="password"
-              formControlName="password"
-              placeholder="Enter here"
-              autocomplete="new-password"
-              required
-            />
-          </mat-form-field>
-
-          <!-- Role -->
-          <mat-form-field class="full-width" appearance="fill">
-            <mat-label>Role</mat-label>
-            <mat-select formControlName="role" required >
-              <mat-option *ngFor="let r of roles" [value]="r">{{ r }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <!-- Department -->
-          <mat-form-field class="full-width" appearance="fill">
-            <mat-label>Department</mat-label>
-            <mat-select formControlName="department" required>
-              <mat-option *ngFor="let d of departments" [value]="d">{{ d }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <!-- Category -->
-          <mat-form-field *ngIf="shouldShowCategoryField()" class="full-width" appearance="fill">
-            <mat-label>Category</mat-label>
-            <mat-select formControlName="category" required>
-              <mat-option *ngFor="let c of categories" [value]="c">{{ c }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-
-          <!-- Ligne -->
-          <mat-form-field *ngIf="shouldShowLigneField()" class="full-width" appearance="fill">
-            <mat-label>Ligne</mat-label>
-            <input matInput placeholder="Enter here" formControlName="ligne" />
-          </mat-form-field>
-          <!-- Image Upload -->
-          <div class="image-upload text-center mt-3">
-            <label for="imageInput" class="d-block mb-2">Upload Profile Picture</label>
-            <input
-              type="file"
-              id="imageInput"
-              accept="image/*"
-              (change)="onFileSelected($event)"
-              class="form-control"
-            />
-            <img
-              *ngIf="imageBase64"
-              [src]="imageBase64"
-              alt="Preview"
-              class="img-thumbnail mt-2"
-              style="max-width: 150px; border-radius: 10px;"
-            />
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8">
+        <!-- Card Container -->
+        <div class="card shadow-lg border-0">
+          <div class="card-header bg-white pb-0">
+            <div class="text-center mb-4">
+              <img src="assets/img/logo2.jpg" alt="Company Logo" class="avatar-img" style="width: 100px; height: 100px; object-fit: contain;">
+            </div>
+            <h2 class="text-center text-primary mb-1">Create Your Account</h2>
+            <p class="text-center text-muted">Join our platform to access exclusive features</p>
           </div>
 
-          <!-- Submit Button -->
-          <button
-            mat-raised-button
-            color="primary"
-            type="submit"
-            class="w-100 mt-3">
-            Register
-          </button>
-          <div class="text-center mt-3">
-            <span>Already have an account?</span>
-            <button mat-button color="accent" [routerLink]="['/login']">
-              Login
-            </button>
+          <div class="card-body px-4 py-3">
+            <form [formGroup]="signupForm" (ngSubmit)="onSubmit()" autocomplete="off" class="needs-validation" novalidate>
+
+              <!-- Personal Information Section -->
+              <div class="mb-4">
+                <h5 class="section-title mb-3 text-secondary">
+                  <i class="bi bi-person-circle me-2"></i>Personal Information
+                </h5>
+
+                <!-- Full Name -->
+                <mat-form-field appearance="outline" class="w-100 mb-3">
+                  <mat-label>Full Name</mat-label>
+                  <input matInput formControlName="name" placeholder="John Doe" required>
+                  <mat-icon matSuffix>person</mat-icon>
+                  <mat-error *ngIf="signupForm.get('name')?.invalid">
+                    Please enter your full name
+                  </mat-error>
+                </mat-form-field>
+
+                <!-- Email -->
+                <mat-form-field appearance="outline" class="w-100 mb-3">
+                  <mat-label>Email</mat-label>
+                  <input matInput type="email" formControlName="email" placeholder="example@company.com" required>
+                  <mat-icon matSuffix>email</mat-icon>
+                  <mat-error *ngIf="signupForm.get('email')?.hasError('required')">
+                    Email is required
+                  </mat-error>
+                  <mat-error *ngIf="signupForm.get('email')?.hasError('email')">
+                    Please enter a valid email address
+                  </mat-error>
+                </mat-form-field>
+
+                <!-- Password -->
+                <mat-form-field appearance="outline" class="w-100 mb-3">
+                  <mat-label>Password</mat-label>
+                  <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required>
+                  <button mat-icon-button matSuffix type="button"
+                          (click)="togglePasswordVisibility()"
+                          (mousedown)="$event.preventDefault()">
+                    <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  <mat-hint>At least 8 characters with numbers</mat-hint>
+                  <mat-error *ngIf="signupForm.get('password')?.invalid">
+                    Password must be at least 8 characters
+                  </mat-error>
+                </mat-form-field>
+
+              </div>
+
+              <!-- Role Selection -->
+              <div class="mb-4">
+                <h5 class="section-title mb-3 text-secondary">
+                  <i class="bi bi-person-badge me-2"></i>Account Type
+                </h5>
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Select Your Role</mat-label>
+                  <mat-select formControlName="role" required>
+                    <mat-option *ngFor="let r of roles" [value]="r">
+                      <span class="role-badge" [ngClass]="'role-' + r.toLowerCase()">{{ r }}</span>
+                    </mat-option>
+                  </mat-select>
+                  <mat-error>Please select a role</mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Department & Work Information -->
+              <div class="mb-4">
+                <h5 class="section-title mb-3 text-secondary">
+                  <i class="bi bi-building me-2"></i>Department Information
+                </h5>
+
+                <div class="row g-3">
+                  <!-- Department -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Department</mat-label>
+                      <mat-select formControlName="departmentId" required>
+                        <mat-option [value]="null" disabled>Select department</mat-option>
+                        <mat-option *ngFor="let d of departments" [value]="d.id">
+                          {{ d.name }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Category -->
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Category (Optional)</mat-label>
+                      <mat-select formControlName="categoryId" [disabled]="!categories.length">
+                        <mat-option [value]="null">Not specified</mat-option>
+                        <mat-option *ngFor="let c of categories" [value]="c.id">
+                          {{ c.name }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Line -->
+                  <div class="col-12">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Production Line (Optional)</mat-label>
+                      <mat-select formControlName="lineId" [disabled]="!lines.length">
+                        <mat-option [value]="null">Not specified</mat-option>
+                        <mat-option *ngFor="let l of lines" [value]="l.id">
+                          {{ l.nom }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Profile Picture -->
+              <div class="mb-4">
+                <h5 class="section-title mb-3 text-secondary">
+                  <i class="bi bi-camera me-2"></i>Profile Picture
+                </h5>
+                <div class="d-flex flex-column align-items-center">
+                  <div class="avatar-upload mb-3">
+                    <div class="avatar-preview" [style.backgroundImage]="'url(' + (imageBase64 || 'assets/img/default-avatar.jpg') + ')'">
+                      <label for="imageInput" class="upload-overlay">
+                        <i class="bi bi-camera-fill"></i>
+                        <span>Change</span>
+                      </label>
+                    </div>
+                  </div>
+                  <input type="file" id="imageInput" accept="image/*" (change)="onFileSelected($event)" class="d-none">
+                  <small class="text-muted">JPEG or PNG (Max 2MB)</small>
+                </div>
+              </div>
+
+              <!-- Submit Button -->
+              <div class="d-grid gap-2 mt-4">
+                <button mat-raised-button color="primary" type="submit" [disabled]="signupForm.invalid" class="py-2">
+                  <span *ngIf="!loading">Create Account</span>
+                  <span *ngIf="loading" class="d-flex align-items-center justify-content-center">
+                    <mat-spinner diameter="20" class="me-2"></mat-spinner>
+                    Processing...
+                  </span>
+                </button>
+              </div>
+
+              <!-- Login Link -->
+              <div class="text-center mt-3">
+                <p class="text-muted">Already have an account?
+                  <a [routerLink]="['/login']" class="text-primary fw-medium">Sign In</a>
+                </p>
+              </div>
+            </form>
           </div>
-        </form>
-
-
+        </div>
       </div>
     </div>
-    </div>
+  </div>
 </div>
-

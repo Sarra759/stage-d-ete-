@@ -1,34 +1,63 @@
-import {FormationService} from "../services/formation.service";
+// home.component.ts
+import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Formation } from '../models/formation';
+import { FormationService } from '../services/formation.service';
 
-declare var $: any;
-declare var WOW: any;
+declare const $: any;
+declare const WOW: any;
 
-import { Component, AfterViewInit } from '@angular/core';
-import {Categorie, Departement, Formation} from "../models/formation";
+type Option = { id: number; name: string };
 
 @Component({
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent implements AfterViewInit {
-
+export class HomeComponent implements OnInit, AfterViewInit {
   formations: Formation[] = [];
   filteredFormations: Formation[] = [];
 
-  departements = Object.values(Departement);
-  selectedDepartment: string = '';
+  // ▼ plus d’enums — options calculées depuis les DTO
+  departments: Option[] = [];
+  categories: Option[] = [];
 
-  categories = Object.values(Categorie);
-  selectedCategory: string = '';
+  selectedDepartmentId: number | null = null;
+  selectedCategoryId: number | null = null;
 
   formateurs: string[] = [];
-  selectedFormateur: string = '';
+  selectedFormateur = '';
+
   constructor(private formationService: FormationService) {}
 
-  ngAfterViewInit(): void {
-    new WOW().init(); // ✅ animations
+  ngOnInit(): void {
+    const userRole = sessionStorage.getItem('role');
+    if (!userRole) return;
 
+    this.formationService.getFormationsVisibleTo(userRole).subscribe({
+      next: (data) => {
+        this.formations = data ?? [];
+        this.filteredFormations = this.formations;
+
+        // options formateur
+        this.formateurs = [...new Set(
+          this.formations
+            .map(f => f.formateurName)
+            .filter(name => !!name && name !== '—')
+        )];
+
+        // options départements (uniques, non nuls)
+        this.departments = this.uniqueOptions(
+          this.formations
+            .filter(f => f.departmentId != null && !!f.departmentName)
+            .map(f => ({ id: f.departmentId as number, name: f.departmentName as string }))
+        );
+      },
+      error: (err) => console.error('Erreur chargement formations par rôle', err),
+    });
+  }
+
+  ngAfterViewInit(): void {
+    new WOW().init();
     $('.header-carousel').owlCarousel({
       autoplay: true,
       smartSpeed: 1000,
@@ -42,21 +71,65 @@ export class HomeComponent implements AfterViewInit {
       ]
     });
   }
-  ngOnInit(): void {
-    const userRole = sessionStorage.getItem('role');
 
-    if (userRole) {
-      this.formationService.getFormationsVisibleTo(userRole).subscribe({
-        next: (data) => {
-          this.formations = data;
-          this.formateurs = [...new Set(data.map(f => f.formateurName).filter(name => name && name !== '—'))];
-          this.filteredFormations = data;
-        },
-        error: (err) => {
-          console.error('Erreur de chargement des formations par rôle', err);
-        }
-      });
+  /* ========== UI handlers ========== */
+
+  onDepartmentChange(): void {
+    // reset catégorie si departement change
+    this.selectedCategoryId = null;
+
+    // reconstruit les catégories disponibles pour ce département
+    if (this.selectedDepartmentId != null) {
+      const cat = this.formations
+        .filter(f => f.departmentId === this.selectedDepartmentId)
+        .filter(f => f.categoryId != null && !!f.categoryName)
+        .map(f => ({ id: f.categoryId as number, name: f.categoryName as string }));
+
+      this.categories = this.uniqueOptions(cat);
+    } else {
+      this.categories = [];
     }
+
+    this.filterFormations();
   }
 
+  onCategoryChange(): void {
+    this.filterFormations();
+  }
+
+  onFormateurChange(): void {
+    this.filterFormations();
+  }
+
+  /* ========== Filtering logic (client-side) ========== */
+
+  private filterFormations(): void {
+    let result = [...this.formations];
+
+    if (this.selectedDepartmentId != null) {
+      result = result.filter(f => f.departmentId === this.selectedDepartmentId);
+    }
+    if (this.selectedCategoryId != null) {
+      result = result.filter(f => f.categoryId === this.selectedCategoryId);
+    }
+    if (this.selectedFormateur) {
+      result = result.filter(f => f.formateurName === this.selectedFormateur);
+    }
+
+    this.filteredFormations = result;
+  }
+
+  /* ========== helpers ========== */
+
+  private uniqueOptions(list: Option[]): Option[] {
+    const seen = new Set<number>();
+    const out: Option[] = [];
+    for (const o of list) {
+      if (!seen.has(o.id)) {
+        seen.add(o.id);
+        out.push(o);
+      }
+    }
+    return out.sort((a,b) => a.name.localeCompare(b.name));
+  }
 }

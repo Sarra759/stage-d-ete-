@@ -1,10 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Formation, Departement, Categorie, UserRole } from 'src/app/models/formation';
-import { FormationService } from 'src/app/services/formation.service';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs/operators';
+import { forkJoin } from 'rxjs';
+
+import { FormationService } from 'src/app/services/formation.service';
 import { UserService } from 'src/app/services/user-service.service';
-import { User } from 'src/app/models/user';
+
+import { Department } from 'src/app/models/department';
+import { Category } from 'src/app/models/Category';
+import { Ligne } from 'src/app/models/Ligne';
+import { User, UserRole } from 'src/app/models/user';
 
 @Component({
   selector: 'app-create-formation',
@@ -13,9 +19,12 @@ import { User } from 'src/app/models/user';
 })
 export class CreateFormationComponent implements OnInit {
   formationForm!: FormGroup;
-  departements = Object.values(Departement);
-  categories = Object.values(Categorie);
-  userRoles = Object.values(UserRole).filter(role => role === 'Operateur' || role === 'Cadre');
+  isSubmitting = false; // 👈 pour le bouton
+  userRoles = Object.values(UserRole).filter(r => r === 'Operateur' || r === 'Cadre');
+
+  departements: Department[] = [];
+  categories: Category[] = [];
+  lines: Ligne[] = [];
 
   cadres: User[] = [];
   formateurs: User[] = [];
@@ -29,110 +38,136 @@ export class CreateFormationComponent implements OnInit {
 
   ngOnInit(): void {
     const currentUserStr = sessionStorage.getItem('userId');
-    if (!currentUserStr) {
-      alert('❌ Utilisateur non connecté !');
-      return;
-    }
+    if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
 
     this.formationForm = this.fb.group({
-      title: ['', Validators.required],
+      title: ['', [Validators.required, Validators.maxLength(100)]],
       description: [''],
-      department: [this.departements[0], Validators.required],
-      category: [this.categories[0], Validators.required],
+      departmentId: [null, Validators.required],
+      categoryId: [null],
+      lineIds: [[] as number[]],          // ✅ multi-lignes
       visibleTo: [[] as string[]],
       formateurId: [null, Validators.required],
-      ligne: [''],
       imageBase64: ['']
     });
 
-    // Charger initialement les cadres/formateurs du département par défaut
-    this.loadTrainersByDepartment(this.departements[0]);
+    // Départements
+    this.userService.getDepartments().subscribe(d => this.departements = d);
 
-    // Mise à jour des formateurs et validation dynamique de ligne
-    this.formationForm.get('department')?.valueChanges.subscribe(dep => {
-      this.loadTrainersByDepartment(dep);
-      this.updateLigneValidation();
+    // Changement de département
+    this.formationForm.get('departmentId')!.valueChanges.subscribe((deptId: number | null) => {
+      this.categories = [];
+      this.lines = [];
+      this.formateurs = [];
+      this.cadres = [];
+      this.formationForm.patchValue({ categoryId: null, lineIds: [], formateurId: null });
+
+      if (deptId) {
+        this.userService.getCategoriesByDepartment(deptId).subscribe(cs => this.categories = cs);
+        this.userService.getTrainersByDepartment(Number(deptId)).subscribe(users => {
+          this.formateurs = users.filter(u => u.role === 'Formateur');
+          this.cadres = users.filter(u => u.role === 'Cadre');
+        });
+      }
     });
 
-    this.formationForm.get('category')?.valueChanges.subscribe(() => {
-      this.updateLigneValidation();
+    // Changement de catégorie
+    this.formationForm.get('categoryId')!.valueChanges.subscribe((catId: number | null) => {
+      this.lines = [];
+      this.formationForm.patchValue({ lineIds: [] }); // ✅ reset cohérent
+      if (catId) this.userService.getLinesByCategory(catId).subscribe(ls => this.lines = ls);
     });
   }
 
-  private loadTrainersByDepartment(dep: string): void {
-    this.userService.getTrainersByDepartment(dep).subscribe({
-      next: (users) => {
-        this.formateurs = users.filter(u => u.role === 'Formateur');
-        this.cadres = users.filter(u => u.role === 'Cadre');
-        this.formationForm.patchValue({ formateurId: null });
-      },
-      error: (err) => alert('❌ Erreur lors du chargement des formateurs : ' + err.message)
-    });
-  }
-
-  shouldShowLigneField(): boolean {
-    const dep = this.formationForm.get('department')?.value;
-    const cat = this.formationForm.get('category')?.value;
-    return dep === 'PRODUCTION' && ['CMS', 'ASSEMBLAGE'].includes(cat?.toUpperCase());
-  }
-
-  private updateLigneValidation(): void {
-    const ligneControl = this.formationForm.get('ligne');
-    if (this.shouldShowLigneField()) {
-      ligneControl?.setValidators(Validators.required);
-    } else {
-      ligneControl?.clearValidators();
-      ligneControl?.setValue('');
-    }
-    ligneControl?.updateValueAndValidity();
-  }
+  // ----- VisibleTo -----
   isRoleSelected(role: string): boolean {
-    const selectedRoles = this.formationForm.get('visibleTo')?.value as string[];
-    return selectedRoles?.includes(role);
+    const selected = this.formationForm.get('visibleTo')?.value as string[];
+    return selected?.includes(role);
+  }
+  onToggleRole(role: string, e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    const list = (this.formationForm.get('visibleTo')?.value as string[]) || [];
+    this.formationForm.patchValue({
+      visibleTo: checked ? [...list, role] : list.filter(r => r !== role)
+    });
+  }
+
+  // ----- Image -----
+  onFileSelected(ev: any): void {
+    const file: File | undefined = ev.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () =>
+      this.formationForm.patchValue({ imageBase64: String(reader.result || '') });
+    reader.readAsDataURL(file);
   }
 
 
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.formationForm.patchValue({ imageBase64: e.target.result });
-      };
-      reader.readAsDataURL(file);
-    }
+  // ----- Lignes (multi) -----
+  isLineSelected(id: number): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return ids?.includes(id);
   }
-  onToggleRole(role: string, event: Event) {
-    const checkbox = event.target as HTMLInputElement;
-    const roles = this.formationForm.get('visibleTo')?.value || [];
-
-    if (checkbox.checked) {
-      this.formationForm.patchValue({ visibleTo: [...roles, role] });
-    } else {
-      this.formationForm.patchValue({ visibleTo: roles.filter((r: string) => r !== role) });
-    }
+  toggleLine(id: number, e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    const ids = new Set(this.formationForm.get('lineIds')!.value as number[]);
+    checked ? ids.add(id) : ids.delete(id);
+    this.formationForm.patchValue({ lineIds: Array.from(ids) });
+  }
+  allLinesSelected(): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return this.lines.length > 0 && ids.length === this.lines.length;
+  }
+  someLinesSelected(): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return ids.length > 0 && ids.length < this.lines.length;
+  }
+  toggleSelectAllLines(e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    this.formationForm.patchValue({
+      lineIds: checked ? this.lines.map(l => l.id) : []
+    });
   }
 
+  // ----- Submit -----
   onSubmit(): void {
     if (this.formationForm.invalid) {
       this.formationForm.markAllAsTouched();
       return;
     }
 
-    const formation: Formation = this.formationForm.value;
-    formation.createdAt = new Date().toISOString();
+    this.isSubmitting = true;
+
+    const v = this.formationForm.value;
+    const raw = v.imageBase64 as string;
+    const base64 = raw ? (raw.includes(',') ? raw.split(',')[1] : raw) : null;
 
     const currentUserId = Number(sessionStorage.getItem('userId'));
-    const animateurId = this.formationForm.get('formateurId')?.value;
 
-    this.formationService.createFormation(formation, currentUserId, animateurId).subscribe({
+    const payload = {
+      title: v.title,
+      description: v.description,
+      departmentId: v.departmentId,
+      categoryId: v.categoryId,
+      lineIds: v.lineIds as number[],   // 👈 envoie la liste
+      visibleTo: v.visibleTo as string[],
+      formateurId: v.formateurId as number,
+      imageBase64: base64
+    };
+
+    this.formationService.createFormation(payload, currentUserId).subscribe({
       next: () => {
         alert('✅ Formation créée avec succès !');
         this.router.navigate(['/formation']);
       },
-      error: err => {
-        alert('❌ Erreur lors de la création : ' + err.message);
-      }
+      error: err => alert('❌ Erreur : ' + (err?.error || err?.message)),
+      complete: () => this.isSubmitting = false
     });
+  }
+
+  // ----- Cancel -----
+  cancel() {
+    this.router.navigate(['/formation']);
   }
 }

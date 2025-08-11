@@ -1,21 +1,27 @@
-import { Component } from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {Categorie, Departement, Formation, UserRole} from "../../../models/formation";
-import {User} from "../../../models/user";
-import {FormationService} from "../../../services/formation.service";
-import {UserService} from "../../../services/user-service.service";
-import {Router} from "@angular/router";
+// adminaddformation.component.ts
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { FormationService } from '../../../services/formation.service';
+import { UserService } from '../../../services/user-service.service';
+import { User, UserRole } from '../../../models/user';
+import { Department } from '../../../models/department';
+import { Category }   from '../../../models/Category';
+import { Ligne }      from '../../../models/Ligne';
+import { Formation }  from '../../../models/formation';
 
 @Component({
   selector: 'app-adminaddformation',
   templateUrl: './adminaddformation.component.html',
   styleUrls: ['./adminaddformation.component.css']
 })
-export class AdminaddformationComponent {
+export class AdminaddformationComponent implements OnInit {
   formationForm!: FormGroup;
-  departements = Object.values(Departement);
-  categories = Object.values(Categorie);
-  userRoles = Object.values(UserRole).filter(role => role === 'Operateur' || role === 'Cadre');
+  userRoles = Object.values(UserRole).filter(r => r === 'Operateur' || r === 'Cadre');
+
+  departements: Department[] = [];
+  categories: Category[] = [];
+  lines: Ligne[] = [];
 
   cadres: User[] = [];
   formateurs: User[] = [];
@@ -29,95 +35,66 @@ export class AdminaddformationComponent {
 
   ngOnInit(): void {
     const currentUserStr = sessionStorage.getItem('userId');
-    if (!currentUserStr) {
-      alert('❌ Utilisateur non connecté !');
-      return;
-    }
+    if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
 
     this.formationForm = this.fb.group({
       title: ['', Validators.required],
       description: [''],
-      department: [this.departements[0], Validators.required],
-      category: [this.categories[0], Validators.required],
+      departmentId: [null, Validators.required],
+      categoryId: [null],
+      lineId: [null],
       visibleTo: [[] as string[]],
       formateurId: [null, Validators.required],
-      ligne: [''],
       imageBase64: ['']
     });
 
-    // Charger initialement les cadres/formateurs du département par défaut
-    this.loadTrainersByDepartment(this.departements[0]);
+    // Charger les départements
+    this.userService.getDepartments().subscribe(d => this.departements = d);
 
-    // Mise à jour des formateurs et validation dynamique de ligne
-    this.formationForm.get('department')?.valueChanges.subscribe(dep => {
-      this.loadTrainersByDepartment(dep);
-      this.updateLigneValidation();
+    // Sur changement du département
+    this.formationForm.get('departmentId')!.valueChanges.subscribe((deptId: number | null) => {
+      this.categories = [];
+      this.lines = [];
+      this.formationForm.patchValue({ categoryId: null, lineId: null, formateurId: null });
+
+      if (deptId) {
+        this.userService.getCategoriesByDepartment(deptId).subscribe(cs => this.categories = cs);
+
+        // Charger formateurs + cadres
+        this.userService.getTrainersByDepartment(Number(deptId)).subscribe(users => {
+          this.formateurs = users.filter(u => u.role === 'Formateur');
+          this.cadres = users.filter(u => u.role === 'Cadre');
+        });
+      }
     });
 
-    this.formationForm.get('category')?.valueChanges.subscribe(() => {
-      this.updateLigneValidation();
+    // Sur changement de la catégorie
+    this.formationForm.get('categoryId')!.valueChanges.subscribe((catId: number | null) => {
+      this.lines = [];
+      this.formationForm.patchValue({ lineId: null });
+      if (catId) this.userService.getLinesByCategory(catId).subscribe(ls => this.lines = ls);
     });
   }
 
-  private loadTrainersByDepartment(dep: string): void {
-    this.userService.getTrainersByDepartment(dep).subscribe({
-      next: (users) => {
-        this.formateurs = users.filter(u => u.role === 'Formateur');
-        this.cadres = users.filter(u => u.role === 'Cadre');
-        this.formationForm.patchValue({ formateurId: null });
-      },
-      error: (err) => alert('❌ Erreur lors du chargement des formateurs : ' + err.message)
-    });
-  }
-
-  shouldShowLigneField(): boolean {
-    const dep = this.formationForm.get('department')?.value;
-    const cat = this.formationForm.get('category')?.value;
-    return dep === 'PRODUCTION' && ['CMS', 'ASSEMBLAGE'].includes(cat?.toUpperCase());
-  }
-
-  private updateLigneValidation(): void {
-    const ligneControl = this.formationForm.get('ligne');
-    if (this.shouldShowLigneField()) {
-      ligneControl?.setValidators(Validators.required);
-    } else {
-      ligneControl?.clearValidators();
-      ligneControl?.setValue('');
-    }
-    ligneControl?.updateValueAndValidity();
-  }
   isRoleSelected(role: string): boolean {
-    const selectedRoles = this.formationForm.get('visibleTo')?.value as string[];
-    return selectedRoles?.includes(role);
+    const selected = this.formationForm.get('visibleTo')?.value as string[];
+    return selected?.includes(role);
   }
 
-
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.formationForm.patchValue({ imageBase64: e.target.result });
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-  onToggleRole(role: string): void {
-    const roles: string[] = this.formationForm.get('visibleTo')?.value || [];
-
-    if (roles.includes(role)) {
-      // Supprimer le rôle
-      this.formationForm.patchValue({
-        visibleTo: roles.filter(r => r !== role)
-      });
-    } else {
-      // Ajouter le rôle
-      this.formationForm.patchValue({
-        visibleTo: [...roles, role]
-      });
-    }
+  onToggleRole(role: string, e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    const list = (this.formationForm.get('visibleTo')?.value as string[]) || [];
+    this.formationForm.patchValue({
+      visibleTo: checked ? [...list, role] : list.filter(r => r !== role)
+    });
   }
 
+  onFileSelected(ev: any): void {
+    const file = ev.target.files?.[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => this.formationForm.patchValue({ imageBase64: String(reader.result || '') });
+    reader.readAsDataURL(file);
+  }
 
   onSubmit(): void {
     if (this.formationForm.invalid) {
@@ -125,20 +102,29 @@ export class AdminaddformationComponent {
       return;
     }
 
-    const formation: Formation = this.formationForm.value;
-    formation.createdAt = new Date().toISOString();
+    const v = this.formationForm.value;
+    const raw = v.imageBase64 as string;
+    const base64 = raw ? (raw.includes(',') ? raw.split(',')[1] : raw) : null;
+
+    const payload: any = {
+      title: v.title,
+      description: v.description,
+      department: v.departmentId ? { id: v.departmentId } : null,
+      category: v.categoryId ? { id: v.categoryId } : null,
+      line: v.lineId ? { id: v.lineId } : null,
+      visibleTo: v.visibleTo,
+      imageBase64: base64
+    };
 
     const currentUserId = Number(sessionStorage.getItem('userId'));
-    const animateurId = this.formationForm.get('formateurId')?.value;
+    const animateurId = v.formateurId;
 
-    this.formationService.createFormation(formation, currentUserId, animateurId).subscribe({
+    this.formationService.createFormation(payload, currentUserId).subscribe({
       next: () => {
         alert('✅ Formation créée avec succès !');
-        this.router.navigate(['/admin/dashboard']);
+        this.router.navigate(['/formation']);
       },
-      error: err => {
-        alert('❌ Erreur lors de la création : ' + err.message);
-      }
+      error: err => alert('❌ Erreur lors de la création : ' + (err?.error || err?.message))
     });
   }
 }

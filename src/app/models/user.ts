@@ -5,8 +5,9 @@ export interface User {
   password: string;
   role?: UserRole;
   skills?: string;              // Exemple : "Java, Angular"
-  department?: Department; 
- 
+  departmentId?: number | null;
+  categoryId?: number | null;  // <-- Ajoute ça
+  lineId?: number | null;
   imageBase64?: string;
     // Maintenant typé avec enum
 }
@@ -18,23 +19,7 @@ export enum UserRole {
   Cadre = 'Cadre'
 }
 
-export enum Department {
-  PRODUCTION = 'PRODUCTION',
-  MAINTENANCE = 'MAINTENANCE',
-  QUALITY_ASSURANCE = 'QUALITY_ASSURANCE',
-  LOGISTICS = 'LOGISTICS',
-  WAREHOUSE = 'WAREHOUSE',
-  ENGINEERING = 'ENGINEERING',
-  HUMAN_RESOURCES = 'HUMAN_RESOURCES',
-  TRAINING = 'TRAINING',
-  IT_SUPPORT = 'IT_SUPPORT',
-  MANAGEMENT = 'MANAGEMENT',
-  SAFETY = 'SAFETY',
-  R_AND_D = 'R_AND_D',
-  SUPPLY_CHAIN = 'SUPPLY_CHAIN'
-}
 
 
 
 
-  

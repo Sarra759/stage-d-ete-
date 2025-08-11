@@ -90,11 +90,13 @@
                 </mat-icon>
 
                 <div style="flex-grow: 1;">
-                  <a [href]="course.content" target="_blank"
+                  <a [href]="course.content"
+                     target="_blank"
                      style="text-decoration: none; color: #333;"
-                     (click)="markCourseAsViewed(course.id)">
+                     (click)="openCourse(course); $event.preventDefault(); $event.stopPropagation()">
                     {{ extractFileName(course.content) }}
                   </a>
+
                 </div>
 
                 <div *ngIf="isFormateurDeCetteFormation" class="text-end me-2">
@@ -188,33 +190,54 @@
   </div>
 
   <!-- 📥 Popup opérateurs -->
-  <ng-template #accessDialog let-data>
+  <ng-template #accessDialog>
     <h2 mat-dialog-title class="d-flex align-items-center">
       <mat-icon class="me-2 text-primary">group</mat-icon>
       Select Operators
     </h2>
+
     <mat-dialog-content class="px-2">
-      <mat-form-field class="w-100" appearance="outline">
-        <mat-label>🔍 Search by name or email</mat-label>
-        <input matInput [(ngModel)]="operatorSearch" placeholder="e.g. John or john@company.com" />
-      </mat-form-field>
-      <mat-selection-list dense (selectionChange)="onSelectionChange($event)">
-        <mat-list-option *ngFor="let operator of operateurs | filter:operatorSearch"
-                         [value]="operator.id"
-                         [selected]="selectedUsersByCourse[accessDialogCourseId!]?.has(operator.id)">
-          <div class="d-flex align-items-center">
-            <mat-icon class="me-3 text-secondary">person</mat-icon>
-            <div>
-              <span class="fw-bold">{{ operator.name }}</span><br />
-              <small class="text-muted">{{ operator.email }}</small>
+
+      <!-- Spinner pendant le chargement -->
+      <div *ngIf="isAccessLoading" class="py-6" style="text-align:center;">
+        <mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner>
+        <div class="mt-2">Loading…</div>
+      </div>
+
+      <!-- Contenu normal quand c'est prêt -->
+      <ng-container *ngIf="!isAccessLoading">
+        <mat-form-field class="w-100" appearance="outline">
+          <mat-label>🔍 Search by name or email</mat-label>
+          <input matInput [(ngModel)]="operatorSearch" placeholder="e.g. John or john@company.com" />
+        </mat-form-field>
+
+        <div *ngIf="filteredOperateurs.length === 0" class="text-muted py-3">
+          Aucun opérateur trouvé pour ces filtres.
+        </div>
+
+        <mat-selection-list
+          *ngIf="filteredOperateurs.length > 0"
+          dense
+          (selectionChange)="onSelectionChange($event)">
+          <mat-list-option
+            *ngFor="let operator of filteredOperateurs; trackBy: trackByUserId"
+            [value]="operator.id"
+            [selected]="selectedUsersByCourse[accessDialogCourseId!]?.has(operator.id)">
+            <div class="d-flex align-items-center">
+              <mat-icon class="me-3 text-secondary">person</mat-icon>
+              <div>
+                <span class="fw-bold">{{ operator.name }}</span><br />
+                <small class="text-muted">{{ operator.email }}</small>
+              </div>
             </div>
-          </div>
-        </mat-list-option>
-      </mat-selection-list>
+          </mat-list-option>
+        </mat-selection-list>
+      </ng-container>
     </mat-dialog-content>
+
     <mat-dialog-actions align="end" class="px-3 pb-3">
-      <button mat-stroked-button mat-dialog-close color="warn">Cancel</button>
-      <button mat-flat-button color="primary" (click)="confirmSelection()">Confirm</button>
+      <button mat-stroked-button [disabled]="isAccessLoading" mat-dialog-close color="warn">Cancel</button>
+      <button mat-flat-button color="primary" [disabled]="isAccessLoading" (click)="confirmSelection()">Confirm</button>
     </mat-dialog-actions>
   </ng-template>
 

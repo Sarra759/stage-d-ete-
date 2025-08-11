@@ -1,0 +1,132 @@
+<div *ngIf="loading" class="loading-overlay">
+  <div class="loading-content">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-3">Loading quiz results...</p>
+  </div>
+</div>
+  <div class="dashboard-content">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Recent Quiz Results</h5>
+        <button mat-stroked-button color="primary" (click)="exportToExcel()">
+          <mat-icon>download</mat-icon> Exporter
+        </button>
+        <!-- Filtre par rôle -->
+        <select class="form-select form-select-sm w-auto" [(ngModel)]="selectedRole">
+          <option value="ALL">All roles</option>
+          <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+        </select>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                  id="timeRangeDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            {{ selectedRange }}
+          </button>
+          <ul class="dropdown-menu" aria-labelledby="timeRangeDropdown">
+            <li><button class="dropdown-item" type="button" (click)="applyRange('Last 7 Days', 7)">Last 7 Days</button></li>
+            <li><button class="dropdown-item" type="button" (click)="applyRange('Last 30 Days', 30)">Last 30 Days</button></li>
+            <li><button class="dropdown-item" type="button" (click)="applyRange('Last 90 Days', 90)">Last 90 Days</button></li>
+            <li><button class="dropdown-item" type="button" (click)="applyRange('All Time')">All Time</button></li>
+          </ul>
+        </div>
+
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+            <tr>
+              <th class="ps-4">User</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Course</th>
+              <th>Section</th>
+              <th>Quiz</th>
+              <th class="text-center">Score</th>
+              <th class="text-center">Correct Answers</th>
+              <th class="text-end pe-4">Completion Date</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let r of filteredResults" class="result-row">
+              <td class="ps-4">
+                <div class="d-flex align-items-center">
+                  <div class="avatar-sm me-3">
+                    <div class="avatar-initial bg-light rounded-circle">
+                      {{ r.userName?.charAt(0) || 'U' }}
+                    </div>
+                  </div>
+                  <div>
+                    <span class="fw-semibold">{{ r.userName || 'Anonymous' }}</span>
+                  </div>
+                </div>
+              </td>
+
+              <td class="text-muted">
+                <a *ngIf="r.userEmail; else noEmail"
+                   [href]="'mailto:' + r.userEmail"
+                   class="text-decoration-none text-muted d-inline-block email-ellipsis">
+                  {{ r.userEmail }}
+                </a>
+                <ng-template #noEmail>—</ng-template>
+              </td>
+              <td>
+  <span class="badge" [ngClass]="roleBadge(r.userRole)">
+    {{ r.userRole || '—' }}
+  </span>
+              </td>
+
+              <td>{{ r.formationTitle || 'N/A' }}</td>
+              <td>{{ r.sectionTitle || 'N/A' }}</td>
+              <td>{{ r.quizTitle || 'N/A' }}</td>
+              <td class="text-center">
+                <div class="progress-wrapper">
+                  <div class="progress progress-thin">
+                    <div class="progress-bar bg-primary"
+                         role="progressbar"
+                         [style.width]="r.score + '%'"
+                         [attr.aria-valuenow]="r.score"
+                         aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                  <div class="d-flex justify-content-center gap-1">
+                    <span>{{ toMarks(r) }}</span>
+                    <small class="text-muted">({{ r.score | number:'1.0-0' }}%)</small>
+                  </div>
+                </div>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-success rounded-pill">{{ r.correctAnswers }}/{{ r.attempted }}</span>
+              </td>
+              <td class="text-end pe-4">
+                <span class="text-muted">{{ r.completedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="!loading && filteredResults.length === 0" class="no-results text-center py-5">
+          <div class="no-results-icon mb-3">
+            <i class="fas fa-database fa-3x text-muted"></i>
+          </div>
+
+          <!-- Message adapté selon le rôle sélectionné -->
+          <h5 class="text-muted" *ngIf="selectedRole === 'ALL'; else roleEmpty">
+            No quiz results available
+          </h5>
+          <ng-template #roleEmpty>
+            <h5 class="text-muted">No quiz results for role “{{ selectedRole }}”</h5>
+          </ng-template>
+
+          <p class="text-muted">There are no quiz results to display at this time.</p>
+
+          <!-- (Optionnel) bouton pour réinitialiser le filtre de rôle -->
+          <button class="btn btn-primary mt-3" (click)="selectedRole = 'ALL'">
+            <i class="fas fa-sync me-2"></i>Reset role filter
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+

@@ -4,6 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { CourseService } from '../services/course.service';
 import { Course } from '../models/course';
 import { FormationService } from '../services/formation.service';
@@ -12,6 +14,7 @@ import { UserService } from '../services/user-service.service';
 import {Section, SectionService} from "../services/section.service";
 import {Quiz, QuizService} from "../services/quiz.service";
 import Swal from "sweetalert2";
+import {switchMap, tap} from "rxjs";
 
 @Component({
   selector: 'app-formation-details',
@@ -61,6 +64,7 @@ export class FormationDetailsComponent implements OnInit {
   newSectionTitle: string = '';
   editingSectionId: number | null = null;
   coursesBySection: { [key: number]: Course[] } = {};
+
   constructor(
     private route: ActivatedRoute,
     private courseService: CourseService,
@@ -70,51 +74,84 @@ export class FormationDetailsComponent implements OnInit {
     private dialog: MatDialog,
     private quizService: QuizService,
     private sectionService: SectionService,
-
     private router: Router
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.formationId = Number(this.route.snapshot.paramMap.get('id'));
     this.userId = Number(sessionStorage.getItem('userId'));
     this.userRole = (sessionStorage.getItem('role') || '').toLowerCase();
 
-    this.loadFormationDetails();
-    this.loadCourses();
-    this.loadFormationMembers();
-    this.loadSections();
-    this.loadQuizzes();
-
-// ✅ Ajoute cette ligne
-
-  }
-  loadFormationDetails(): void {
-    this.formationService.getFormationDTOById(this.formationId).subscribe({
-      next: (formation: Formation) => {
-        this.formation = formation; // ✅ Stocke la formation complète ici
-
+    this.formationService.getFormationDTOById(this.formationId).pipe(
+      tap((formation: Formation) => {
+        this.formation = formation;
         this.formateurName = formation.formateurName;
         this.formateurId = formation.formateurId;
-        this.formateurImage = formation.formateurImage?.startsWith('data:image')
-          ? formation.formateurImage
-          : `data:image/png;base64,${formation.formateurImage}`;
+        this.formateurImage = formation.formateurImage
+          ? (formation.formateurImage.startsWith('data:image')
+            ? formation.formateurImage
+            : `data:image/png;base64,${formation.formateurImage}`)
+          : undefined;
         this.formationDescription = formation.description;
         this.formationTitle = formation.title;
         this.formationLoaded = true;
         this.isFormateurDeCetteFormation = this.userId === formation.formateurId;
-        this.isCreateurDeCetteFormation = this.userId === formation.createdBy;
+        this.isCreateurDeCetteFormation = this.userId === (formation.createdById ?? -1);
+        this.canManageQuizzes = this.isFormateurDeCetteFormation || this.isCreateurDeCetteFormation;
+      }),
+      switchMap(f =>
+        this.userService.getOperateursFiltrés(
+          f.departmentId ?? null,
+          f.categoryId ?? null,
+          f.lineIds ?? [],          // ✅ toutes les lignes
+          'Operateur'
+        )
+      )
+
+    ).subscribe({
+      next: users => this.operateurs = users,
+      error: err => console.error('Erreur chargement formation/opérateurs', err)
+    });
+
+    this.loadCourses();
+    this.loadFormationMembers();
+    this.loadSections();
+    this.loadQuizzes();
+  }
+
+  loadFormationDetails(): void {
+    this.formationService.getFormationDTOById(this.formationId).subscribe({
+      next: (formation: Formation) => {
+        this.formation = formation;
+
+        this.formateurName = formation.formateurName;
+        this.formateurId = formation.formateurId;
+
+        this.formateurImage = formation.formateurImage
+          ? (formation.formateurImage.startsWith('data:image')
+            ? formation.formateurImage
+            : `data:image/png;base64,${formation.formateurImage}`)
+          : undefined;
+
+        this.formationDescription = formation.description;
+        this.formationTitle = formation.title;
+        this.formationLoaded = true;
+
+        this.isFormateurDeCetteFormation = this.userId === formation.formateurId;
+        this.isCreateurDeCetteFormation = this.userId === (formation.createdById ?? -1);
         this.canManageQuizzes = this.isFormateurDeCetteFormation || this.isCreateurDeCetteFormation;
 
-        // ✅ Appel à fetchOperateurs déplacé ici
-        this.userService.getOperateursFiltrés(
-          formation.department,
-          formation.category,
-          formation.ligne
-        ).subscribe({
+        // ✅ filtre opérateurs par IDs (dept/category/line)
+        const deptId = formation.departmentId ?? null;
+        const catId = formation.categoryId ?? null;
+
+        const lineIds = formation.lineIds ?? [];
+        this.userService.getOperateursFiltrés(deptId, catId, lineIds, 'Operateur')
+      .subscribe({
           next: users => this.operateurs = users,
           error: err => console.error('Erreur chargement opérateurs filtrés', err)
         });
-
       },
       error: err => console.error('Erreur de chargement de la formation', err)
     });
@@ -144,6 +181,7 @@ export class FormationDetailsComponent implements OnInit {
       this.expandedSections[sectionId] = true; // Ouvre celle cliquée
     }
   }
+
   expandedSections: { [key: number]: boolean } = {};
 
   onEditCourse(course: Course): void {
@@ -210,7 +248,7 @@ export class FormationDetailsComponent implements OnInit {
 
   redirectToCreateCourse(): void {
     this.router.navigate(['/add-course'], {
-      queryParams: { formationId: this.formationId }
+      queryParams: {formationId: this.formationId}
     });
   }
 
@@ -221,6 +259,15 @@ export class FormationDetailsComponent implements OnInit {
         type: type
       }
     });
+  }
+
+  get filteredOperateurs() {
+    const q = (this.operatorSearch || '').trim().toLowerCase();
+    if (!q) return this.operateurs;
+    return this.operateurs.filter(o =>
+      (o.name || '').toLowerCase().includes(q) ||
+      (o.email || '').toLowerCase().includes(q)
+    );
   }
 
   sanitize(html: string): SafeHtml {
@@ -246,11 +293,10 @@ export class FormationDetailsComponent implements OnInit {
   fetchOperateurs(): void {
     this.formationService.getFormationDTOById(this.formationId).subscribe({
       next: (formation: Formation) => {
-        this.userService.getOperateursFiltrés(
-          formation.department,
-          formation.category,
-          formation.ligne
-        ).subscribe({
+        const deptId = formation.departmentId ?? null;
+        const catId = formation.categoryId ?? null;
+        const lineIds = formation.lineIds ?? [];
+        this.userService.getOperateursFiltrés(deptId, catId, lineIds, 'Operateur').subscribe({
           next: users => this.operateurs = users,
           error: err => console.error('Erreur chargement opérateurs filtrés', err)
         });
@@ -280,6 +326,7 @@ export class FormationDetailsComponent implements OnInit {
       this.coursesBySection[sectionId].push(course);
     }
   }
+
   toggleCourse(courseId: number): void {
     this.expandedCourseId = this.expandedCourseId === courseId ? null : courseId;
   }
@@ -289,47 +336,60 @@ export class FormationDetailsComponent implements OnInit {
     alert("Ce cours sera désormais visible uniquement par le formateur.");
   }
 
+
+  isAccessLoading = false;
+  private accessDialogRef?: any;
+
   openAccessDialog(courseId: number): void {
     this.accessDialogCourseId = courseId;
+    this.isAccessLoading = true;
 
-    this.courseService.getAccessUserIds(courseId).subscribe({
-      next: (userIds: number[]) => {
-        this.selectedUsersByCourse[courseId] = new Set(userIds);
+    // 1) Ouvrir la modale IMMÉDIATEMENT (pas après les appels HTTP)
+    this.accessDialogRef = this.dialog.open(this.accessDialogTemplate, {
+      width: '480px',
+      disableClose: true,      // ← empêche fermeture au clic extérieur/ESC
+      autoFocus: false,        // ← évite des soucis de focus
+      restoreFocus: false,     // ← évite la reprise de focus du mat-menu
+      closeOnNavigation: false // ← ne se ferme pas sur navigation
+    });
 
-        const dialogRef = this.dialog.open(this.accessDialogTemplate, {
-          width: '400px',
-          data: {}
-        });
+    // 2) Préparer les flux
+    const deptId = this.formation?.departmentId ?? null;
+    const catId = this.formation?.categoryId ?? null;
+    const lineIds = this.formation?.lineIds ?? [];
+    const operators$ = this.operateurs?.length
+      ? of(this.operateurs)
+      : this.userService.getOperateursFiltrés(deptId, catId, lineIds, 'Operateur')
+        .pipe(catchError(() => of([])));
 
-        dialogRef.afterClosed().subscribe((result: Set<number>) => {
-          if (result) {
-            this.selectedUsersByCourse[courseId] = result;
-          }
-          this.accessDialogCourseId = null;
-        });
+    const accessIds$ = this.courseService.getAccessUserIds(courseId)
+      .pipe(catchError(() => of([])));
+
+    // 3) Charger en parallèle puis mettre à jour l’UI
+    forkJoin([operators$, accessIds$]).subscribe({
+      next: ([ops, ids]: [any[], number[]]) => {
+        this.operateurs = ops || [];
+        this.selectedUsersByCourse[courseId] = new Set(ids || []);
+        this.isAccessLoading = false;
       },
-      error: err => {
-        console.error('Erreur lors du chargement des accès existants', err);
-        alert("⚠️ Impossible de charger les accès existants.");
+      error: _ => {
+        this.isAccessLoading = false;
+        alert('⚠️ Impossible de charger les données.');
       }
     });
   }
 
-  confirmSelection(): void {
-    const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
-    console.log("🟢 Accès à accorder :", { courseId: this.accessDialogCourseId, userIds });
-
-    this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
-      next: () => {
-        alert("✅ Accès accordé aux opérateurs !");
-        this.dialog.closeAll();
-      },
-      error: err => {
-        console.error("❌ Erreur de mise à jour des accès", err);
-        alert("Erreur lors de l’attribution des accès.");
-      }
-    });
-  }
+// Optionnel : fermer proprement dans confirmSelection/cancel
+confirmSelection(): void {
+  const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
+  this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
+    next: () => {
+      alert('✅ Accès accordé !');
+      this.accessDialogRef?.close();  // ← ferme proprement
+    },
+    error: () => alert('Erreur lors de l’attribution des accès.')
+  });
+}
 
   onSelectionChange(event: any): void {
     const selectedIds: number[] = event.source.selectedOptions.selected.map((option: any) => option.value);
@@ -340,6 +400,7 @@ export class FormationDetailsComponent implements OnInit {
 
     console.log("🟢 Nouvelle sélection :", selectedIds);
   }
+  trackByUserId = (_: number, u: any) => u.id;
 
   toggleVisibility(course: Course): void {
     this.courseService.toggleVisibility(course.id!).subscribe({
@@ -360,6 +421,19 @@ export class FormationDetailsComponent implements OnInit {
       }
     });
   }
+
+  openCourse(course: Course): void {
+    if (!course?.id) { return; }
+
+    // ouvrir le fichier dans un nouvel onglet
+    if (course.content) {
+      window.open(course.content, '_blank');
+    }
+
+    // marquer l’accès réel (une seule fois grâce au Set)
+    this.markCourseAsViewed(course.id);
+  }
+
   showMembers = false;
 
   loadFormationMembers(): void {

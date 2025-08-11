@@ -27,7 +27,6 @@
 <div class="progress-indicator mb-4" *ngIf="loading">
   <div class="progress-bar bg-primary" style="width: 100%"></div>
 </div>
-
 <!-- ✅ Sections Accordion -->
 <div class="sections-accordion">
   <!-- Section Item -->
@@ -37,7 +36,6 @@
         <div class="section-icon">
           <i class="fas" [ngClass]="expandedSections[section.id] ? 'fa-folder-open' : 'fa-folder'"></i>
         </div>
-
         <div class="title-text">
           <ng-container *ngIf="!isEditMode || editingSectionId !== section.id">
             <h3 class="h5 mb-0">{{ section.title }}</h3>
@@ -70,7 +68,6 @@
         </div>
       </div>
     </div>
-
     <!-- Section Content -->
     <div class="section-content" *ngIf="expandedSections[section.id]">
       <!-- Empty State -->
@@ -82,8 +79,6 @@
                 (click)="addCourseToSection(section.id)">
           <i class="fas fa-plus me-1"></i>
         </button>
-
-
       </div>
 
       <!-- Courses Grid -->
@@ -116,9 +111,7 @@
   </span>
                 <span class="views"><i class="fas fa-eye"></i> 245 vues</span>
               </div>
-
             </div>
-
             <!-- PDF Course -->
             <div *ngIf="course.type?.toLowerCase() === 'pdf'" class="document-course">
               <div class="course-header">
@@ -135,7 +128,6 @@
                 <span class="size"><i class="fas fa-file-alt"></i> 2.4 MB</span>
               </div>
             </div>
-
             <!-- HTML Content -->
             <div *ngIf="course.type?.toLowerCase() !== 'pdf' && course.type?.toLowerCase() !== 'video'" class="html-course">
               <div class="course-header">
@@ -158,7 +150,6 @@
                 </button>
               </div>
             </ng-container>
-
             <ng-template #editCourseForm>
               <div class="edit-form">
                 <div class="form-group">
@@ -199,7 +190,6 @@
       </div>
     </div>
   </div>
-
   <!-- Add Section (Edit Mode) -->
   <div *ngIf="isEditMode" class="add-section">
     <div class="add-section-card">

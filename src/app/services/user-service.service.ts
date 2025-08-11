@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import {HttpClient, HttpHeaders, HttpParams} from '@angular/common/http';
 import {Observable, catchError, throwError, map} from 'rxjs';
-import {Department, UserRole} from '../models/user';
-import {Categorie} from "../models/formation";
+import { UserRole} from '../models/user';
+import {Ligne} from "../models/Ligne";
+import {Category} from "../models/Category";
+import {Department} from "../models/department";
 
 export interface LoginRequest {
   email: string;
@@ -20,18 +22,29 @@ export interface Notification {
   senderImageBase64?: string;    // ✅ ajouté   // <-- pour l’image utilisateur
 }
 export interface User {
-  id: number; // PAS: id?: number
+  id?: number;  // rendre optionnel ici
   name?: string;
   email?: string;
   password: string;
   role?: UserRole;
   skills?: string;              // Exemple : "Java, Angular"
-  department?: Department;
-  plainPassword?: string; // 👈 AJOUTER ICI
-  category?: Categorie;  // ✅ Ajouter ceci
-  ligne?: string;        // ✅ Ajouter ceci
+  departmentId?: number | null;
+  categoryId?: number | null;
+  lineId?: number | null;  plainPassword?: string; // 👈 AJOUTER ICI
   imageBase64?: string;
   // Maintenant typé avec enum
+}
+// 👇 ajoute ce type
+export interface RegisterUserPayload {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  skills?: string | null;
+  imageBase64?: string | null;     // <-- accepte null
+  departments?: { id: number }[];  // <-- tableaux d'objets {id}
+  categories?:  { id: number }[];
+  lines?:       { id: number }[];
 }
 
 export interface UserInfoDTO {
@@ -43,9 +56,9 @@ export interface UserInfoDTO {
   lastSeen: Date;
   imageBase64?: string;
   plainPassword?: string; // 👈 AJOUTER ICI
-  category?: Categorie;
-  department?: Department;// ✅ Ajouter ceci
-  ligne?: string;
+  departmentId?: number | null;
+  categoryId?: number | null;
+  lineId?: number | null;
 }
 
 
@@ -79,10 +92,9 @@ export class UserService {
     );
   }
 
-  register(user: User): Observable<User> {
-    return this.http.post<User>(`${this.baseUrl}/register`, user, this.httpOptions).pipe(
-      catchError(error => throwError(() => error))
-    );
+  register(user: RegisterUserPayload): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/register`, user, this.httpOptions)
+      .pipe(catchError(error => throwError(() => error)));
   }
 
   logout(): Observable<any> {
@@ -134,16 +146,23 @@ export class UserService {
   }
 
 
-  getTrainersByDepartment(department: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}/trainers-by-department/${department}`).pipe(
-      catchError(error => throwError(() => error))
+  getTrainersByDepartment(departmentId: number): Observable<User[]> {
+    return this.http
+      .get<User[]>(`${this.baseUrl}/trainers-by-department/${departmentId}`)
+      .pipe(catchError(error => throwError(() => error)));
+  }
+
+
+// Compter les opérateurs via l'endpoint /role/{role}
+  getOperateurCount(): Observable<number> {
+    return this.http.get<User[]>(`${this.baseUrl}/role/Operateur`).pipe(
+      map(users => users.length)
     );
   }
 
-  getOperateurCount(): Observable<number> {
-    return this.http.get<User[]>(`${this.baseUrl}/operateurs`).pipe(
-      map(users => users.length)
-    );
+// URL correcte pour le compteur des cadres
+  getCadreCount(): Observable<number> {
+    return this.http.get<number>(`${this.baseUrl}/count/cadres`);
   }
 
   getAllUsers(): Observable<UserInfoDTO[]> {
@@ -172,15 +191,25 @@ export class UserService {
       catchError(err => throwError(() => err))
     );
   }
+  // service Angular (exemple)
+  getOperateursFiltrés(
+    departmentId: number | null,
+    categoryId: number | null,
+    lineIds: number[] | null,        // ✅ tableau ici
+    role: string
+  ) {
+    let params = new HttpParams();
+    if (departmentId != null) params = params.set('departmentId', departmentId);
+    if (categoryId  != null) params = params.set('categoryId',  categoryId);
 
-  getOperateursFiltrés(department: string, category: string, ligne: string): Observable<User[]> {
-    return this.http.get<User[]>(this.userFilterUrl, {
-      params: { department, category, ligne }
-    }).pipe(catchError(err => throwError(() => err)));
+    if (lineIds && lineIds.length) {
+      lineIds.forEach(id => params = params.append('lineIds', String(id))); // ✅ répéter lineIds
+    }
+
+    if (role) params = params.set('role', role);
+    return this.http.get<User[]>(`${this.baseUrl}/filter`, { params });
   }
-  getCadreCount(): Observable<number> {
-    return this.http.get<number>(`${this.baseUrl}/cadres/count`);
-  }
+
 
   getUserById(id: number): Observable<User> {
     return this.http.get<User>(`${this.baseUrl}/users/${id}`);
@@ -190,5 +219,30 @@ export class UserService {
   }
 
 
+  getDepartments() {
+    return this.http.get<Department[]>('http://localhost:8088/departments')
+      .pipe(catchError(err => throwError(() => err)));
+  }
 
+  getCategoriesByDepartment(departmentId: number) {
+    // Option A (si endpoint ajouté côté back)
+    return this.http.get<Category[]>(`http://localhost:8088/categories/by-department/${departmentId}`)
+      .pipe(catchError(err => throwError(() => err)));
+
+    // Option B (fallback sans endpoint) :
+    // return this.http.get<Category[]>(`http://localhost:8088/categories`).pipe(
+    //   map(list => list.filter(c => c.department?.id === departmentId))
+    // );
+  }
+
+  getLinesByCategory(categoryId: number) {
+    // Option A
+    return this.http.get<Ligne[]>(`http://localhost:8088/lignes/by-category/${categoryId}`)
+      .pipe(catchError(err => throwError(() => err)));
+
+    // Option B (fallback) :
+    // return this.http.get<Ligne[]>(`http://localhost:8088/lignes`).pipe(
+    //   map(list => list.filter(l => l.category?.id === categoryId))
+    // );
+  }
 }

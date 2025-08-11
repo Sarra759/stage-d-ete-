@@ -40,6 +40,7 @@ import {MatPaginatorModule} from "@angular/material/paginator";
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatLegacyChipsModule} from "@angular/material/legacy-chips";
 import {MatSortModule} from "@angular/material/sort";
+import { QuizComponent } from './quiz/quiz.component';
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -58,7 +59,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     ProfilComponent,
     AddsectionComponent,
     CoursesComponent,
-    NotificationsComponent
+    NotificationsComponent,
+    QuizComponent
   ],
   imports: [
     CommonModule,

@@ -66,13 +66,15 @@
       <div class="progress-section">
         <div class="progress-header">
           <span>Completion</span>
-          <span>{{ course.progress }}%</span>
+          <span>{{ (course.progress ?? 0) | number:'1.0-0' }}%</span>
         </div>
+
         <mat-progress-bar
           mode="determinate"
-          [value]="course.progress">
+          [value]="course.progress ?? 0">
         </mat-progress-bar>
       </div>
+
     </mat-card>
   </div>
 </div>

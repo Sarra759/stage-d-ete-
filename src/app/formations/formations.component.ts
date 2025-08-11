@@ -1,102 +1,142 @@
-import { Component } from '@angular/core';
-import { Categorie, Departement, Formation } from "../models/formation";
-import { FormationService } from "../services/formation.service";
+// formations.component.ts
+import { Component, OnInit } from '@angular/core';
+import { Formation } from '../models/formation';
+import { FormationService } from '../services/formation.service';
+import { UserService } from '../services/user-service.service';
+import { Department } from '../models/department';
+import { Category } from '../models/Category';
+import { Ligne } from '../models/Ligne';
 
 @Component({
   selector: 'app-formations',
   templateUrl: './formations.component.html',
   styleUrls: ['./formations.component.css']
 })
-export class FormationsComponent {
-
+export class FormationsComponent implements OnInit {
   formations: Formation[] = [];
   filteredFormations: Formation[] = [];
-  lignes: string[] = [];
-  selectedLigne: string = '';
-  showLigne: boolean = false; // ← à contrôler dynamiquement
-  showCategory: boolean = false;
 
-  departements = Object.values(Departement);
-  selectedDepartment: string = '';
+  departments: Department[] = [];
+  categories: Category[] = [];
+  lines: Ligne[] = [];
 
-  categories = Object.values(Categorie);
-  selectedCategory: string = '';
+  selectedDepartmentId: number | null = null;
+  selectedCategoryId: number | null = null;
+  selectedLineId: number | null = null;
+
+  showCategory = false;
+  showLigne = false;
 
   formateurs: string[] = [];
-  selectedFormateur: string = '';
+  selectedFormateur = '';
   isLoading = false;
 
-  constructor(private formationService: FormationService) {}
+  constructor(
+    private formationService: FormationService,
+    private userService: UserService
+  ) {}
 
   ngOnInit(): void {
-    const userRole = sessionStorage.getItem('role');
-
-    if (userRole) {
-      this.formationService.getFormationsVisibleTo(userRole).subscribe({
-        next: (data) => {
+    // Récupère les formations visibles pour le rôle courant
+    const role = sessionStorage.getItem('role');
+    if (role) {
+      this.formationService.getFormationsVisibleTo(role).subscribe({
+        next: data => {
           this.formations = data;
-          this.formateurs = [...new Set(data.map(f => f.formateurName).filter(name => name && name !== '—'))];
           this.filteredFormations = data;
+          this.formateurs = [...new Set(
+            data.map(f => f.formateurName).filter(n => n && n !== '—')
+          )] as string[];
         },
-        error: (err) => {
-          console.error('Erreur de chargement des formations par rôle', err);
-        }
+        error: err => console.error('Erreur chargement formations', err)
       });
     }
+
+    // Charge les départements (pour les filtres)
+    this.userService.getDepartments().subscribe({
+      next: d => this.departments = d,
+      error: err => console.error('Erreur départements', err)
+    });
   }
-  filterFormations(): void {
-    if (!this.selectedDepartment) {
+
+  onDepartmentChange(): void {
+    this.categories = [];
+    this.lines = [];
+    this.selectedCategoryId = null;
+    this.selectedLineId = null;
+
+    this.showCategory = false;
+    this.showLigne = false;
+
+    if (!this.selectedDepartmentId) {
       this.filteredFormations = this.formations;
       return;
     }
 
-    this.isLoading = true; // ⏳ démarrer le loader
+    // charge les catégories du département
+    this.userService.getCategoriesByDepartment(this.selectedDepartmentId).subscribe({
+      next: cs => {
+        this.categories = cs;
+        this.showCategory = this.categories.length > 0;
+        this.applySearch(); // filtrer déjà par dept
+      },
+      error: err => console.error('Erreur catégories', err)
+    });
+  }
 
-    this.showCategory = this.selectedDepartment === 'PRODUCTION';
-    const isProduction = this.selectedDepartment === 'PRODUCTION';
-    const isAssemblageOrCMS = ['ASSEMBLAGE', 'CMS'].includes(this.selectedCategory);
-    this.showLigne = isProduction && isAssemblageOrCMS;
+  onCategoryChange(): void {
+    this.lines = [];
+    this.selectedLineId = null;
+    this.showLigne = false;
+
+    if (!this.selectedDepartmentId || !this.selectedCategoryId) {
+      this.applySearch();
+      return;
+    }
+
+    // charge les lignes de la catégorie
+    this.userService.getLinesByCategory(this.selectedCategoryId).subscribe({
+      next: ls => {
+        this.lines = ls;
+        this.showLigne = this.lines.length > 0;
+        this.applySearch();
+      },
+      error: err => console.error('Erreur lignes', err)
+    });
+  }
+
+  onLineChange(): void {
+    this.applySearch();
+  }
+
+  private applySearch(): void {
+    if (!this.selectedDepartmentId) {
+      this.filteredFormations = this.formations;
+      return;
+    }
+
+    this.isLoading = true;
 
     this.formationService
-      .searchFormations(
-        this.selectedDepartment,
-        this.selectedCategory || undefined,
-        this.showLigne ? this.selectedLigne.trim() || undefined : undefined
-      )
+      .searchFormations(this.selectedDepartmentId, this.selectedCategoryId ?? undefined, this.selectedLineId ?? undefined)
       .subscribe({
-        next: (data) => {
-          if (this.showLigne && this.selectedDepartment && this.selectedCategory) {
-            this.lignes = [...new Set(data.map(f => f.ligne).filter(l => !!l))];
-          }
-          this.applyFormateurFilter(data);
+        next: data => {
+          // filtre par formateur si sélectionné
+          this.filteredFormations = this.selectedFormateur
+            ? data.filter(f => f.formateurName === this.selectedFormateur)
+            : data;
           this.isLoading = false;
         },
-        error: (err) => {
-          console.error('Erreur lors de la recherche', err);
-          this.filteredFormations = []; // pour effacer d'anciennes données
+        error: err => {
+          console.error('Erreur recherche', err);
+          this.filteredFormations = [];
           this.isLoading = false;
-        },
+        }
       });
   }
 
-
-
-  private applyFormateurFilter(data: Formation[]) {
-    let result = data;
-
-    // Filtrer par formateur si sélectionné
-    if (this.selectedFormateur) {
-      result = result.filter(f => f.formateurName === this.selectedFormateur);
-    }
-
-    // Filtrer par ligne si applicable
-    if (this.showLigne && this.selectedLigne.trim()) {
-      const search = this.selectedLigne.trim().toLowerCase();
-      result = result.filter(f => f.ligne?.toLowerCase().includes(search));
-    }
-
-    this.filteredFormations = result;
+  // Affichage lisible des lignes
+  lineText(f: Formation): string {
+    return f.lineNames?.join(', ') ?? '—';
   }
-
-
 }
