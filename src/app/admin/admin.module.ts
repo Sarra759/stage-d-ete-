@@ -41,6 +41,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatLegacyChipsModule} from "@angular/material/legacy-chips";
 import {MatSortModule} from "@angular/material/sort";
 import { QuizComponent } from './quiz/quiz.component';
+import { OperateurslistComponent } from './operateurslist/operateurslist.component';
+import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -60,7 +62,8 @@ export function HttpLoaderFactory(http: HttpClient) {
     AddsectionComponent,
     CoursesComponent,
     NotificationsComponent,
-    QuizComponent
+    QuizComponent,
+    OperateurslistComponent
   ],
   imports: [
     CommonModule,
@@ -87,7 +90,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     FormsModule,
     NgForOf,
     NgIf,
-    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule, MatInputModule, MatSelectModule, MatProgressBarModule, CKEditorModule, MatPaginatorModule, MatLegacyChipsModule, MatSortModule
+    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule, MatInputModule, MatSelectModule, MatProgressBarModule, CKEditorModule, MatPaginatorModule, MatLegacyChipsModule, MatSortModule, MatProgressSpinnerModule
 
   ],
   providers:[DayService,WeekService,MonthService,MonthAgendaService],

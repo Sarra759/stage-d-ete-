@@ -1,0 +1,35 @@
+<div class="container mt-4">
+  <h3>Mes Certificats</h3>
+
+  <div *ngIf="loading" class="text-muted">Chargement…</div>
+
+  <div *ngIf="!loading && certificats.length === 0" class="text-muted">
+    Aucun certificat disponible.
+  </div>
+
+  <table class="table table-hover mt-3" *ngIf="certificats.length > 0">
+    <thead>
+    <tr>
+      <th>Formation</th>
+      <th>Section</th>
+      <th>Score</th>
+      <th>Date</th>
+      <th>Télécharger</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr *ngFor="let cert of certificats">
+      <td>{{ cert.formationTitle }}</td>
+      <td>{{ cert.sectionTitle }}</td>
+      <td>{{ cert.percent | number:'1.0-0' }}%</td>
+      <td>{{ cert.completedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+      <td>
+        <button class="btn btn-sm btn-outline-primary"
+                (click)="downloadCert(cert.resultId)">
+          Télécharger
+        </button>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>

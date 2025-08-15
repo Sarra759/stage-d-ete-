@@ -37,8 +37,10 @@ export class QuestionService {
 
   // ✅ Get all questions of a quiz (by qid)
   public getQuestionsOfQuiz(qid: number): Observable<any> {
+    console.log("📡 Fetching from:", `${BASE_URL}/quiz/all/${qid}`);
     return this.http.get(`${BASE_URL}/quiz/all/${qid}`);
   }
+
   public getQuestionsOfQuizForTest(qid: number): Observable<any> {
     return this.http.get(`${BASE_URL}/quiz/${qid}`);
   }

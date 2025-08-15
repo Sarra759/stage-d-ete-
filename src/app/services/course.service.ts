@@ -73,13 +73,7 @@ export class CourseService {
 
 
   // ⬅️ Enregistre un accès réel à un cours par un utilisateur
-  recordRealAccess(courseId: number, userId: number): Observable<void> {
-    return this.http.post<void>(
-      `${this.baseUrl}/${courseId}/record-access`,
-      null,
-      { params: { userId: userId.toString() } }
-    );
-  }
+
 
   // ⬅️ Récupère tous les accès réels effectués par un utilisateur
   getRealAccessesByUser(userId: number): Observable<any[]> {
@@ -88,6 +82,15 @@ export class CourseService {
   getPlannedAccessesByFormation(formationId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/formation/${formationId}/planned-accesses`);
   }
+  recordRealAccess(courseId: number, userId: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/${courseId}/view`, null, {
+      params: { userId }
+    });
+  }
 
-
+  getViewedCourseIds(formationId: number, userId: number): Observable<number[]> {
+    return this.http.get<number[]>(`${this.baseUrl}/viewed`, {
+      params: { formationId, userId }
+    });
+  }
 }

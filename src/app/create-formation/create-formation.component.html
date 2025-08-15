@@ -28,9 +28,7 @@
                   placeholder="Brief summary of the training content..."></textarea>
       </div>
     </div>
-
     <hr class="my-4">
-
     <!-- SECTION: Department + Category -->
     <div class="row mb-4">
       <div class="col-md-6 mb-3">
@@ -45,7 +43,6 @@
           </option>
         </select>
       </div>
-
       <div class="col-md-6 mb-3">
         <label for="category" class="form-label fw-medium">
           Category
@@ -59,14 +56,12 @@
         </select>
       </div>
     </div>
-
     <!-- SECTION: Production Lines -->
     <div class="mb-4">
       <label class="form-label fw-medium">
         Associated Production Lines
         <span class="form-text text-muted">(Select all applicable lines)</span>
       </label>
-
       <div class="card border">
         <div class="card-body">
           <!-- Select All -->
@@ -77,7 +72,6 @@
                    (change)="toggleSelectAllLines($event)" />
             <label class="form-check-label fw-medium">Select/Deselect All Lines</label>
           </div>
-
           <!-- Lines List -->
           <div *ngIf="lines.length; else noLines" class="row g-2">
             <div class="col-md-4" *ngFor="let l of lines">
@@ -101,9 +95,7 @@
         </div>
       </div>
     </div>
-
     <hr class="my-4">
-
     <!-- SECTION: Trainer + Image -->
     <div class="row mb-4">
       <div class="col-md-6 mb-3">
@@ -137,7 +129,6 @@
         </div>
       </div>
     </div>
-
     <!-- SECTION: Visibility -->
     <div class="mb-4">
       <label class="form-label fw-medium">

@@ -40,10 +40,27 @@
         <span class="menu-label">Dashboard</span>
       </a>
 
-      <a routerLink="/admin/users" routerLinkActive="active" class="menu-item">
+      <!-- Users (toggle) -->
+      <a class="menu-item" role="button"
+         (click)="toggleUsers()" [attr.aria-expanded]="usersOpen">
         <mat-icon class="menu-icon">group</mat-icon>
         <span class="menu-label">Users</span>
+        <mat-icon class="chevron" [class.rotate]="usersOpen">expand_more</mat-icon>
       </a>
+
+      <!-- Sous-menu Users -->
+      <div class="submenu" *ngIf="usersOpen">
+        <a routerLink="/admin/users" routerLinkActive="active" class="submenu-item">
+          <mat-icon>people</mat-icon><span>All users</span>
+        </a>
+
+        <!-- Filtrage par rôle via query params -->
+        <a routerLink="/admin/operateur" class="submenu-item" routerLinkActive="active">
+          <mat-icon>engineering</mat-icon><span>Operators</span>
+        </a>
+
+      </div>
+
 
       <a routerLink="/admin/formations" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">menu_book</mat-icon>

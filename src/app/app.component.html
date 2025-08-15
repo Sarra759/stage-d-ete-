@@ -19,6 +19,7 @@
         <li class="nav-item">
           <a class="nav-link fw-medium" routerLink="/dashboard">Dashboard</a>
         </li>
+
         <li class="nav-item dropdown" (mouseenter)="hoverDropdown = true" (mouseleave)="hoverDropdown = false">
           <a class="nav-link nav-link-custom" href="#">
             <div class="d-flex align-items-center">
@@ -66,16 +67,102 @@
             </li>
           </ul>
         </li>
+        <li class="nav-item" *ngIf="userRole === 'operateur'">
+          <a class="nav-link fw-medium" routerLink="/certificats">
+            <i class="fas fa-award me-2"></i>Mes Certificats
+          </a>
+        </li>
+
+        <li class="nav-item dropdown"
+            (mouseenter)="hoverQuizDropdown = true"
+            (mouseleave)="hoverQuizDropdown = false">
+          <a class="nav-link nav-link-custom" href="#">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-question-circle me-2 dropdown-icon"></i>
+              <span>Quiz</span>
+              <i class="fas fa-chevron-down ms-2 dropdown-arrow" [class.rotate-180]="hoverQuizDropdown"></i>
+            </div>
+          </a>
+
+          <ul class="dropdown-menu dropdown-animate shadow-lg"
+              [class.show]="hoverQuizDropdown"
+              (mouseenter)="hoverQuizDropdown = true"
+              (mouseleave)="hoverQuizDropdown = false">
+
+            <!-- Lien vers tous les quiz -->
+            <li>
+              <a class="dropdown-item d-flex align-items-center py-2" routerLink="/quizzes">
+                <div class="dropdown-icon-container bg-success-light">
+                  <i class="fas fa-list text-success"></i>
+                </div>
+                <div class="ms-3">
+                  <span class="dropdown-item-title">All Quizzes</span>
+                  <small class="dropdown-item-subtitle">Global & section quizzes</small>
+                </div>
+              </a>
+            </li>
+
+            <!-- Lien vers mes quiz -->
+            <li *ngIf="userRole !== 'operateur'">
+              <a class="dropdown-item d-flex align-items-center py-2" routerLink="/my-quizzes">
+                <div class="dropdown-icon-container bg-warning-light">
+                  <i class="fas fa-pen text-warning"></i>
+                </div>
+                <div class="ms-3">
+                  <span class="dropdown-item-title">My Quizzes</span>
+                  <small class="dropdown-item-subtitle">Quizzes you created</small>
+                </div>
+              </a>
+            </li>
+
+          </ul>
+        </li>
+
       </ul>
+
 
       <!-- PARTIE PROFIL À DROITE -->
       <ul class="navbar-nav ms-auto align-items-center">
         <li class="nav-item position-relative me-3">
-          <a class="nav-link" href="#">
+        <li class="nav-item position-relative me-3 notif-bell-wrapper" (click)="$event.stopPropagation()">
+          <button class="nav-link btn p-0 position-relative" (click)="notifOpen ? closeNotifPanel() : openNotifPanel()">
             <i class="fas fa-bell text-dark"></i>
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">3</span>
-          </a>
+            <span *ngIf="unreadCount > 0"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+      {{ unreadCount }}
+    </span>
+          </button>
+
+          <!-- Panneau -->
+          <div class="notif-panel shadow" *ngIf="notifOpen">
+            <div class="notif-header">
+              <span>Notifications</span>
+              <a routerLink="/notifications" (click)="closeNotifPanel()">Voir tout</a>
+            </div>
+
+            <div *ngIf="loadingNotif" class="p-3 text-center text-muted">Chargement…</div>
+
+            <div class="notif-list" *ngIf="!loadingNotif && notifications.length">
+              <div class="notif-item" *ngFor="let n of notifications">
+                <div class="notif-avatar">
+                  <img *ngIf="n.senderImageBase64" [src]="n.senderImageBase64" alt="avatar">
+                  <i *ngIf="!n.senderImageBase64" class="fas fa-user-circle"></i>
+                </div>
+                <div class="notif-body">
+                  <div class="notif-msg">{{ n.message }}</div>
+                  <div class="notif-time">{{ n.timestamp | date:'MMM d, y, h:mm a' }}</div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="!loadingNotif && !notifications.length" class="p-3 text-center text-muted">
+              Aucune notification
+            </div>
+          </div>
         </li>
+
+
+
 
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
@@ -133,5 +220,4 @@
     <router-outlet></router-outlet>
   </div>
 
-  <ngx-ui-loader fgscolor="#ff4081" pbColor="#ff4081" text="Please wait.."></ngx-ui-loader>
 </main>

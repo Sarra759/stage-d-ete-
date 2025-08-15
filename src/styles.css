@@ -1,5 +1,7 @@
 @import '../node_modules/@syncfusion/ej2-material-theme/styles/material.css';
 /* You can add global styles to this file, and also import other style files */
+/* styles.scss */
+@import 'ngx-toastr/toastr';
 
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .text-center{
@@ -44,4 +46,10 @@ main.main-content {
   content: "";
   display: block;
   clear: both;
+}
+.offcanvas {
+  --bs-offcanvas-transition: transform .15s ease-in-out; /* au lieu de .3s */
+}
+.offcanvas-backdrop {
+  transition-duration: .15s;
 }

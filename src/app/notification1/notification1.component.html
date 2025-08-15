@@ -1,0 +1,66 @@
+<div class="notifications-container">
+  <div *ngIf="notifications && notifications.length > 0; else emptyState" class="notifications-grid">
+    <div *ngFor="let notif of notifications"
+         class="notification-card"
+         [class.unread]="!notif.read"
+         [class.status-open]="notif.status === 'OPEN'"
+         [class.status-approved]="notif.status === 'APPROVED'"
+         [class.status-rejected]="notif.status === 'REJECTED'">
+
+      <div class="notification-header">
+        <div class="notification-meta">
+          <span class="notification-time">{{ notif.timestamp | date:'MMM d, y, h:mm a' }}</span>
+          <span *ngIf="!notif.read" class="unread-badge">New</span>
+        </div>
+        <button mat-icon-button aria-label="Delete notification"
+                (click)="deleteNotif(notif.id)" [disabled]="busy" class="delete-btn">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="notification-content">
+        <p class="notification-message">{{ displayMessage(notif) }}</p>
+
+        <div *ngIf="notif.status !== 'OPEN'" class="status-badge">
+          <span *ngIf="notif.status === 'APPROVED'" class="approved">
+            <mat-icon>check_circle</mat-icon> Approved
+          </span>
+          <span *ngIf="notif.status === 'REJECTED'" class="rejected">
+            <mat-icon>cancel</mat-icon> Rejected
+          </span>
+        </div>
+      </div>
+
+      <div *ngIf="notif.status === 'OPEN'" class="notification-actions">
+        <button mat-stroked-button color="primary"
+                (click)="markAsRead(notif.id)" *ngIf="!notif.read" class="action-btn">
+          <mat-icon>done_all</mat-icon>
+          Mark as read
+        </button>
+
+        <div *ngIf="isAdmin && notif.targetFormationId" class="admin-actions">
+          <button mat-flat-button color="primary"
+                  (click)="approve(notif.targetFormationId!, notif.id)" class="action-btn">
+            <mat-icon>check</mat-icon>
+            Approve
+          </button>
+          <button mat-stroked-button color="warn"
+                  (click)="reject(notif.targetFormationId!, notif.id)" class="action-btn">
+            <mat-icon>clear</mat-icon>
+            Reject
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <mat-icon>notifications_none</mat-icon>
+      </div>
+      <h3>No notifications</h3>
+      <p class="text-muted">You're all caught up! Check back later for new updates.</p>
+    </div>
+  </ng-template>
+</div>

@@ -148,3 +148,30 @@
 .avatar:hover {
   transform: scale(1.05);
 }
+.submenu {
+  padding-left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.submenu-item:hover {
+  background: rgba(0,0,0,0.04);
+}
+
+.chevron {
+  margin-left: auto;
+  transition: transform .2s;
+}
+.chevron.rotate {
+  transform: rotate(180deg);
+}

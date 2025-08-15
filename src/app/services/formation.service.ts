@@ -1,5 +1,5 @@
 // services/formation.service.ts
-import { HttpClient } from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Formation } from '../models/formation';
 import { Observable } from 'rxjs';
@@ -10,6 +10,18 @@ export interface FormationLight {
   imageBase64: string;
   createdAt: string;
 }
+export interface FormationPreviewDTO {
+  id: number;
+  title: string;
+  departmentName?: string;
+  categoryName?: string;
+  description?: string;  // ← ajoute ceci
+  lineNames?: string[];
+  formateurName?: string;
+  visibleTo?: string[]; // 👈 ajoute ceci
+
+}
+
 
 @Injectable({ providedIn: 'root' })
 export class FormationService {
@@ -57,12 +69,18 @@ export class FormationService {
   }
 
   // Recherche générique avec query params (IDs)
-  searchFormations(departmentId: number, categoryId?: number, lineId?: number): Observable<Formation[]> {
-    const params = new URLSearchParams();
-    params.set('departmentId', String(departmentId));
-    if (categoryId) params.set('categoryId', String(categoryId));
-    if (lineId) params.set('lineId', String(lineId));
-    return this.http.get<Formation[]>(`${this.baseUrl}/search?${params.toString()}`);
+  // formation.service.ts
+  searchFormations(departmentId: number,
+                   categoryId?: number,
+                   lineId?: number,
+                   role?: string) {
+    const params: any = { departmentId, role };
+    if (categoryId != null) params.categoryId = categoryId;
+    if (lineId != null)     params.lineId = lineId;
+
+    return this.http.get<Formation[]>(
+      `${this.baseUrl}/search`, { params }
+    );
   }
 
   getFormationCount(): Observable<number> {
@@ -73,7 +91,8 @@ export class FormationService {
     return this.http.get<number>(`http://localhost:8088/api/courses/formation/${formationId}/global-progress`);
   }
 
-  deleteFormation(id: number): Observable<void> {
+
+  deleteFormation(id: number) {
     return this.http.delete<void>(`${this.baseUrl}/delete/${id}`);
   }
 
@@ -98,4 +117,26 @@ export class FormationService {
     return this.http.get<Formation[]>(`${this.baseUrl}/visible-to/${role}`);
   }
 
+
+  approve(id: number, opts?: { notifId?: number; actorId?: number }) {
+    let params = new HttpParams();
+    if (opts?.notifId) params = params.set('notifId', String(opts.notifId));
+    if (opts?.actorId) params = params.set('actorId', String(opts.actorId));
+    return this.http.put<void>(`${this.baseUrl}/${id}/approve`, {}, { params });
+  }
+
+
+  reject(id: number, opts?: { reason?: string; notifId?: number; actorId?: number }) {
+    let params = new HttpParams();
+    if (opts?.reason)  params = params.set('reason', opts.reason);
+    if (opts?.notifId) params = params.set('notifId', String(opts.notifId));
+    if (opts?.actorId) params = params.set('actorId', String(opts.actorId));
+    return this.http.put<void>(`${this.baseUrl}/${id}/reject`, {}, { params });
+  }
+  getFormationPreviewById(id: number): Observable<FormationPreviewDTO> {
+    return this.http.get<FormationPreviewDTO>(`${this.baseUrl}/preview/${id}`);
+  }
+
 }
+
+

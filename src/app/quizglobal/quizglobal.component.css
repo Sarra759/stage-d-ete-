@@ -1,0 +1,44 @@
+.quiz-card {
+  border-radius: 14px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.quiz-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+}
+
+.quiz-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #eef2ff;          /* léger bleu */
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: #3b82f6;
+}
+
+.card-title {
+  font-weight: 700;
+}
+
+.quiz-desc {
+  color: #6b7280;               /* gris */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;        /* 2 lignes max */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: .5rem;
+}
+
+.quiz-meta {
+  font-weight: 600;
+  font-size: .9rem;
+}
+.quiz-meta .start-link {
+  color: #ec4899;               /* rose */
+  text-decoration: none;
+}
+.quiz-meta .start-link:hover {
+  text-decoration: underline;
+}

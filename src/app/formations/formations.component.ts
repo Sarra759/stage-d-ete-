@@ -30,6 +30,7 @@ export class FormationsComponent implements OnInit {
   formateurs: string[] = [];
   selectedFormateur = '';
   isLoading = false;
+  role = (sessionStorage.getItem('role') || 'Operateur').toUpperCase();
 
   constructor(
     private formationService: FormationService,
@@ -38,9 +39,8 @@ export class FormationsComponent implements OnInit {
 
   ngOnInit(): void {
     // Récupère les formations visibles pour le rôle courant
-    const role = sessionStorage.getItem('role');
-    if (role) {
-      this.formationService.getFormationsVisibleTo(role).subscribe({
+    const role = sessionStorage.getItem('role'); if (this.role) {
+      this.formationService.getFormationsVisibleTo(this.role).subscribe({
         next: data => {
           this.formations = data;
           this.filteredFormations = data;
@@ -118,7 +118,8 @@ export class FormationsComponent implements OnInit {
     this.isLoading = true;
 
     this.formationService
-      .searchFormations(this.selectedDepartmentId, this.selectedCategoryId ?? undefined, this.selectedLineId ?? undefined)
+      .searchFormations(this.selectedDepartmentId, this.selectedCategoryId ?? undefined, this.selectedLineId ?? undefined     , this.role                           // 👈 IMPORTANT
+  )
       .subscribe({
         next: data => {
           // filtre par formateur si sélectionné
@@ -134,7 +135,12 @@ export class FormationsComponent implements OnInit {
         }
       });
   }
-
+  imgSrc(b64?: string | null): string {
+    if (!b64) return 'assets/img/formation.jpg';
+    const v = b64.trim();
+    if (!v) return 'assets/img/formation.jpg';
+    return v.startsWith('data:image') ? v : 'data:image/png;base64,' + v;
+  }
   // Affichage lisible des lignes
   lineText(f: Formation): string {
     return f.lineNames?.join(', ') ?? '—';

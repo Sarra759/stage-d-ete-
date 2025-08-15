@@ -11,7 +11,20 @@ export interface LoginRequest {
   password: string;
 
 }
+
+export interface RegisterUserPayload {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  skills?: string | null;
+  imageBase64?: string | null;
+  departments?: { id: number }[];
+  categories?: { id: number }[];
+  lines?: { id: number }[];
+}
 export interface Notification {
+  status: string;
   id: number;
   message: string;
   timestamp: string;
@@ -53,12 +66,13 @@ export interface UserInfoDTO {
   email: string;
   role: string;
   active: boolean;
-  lastSeen: Date;
+  lastSeen: string | Date | null;   // ✅ accepte null
   imageBase64?: string;
   plainPassword?: string; // 👈 AJOUTER ICI
   departmentId?: number | null;
   categoryId?: number | null;
   lineId?: number | null;
+
 }
 
 
@@ -141,10 +155,21 @@ export class UserService {
   }
 
 
-  getOperateurs(): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}/operateurs`);
+  getOperateurs(): Observable<UserInfoDTO[]> {
+    return this.http.get<UserInfoDTO[]>(`${this.baseUrl}/operators`);
   }
 
+  addOperateur(payload: {
+    name: string;
+    email: string;
+    password: string;
+    departmentIds?: number[];
+    categoryIds?: number[];
+    lineIds?: number[];
+    imageBase64?: string | null;
+  }): Observable<UserInfoDTO> {
+    return this.http.post<UserInfoDTO>(`${this.baseUrl}/operators`, payload);
+  }
 
   getTrainersByDepartment(departmentId: number): Observable<User[]> {
     return this.http
@@ -234,7 +259,6 @@ export class UserService {
     //   map(list => list.filter(c => c.department?.id === departmentId))
     // );
   }
-
   getLinesByCategory(categoryId: number) {
     // Option A
     return this.http.get<Ligne[]>(`http://localhost:8088/lignes/by-category/${categoryId}`)
@@ -245,4 +269,22 @@ export class UserService {
     //   map(list => list.filter(l => l.category?.id === categoryId))
     // );
   }
+  // user-service.service.ts
+  getActiveUsersStats(hours: number = 24) {
+    return this.http.get<{ count: number; change: number }>(
+      `${this.baseUrl}/stats/active?hours=${hours}`
+    );
+  }
+
+  pingPresence(userId: number) {
+    return this.http.post<void>(`${this.baseUrl}/presence/ping/${userId}`, {});
+  }
+
+  softLogout(userId: number) {
+    const url = `${this.baseUrl}/logout/${userId}`;
+    const blob = new Blob([], { type: 'application/json' });
+    navigator.sendBeacon(url, blob);
+  }
+
+
 }

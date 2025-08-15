@@ -43,11 +43,9 @@ quizData ={
       }
     );
   }
-
   submitQuiz() {
     if (!this.quizData.title || !this.quizData.description || !this.quizData.maxMarks ||
       !this.quizData.numberOfQuestions || !this.quizData.sectionId) {
-
       Swal.fire({
         icon: 'warning',
         title: 'Champs manquants',
@@ -56,7 +54,6 @@ quizData ={
       });
       return;
     }
-
     const quizPayload: Quiz = {
       title: this.quizData.title,
       description: this.quizData.description,
@@ -67,8 +64,6 @@ quizData ={
         id: this.quizData.sectionId!
       }
     };
-
-
     this.quizService.addQuiz(quizPayload).subscribe(
       (response) => {
         Swal.fire({
@@ -93,14 +88,11 @@ quizData ={
         });
       }
     );
-
   }
-
   goBack(): void {
     this.router.navigate(['/formation', this.formationId]);
   }
   goToAddQuiz(): void {
     this.router.navigate(['/quizzes', this.formationId]);
   }
-
 }

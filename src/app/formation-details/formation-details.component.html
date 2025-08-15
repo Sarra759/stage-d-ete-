@@ -6,13 +6,11 @@
     <span class="highlight">{{ formationTitle }}</span>
   </h1>
 </div>
-
 <mat-tab-group>
   <mat-tab label="Contenu">
 <div class="container-fluid p-4">
   <!-- ✅ Layout : Gauche = contenu | Droite = sidebar formateur + membres -->
   <div class="row">
-
     <!-- 🧾 Colonne gauche -->
     <div class="col-lg-8 col-md-7">
       <!-- Description -->
@@ -20,7 +18,6 @@
         <div class="description-header">
           <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">Description</h3>
         </div>
-
         <div class="description-content" [class.empty]="!formationDescription">
           <ng-container *ngIf="formationDescription; else emptyDescription">
             <p class="description-text">{{ formationDescription }}</p>
@@ -33,7 +30,6 @@
           </ng-template>
         </div>
       </div>
-
       <!-- Course Content -->
       <div style="margin-bottom: 30px;">
         <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">Course Content</h3>
@@ -127,7 +123,6 @@
                     </ng-template>
                   </mat-menu>
                 </div>
-
                 <div *ngIf="viewedCourses.has(course.id)" style="margin-left: 12px; color: #4caf50;">
                   <mat-icon>check_circle</mat-icon>
                 </div>
@@ -375,8 +370,5 @@
         </div>
       </div>
     </ng-template>
-
   </mat-tab>
-
-
 </mat-tab-group>

@@ -11,6 +11,7 @@ import { Department } from 'src/app/models/department';
 import { Category } from 'src/app/models/Category';
 import { Ligne } from 'src/app/models/Ligne';
 import { User, UserRole } from 'src/app/models/user';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-create-formation',
@@ -33,7 +34,8 @@ export class CreateFormationComponent implements OnInit {
     private fb: FormBuilder,
     private formationService: FormationService,
     private userService: UserService,
-    private router: Router
+    private toastr: ToastrService  ,               // 👈 injecte toastr
+  private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -158,14 +160,15 @@ export class CreateFormationComponent implements OnInit {
 
     this.formationService.createFormation(payload, currentUserId).subscribe({
       next: () => {
-        alert('✅ Formation créée avec succès !');
-        this.router.navigate(['/formation']);
+        this.toastr.info(
+          'Your training is pending administrator approval.',
+          'Pending Approval'
+        );        this.router.navigate(['/formation']);
       },
       error: err => alert('❌ Erreur : ' + (err?.error || err?.message)),
       complete: () => this.isSubmitting = false
     });
   }
-
   // ----- Cancel -----
   cancel() {
     this.router.navigate(['/formation']);

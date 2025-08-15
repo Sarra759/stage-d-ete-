@@ -65,6 +65,11 @@ import {NgxUiLoaderHttpModule, NgxUiLoaderModule} from "ngx-ui-loader";
 import { FormateurQuizResultsComponent } from './formateur-quiz-results/formateur-quiz-results.component';
 import {MatTableModule} from "@angular/material/table";
 import {MatPaginatorModule} from "@angular/material/paginator";
+import { ToastrModule } from 'ngx-toastr';
+import { Notification1Component } from './notification1/notification1.component';
+import { QuizglobalComponent } from './quizglobal/quizglobal.component';
+import { MyquizzesComponent } from './myquizzes/myquizzes.component';
+import { CertificatComponent } from './certificat/certificat.component';
 
 @NgModule({
   declarations: [
@@ -89,6 +94,10 @@ import {MatPaginatorModule} from "@angular/material/paginator";
     InstructionComponent,
     StartComponent,
     FormateurQuizResultsComponent,
+    Notification1Component,
+    QuizglobalComponent,
+    MyquizzesComponent,
+    CertificatComponent,
   ],
     imports: [
         BrowserModule,
@@ -123,9 +132,15 @@ import {MatPaginatorModule} from "@angular/material/paginator";
         MatListModule,
         FormsModule,
         NgxUiLoaderModule,
-        NgxUiLoaderHttpModule.forRoot({
-            showForeground: true,
-        }),
+      ToastrModule.forRoot({
+        positionClass: 'toast-bottom-right',
+        timeOut: 0,              // pas de fermeture automatique
+        extendedTimeOut: 0,      // pas de fermeture après hover
+        tapToDismiss: false,     // clic sur le toast ne le ferme pas
+        closeButton: true,       // bouton X pour fermer
+        progressBar: true,
+        preventDuplicates: true
+      }),
         MatIconModule,
         NgIf,
         ReactiveFormsModule,

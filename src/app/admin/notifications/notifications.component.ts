@@ -1,49 +1,270 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, AfterViewInit } from '@angular/core'; // 👈 AfterViewInit
 import { NotificationsService, Notification } from '../../services/notifications.service';
+import {FormationPreviewDTO, FormationService} from '../../services/formation.service';
+import { finalize } from 'rxjs/operators';
+import { forkJoin, of, switchMap } from 'rxjs';                     // 👈 forkJoin/of/switchMap
+import { Formation } from 'src/app/models/formation';
+import { Offcanvas } from 'bootstrap';
+import {UserService} from "../../services/user-service.service";
 
 @Component({
   selector: 'app-notifications',
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.css']
 })
-export class NotificationsComponent implements OnInit {
-
+export class NotificationsComponent implements OnInit, AfterViewInit { // 👈 AfterViewInit
   notifications: Notification[] = [];
-  currentUserId!: number; // ❌ plus d'ID en dur
+  currentUserId!: number;
+  isAdmin = false;
+  busy = false;
+  preview?: FormationPreviewDTO;
 
-  constructor(private notificationsService: NotificationsService) {}
+  selectedFormation?: Formation;
+
+  @ViewChild('ocEl') ocEl!: ElementRef<HTMLDivElement>;
+  oc: Offcanvas | null = null;
+
+  // Résolution d’affichage
+  deptName = '';
+  categoryName = '';
+  lineNames: string[] = [];
+  formateurName = '';
+
+  viewingNotifId?: number;
+  loadingPreview = false;
+  previewError: string | null = null;
+
+  constructor(
+    private notificationsService: NotificationsService,
+    private formationsService: FormationService,
+    private service :UserService// 👈 contient aussi getDepartments/getCategoriesByDepartment/getLinesByCategory
+  ) {}
 
   ngOnInit(): void {
-    // 🔐 récupère l'id stocké au login
-    const idFromStorage = sessionStorage.getItem('userId'); // ou localStorage
-    if (!idFromStorage) {
-      console.warn('Aucun userId en session — impossible de charger les notifications');
+    const idFromStorage = sessionStorage.getItem('userId');
+    const roleFromStorage = sessionStorage.getItem('role');
+
+    if (!idFromStorage || !Number.isFinite(Number(idFromStorage))) {
+      console.warn('Aucun userId valide en session');
       return;
     }
-
-    const parsed = Number(idFromStorage);
-    if (!Number.isFinite(parsed)) {
-      console.warn('userId invalide en session:', idFromStorage);
-      return;
-    }
-
-    this.currentUserId = parsed;
+    this.currentUserId = Number(idFromStorage);
+    this.isAdmin = (roleFromStorage || '').toUpperCase() === 'ADMIN';
     this.loadNotifications();
+  }
+
+  ngAfterViewInit(): void {
+    this.oc = this.ocEl ? new Offcanvas(this.ocEl.nativeElement, { scroll: true }) : null;
   }
 
   loadNotifications(): void {
     this.notificationsService.getNotificationsForUser(this.currentUserId).subscribe({
-      next: (data) => this.notifications = data,
-      error: (err) => console.error('Erreur lors du chargement des notifications :', err)
+      next: (data) => {
+        this.notifications = data.map(n => ({ ...n, status: n.status ?? 'OPEN' }));
+      },
+      error: (err) => console.error('Erreur lors du chargement des notifications :', err),
     });
   }
 
-  markAsRead(notificationId: number): void {
-    this.notificationsService.markAsRead(notificationId).subscribe(() => this.loadNotifications());
+  private resolveNotifLocally(notifId: number, status: 'APPROVED' | 'REJECTED') {
+    const n = this.notifications.find(x => x.id === notifId);
+    if (!n) return;
+    n.resolvedByName =
+      sessionStorage.getItem('username') ||
+      sessionStorage.getItem('name') ||
+      'Vous';
+    (n as any).status = status;
+    n.read = true;
   }
 
-  markAllAsRead(): void {
-    const unreadIds = this.notifications.filter(n => !n.read).map(n => n.id);
-    unreadIds.forEach(id => this.markAsRead(id));
+  markAsRead(id: number) {
+    this.notificationsService.markAsRead(id).subscribe(() => {
+      const n = this.notifications.find(x => x.id === id);
+      if (n) n.read = true;
+    });
   }
+
+  approve(formationId: number, notifId?: number): void {
+    if (this.busy) return;
+    this.busy = true;
+
+    this.formationsService
+      .approve(formationId, { notifId, actorId: this.currentUserId })
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          if (notifId) {
+            this.resolveNotifLocally(notifId, 'APPROVED');
+            this.notificationsService.markAsRead(notifId).subscribe();
+          } else {
+            this.loadNotifications();
+          }
+        },
+        error: (err) => {
+          console.error('approve error', err);
+          if (err.status === 404)      alert("Cette formation n’est plus disponible (supprimée).");
+          else if (err.status === 409) alert("Cette formation est déjà publiée.");
+          else if (err.status === 0)   alert("Impossible d’atteindre le serveur.");
+          else                         alert("Erreur lors de l’approbation.");
+        }
+      });
+  }
+
+  reject(formationId: number, notifId?: number): void {
+    if (this.busy) return;
+    const reason = prompt('Motif (optionnel) :') || undefined;
+    this.busy = true;
+
+    this.formationsService
+      .reject(formationId, { reason, notifId, actorId: this.currentUserId })
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          if (notifId) {
+            this.resolveNotifLocally(notifId, 'REJECTED');
+            this.notificationsService.markAsRead(notifId).subscribe();
+          } else {
+            this.loadNotifications();
+          }
+        },
+        error: (err) => {
+          console.error('reject error', err);
+          if (err.status === 404)      alert("Cette formation n’est plus disponible (déjà supprimée).");
+          else if (err.status === 409) alert("Cette formation est déjà publiée — refus impossible.");
+          else if (err.status === 0)   alert("Impossible d’atteindre le serveur.");
+          else                         alert("Erreur lors du refus.");
+        }
+      });
+  }
+
+  displayMessage(n: Notification): string {
+    if ((n.status === 'APPROVED' || n.status === 'REJECTED') && n.resolvedByName) {
+      const me =
+        (sessionStorage.getItem('username') ||
+          sessionStorage.getItem('name') ||
+          '').trim();
+      const isMe = me && n.resolvedByName.trim().toLowerCase() === me.toLowerCase();
+      const verbe = n.status === 'APPROVED' ? 'accepté' : 'refusé';
+      const cible = n.targetFormationTitle
+        ? ` la formation "${n.targetFormationTitle}"`
+        : ' cette formation';
+      const sujet = isMe ? 'Vous avez' : `${n.resolvedByName} a`;
+      return `${sujet} ${verbe}${cible}.`;
+    }
+    return n.message;
+  }
+
+  deleteNotif(id: number): void {
+    if (this.busy) return;
+    if (!confirm('Supprimer cette notification ?')) return;
+    this.busy = true;
+
+    this.notificationsService
+      .deleteNotification(id, this.currentUserId)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.notifications = this.notifications.filter(n => n.id !== id);
+        },
+        error: () => alert('Suppression impossible.')
+      });
+  }
+
+  deleteAllRead(): void {
+    if (this.busy) return;
+    if (!confirm('Supprimer toutes les notifications lues ?')) return;
+    this.busy = true;
+
+    this.notificationsService
+      .deleteAllRead(this.currentUserId)
+      .pipe(finalize(() => (this.busy = false)))
+      .subscribe({
+        next: () => {
+          this.notifications = this.notifications.filter(n => !n.read);
+        },
+        error: () => alert('Suppression impossible.')
+      });
+  }
+
+  // -------- Offcanvas "Voir" --------
+  openPreview(formationId: number, notifId?: number) {
+    this.loadingPreview = true;
+    this.previewError = null;
+    this.selectedFormation = undefined;
+    this.formateurName = '';
+    this.deptName = '';
+    this.categoryName = '';
+    this.lineNames = [];
+
+    this.formationsService.getFormationPreviewById(formationId).subscribe({
+      next: (preview: FormationPreviewDTO) => {
+        this.preview = preview;
+
+        // Créer selectedFormation à partir du DTO
+        this.selectedFormation = {
+          id: preview.id,
+          title: preview.title,
+          description: (preview as any).description ?? '',  // ✅ ajoute la description
+          formateurName: preview.formateurName ?? '',
+          departmentName: preview.departmentName ?? '',
+          categoryName: preview.categoryName ?? '',
+          lineNames: preview.lineNames ?? [],
+          visibleTo: preview.visibleTo ?? []
+        } as unknown as Formation; // cast TS pour utiliser dans ton template
+
+        this.deptName = preview.departmentName ?? '';
+        this.categoryName = preview.categoryName ?? '';
+        this.lineNames = preview.lineNames ?? [];
+        this.formateurName = preview.formateurName ?? '';
+
+        this.loadingPreview = false;
+        this.oc?.show();
+
+        if (notifId) {
+          this.markAsRead(notifId);
+        }
+      },
+      error: (err: any) => {
+        console.error('Erreur chargement preview', err);
+        this.loadingPreview = false;
+        this.previewError = err.status === 404
+          ? "Cette formation n'existe plus ou a été supprimée."
+          : "Impossible de charger la formation.";
+        this.oc?.show();
+      }
+    });
+  }
+
+
+// petit helper pour l’affichage des lignes
+  lineLabel(l: any) {
+    return l?.name ?? (l?.id != null ? `Line #${l.id}` : '—');
+  }
+
+
+  closePreview() { this.oc?.hide(); }
+
+  approveFromPreview() {
+    if (!this.selectedFormation) return;
+    this.approve(this.selectedFormation.id!, this.viewingNotifId!);
+    this.closePreview();
+  }
+
+  rejectFromPreview() {
+    if (!this.selectedFormation) return;
+    this.reject(this.selectedFormation.id!, this.viewingNotifId!);
+    this.closePreview();
+  }
+
+  // Always return chips (strings) for the lines section
+  get displayLineChips(): string[] {
+    if (this.lineNames && this.lineNames.length) {
+      // we already resolved names via the service
+      return this.lineNames;
+    }
+    const ids = this.selectedFormation?.lineIds ?? [];
+    // fallback: show as "Line #<id>"
+    return ids.map(id => `Line #${id}`);
+  }
+
 }

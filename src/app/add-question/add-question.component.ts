@@ -155,4 +155,35 @@ export class AddQuestionComponent implements OnInit {
     return div.textContent || div.innerText || '';
   }
 
+
+  // 👉 en haut de ta classe
+  allowMultipleAnswers = true;         // on active le mode multi par défaut si tu veux
+  multiAnswerValues: string[] = [];    // stocke les bonnes réponses cochées
+
+  onOptionChange() {
+    const opts = [this.question.option1, this.question.option2, this.question.option3, this.question.option4]
+      .map(o => (o || '').trim())
+      .filter(Boolean);
+
+    // si tu avais une réponse mono choisie mais l'option est effacée, on nettoie
+    if (this.question.answer && !opts.includes(this.question.answer)) {
+      this.question.answer = '';
+    }
+    // en multi: on supprime des cochés les options effacées
+    this.multiAnswerValues = this.multiAnswerValues.filter(v => opts.includes(v));
+  }
+
+  toggleMode() {
+    if (this.allowMultipleAnswers) {
+      // on va passer en mono
+      this.question.answer = this.multiAnswerValues[0] || '';
+      this.multiAnswerValues = [];
+    } else {
+      // on va passer en multi
+      if (this.question.answer) this.multiAnswerValues = [this.question.answer];
+      this.question.answer = '';
+    }
+    this.allowMultipleAnswers = !this.allowMultipleAnswers;
+  }
+
 }

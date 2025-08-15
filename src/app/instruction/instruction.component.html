@@ -1,63 +1,106 @@
-<div class="bootstrap-wrapper">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-10">
-        <mat-card class="instruction-card">
+<!-- Affiche la page uniquement quand le quiz est chargé -->
+<ng-container *ngIf="quiz as q; else loadingTpl">
+  <div class="bootstrap-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+          <mat-card class="instruction-card">
+            <mat-card-header>
+              <mat-card-title class="header-title">
+                Quiz Instructions
+              </mat-card-title>
+              <mat-card-subtitle class="header-subtitle">
+                Please read the following instructions carefully before starting
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <section class="quiz-info">
+                <h2 class="quiz-title">{{ q.title }}</h2>
+                <p class="quiz-description">{{ q.description || 'No description.' }}</p>
+              </section>
 
-          <mat-card-header>
-            <mat-card-title class="header-title">
-              Quiz Instructions
-            </mat-card-title>
-            <mat-card-subtitle class="header-subtitle">
-              Please read the following instructions carefully before starting
-            </mat-card-subtitle>
-          </mat-card-header>
+              <mat-divider class="divider"></mat-divider>
 
-          <mat-card-content>
+              <section class="instructions-section">
+                <h3 class="section-title">Important Information</h3>
+                <ul class="instruction-list">
+                  <li>This quiz is for evaluation and practice purposes.</li>
+                  <li><strong>Duration:</strong> {{ durationMinutes }} minutes</li>
+                  <li>You can attempt the quiz only once.</li>
+                  <li>Total Questions: <strong>{{ q.numberOfQuestions || 0 }}</strong></li>
+                  <li>
+                    Each question is worth
+                    <strong>{{ marksPerQuestion | number:'1.1-1' }}</strong>
+                    marks. No negative marking.
+                  </li>
+                  <li>All questions are of multiple choice type.</li>
+                </ul>
+              </section>
 
-            <section class="quiz-info">
-              <h2 class="quiz-title">{{ quiz.title }}</h2>
-              <p class="quiz-description">{{ quiz.description }}</p>
-            </section>
+              <mat-divider class="divider"></mat-divider>
 
-            <mat-divider class="divider"></mat-divider>
-
-            <section class="instructions-section">
-              <h3 class="section-title">Important Information</h3>
-              <ul class="instruction-list">
-                <li>This quiz is for evaluation and practice purposes.</li>
-                <li><strong>Duration:</strong> {{ durationMinutes }} minutes</li>
-                <li>You can attempt the quiz multiple times.</li>
-                <li>Total Questions: <strong>{{ quiz.numberOfQuestions }}</strong></li>
-                <li>Each question is worth <strong>{{ marksPerQuestion | number:'1.1-1' }}</strong> marks. No negative marking.</li>
-                <li>All questions are of multiple choice type.</li>
-              </ul>
-            </section>
-
-            <mat-divider class="divider"></mat-divider>
-
-            <section class="instructions-section">
-              <h3 class="section-title">Attempting the Quiz</h3>
-              <ul class="instruction-list">
-                <li>Click <strong>"Start Quiz"</strong> to begin.</li>
-                <li>The timer will start immediately after clicking the button.</li>
-                <li>You cannot resume the quiz if it's interrupted.</li>
-                <li>Use the "Next" button or scroll to navigate through questions.</li>
-                <li>Click "Submit" to finalize and record your answers.</li>
-                <li>A performance report will be generated automatically after submission.</li>
-              </ul>
-            </section>
-
-          </mat-card-content>
-
-          <mat-card-actions class="button-row">
-            <button  (click)="startQuiz()" color="primary" class="start-btn">
-              Start Quiz
-            </button>
-          </mat-card-actions>
-
-        </mat-card>
+              <section class="instructions-section">
+                <h3 class="section-title">Attempting the Quiz</h3>
+                <ul class="instruction-list">
+                  <li>Click <strong>"Start Quiz"</strong> to begin.</li>
+                  <li>The timer will start immediately after clicking the button.</li>
+                  <li>You cannot resume the quiz if it's interrupted.</li>
+                  <li>Use the "Next" button or scroll to navigate through questions.</li>
+                  <li>Click "Submit" to finalize and record your answers.</li>
+                  <li>A performance report will be generated automatically after submission.</li>
+                </ul>
+              </section>
+              <!-- Lien direct vers la formation liée à ce quiz (aucun changement TS/Backend) -->
+              <!-- Bandeau "voir la formation d'abord" (affiché seulement si non vue) -->
+              <section class="instructions-section"
+                       *ngIf="userRole === 'Cadre' && !hasViewedFormation"
+                       style="margin:12px 0;">
+                <mat-card style="background:#f9fbff;border:1px solid #e0e7ff;padding:16px;border-radius:8px;">
+                  <div style="display:flex;gap:12px;align-items:flex-start;">
+                    <mat-icon color="primary">info</mat-icon>
+                    <div style="flex:1;">
+                      <h3 class="section-title" style="margin:0 0 4px;">Avant de commencer</h3>
+                      <p style="margin:0;color:#5f5f5f;">
+                        This course has not been viewed yet. For better results, we recommend reviewing it before starting the quiz.
+                      </p>
+                    </div>
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      [routerLink]="['/formation', (q?.formation?.id || formationId)]"
+                      style="white-space:nowrap;">
+                      Accéder à la formation
+                    </button>
+                  </div>
+                </mat-card>
+              </section>
+            </mat-card-content>
+            <mat-card-actions class="button-row">
+              <button mat-raised-button color="primary" class="start-btn" (click)="startQuiz()">
+                Start Quiz
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</ng-container>
+<!-- Fallback pendant le chargement ou si l'API /quiz/{id} renvoie 500 -->
+<ng-template #loadingTpl>
+  <div class="bootstrap-wrapper">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-10">
+          <mat-card class="instruction-card">
+            <mat-card-content>
+              <p class="text-muted mb-0">Chargement du quiz…</p>
+              <!-- Optionnel : un bouton retour -->
+              <!-- <button mat-button routerLink="/quizglobal">Retour</button> -->
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

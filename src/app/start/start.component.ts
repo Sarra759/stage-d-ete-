@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LocationStrategy } from '@angular/common';
-import {ActivatedRoute} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {Question, QuestionService} from "../services/questions.service";
 import Swal from "sweetalert2";
 import { ChangeDetectorRef } from '@angular/core'; // 🔥 ajoute cette ligne tout en haut
@@ -24,7 +24,8 @@ export class StartComponent implements OnInit {
   constructor(
     private locationSt: LocationStrategy,
     private _route: ActivatedRoute,
-    private _question: QuestionService,
+    private router: Router    ,             // 👈 NEW
+  private _question: QuestionService,
     private cdr: ChangeDetectorRef // 🔥 ajoute ceci ici
 
   ) {
@@ -47,9 +48,27 @@ export class StartComponent implements OnInit {
     if (qidParam) {
       this.qid = +qidParam; // Convertir en number
     }
+    // 👇 NEW: récupérer l'utilisateur courant
+    this.userId = Number(sessionStorage.getItem('userId') || 0);
+
+    // 👇 NEW: si déjà tenté => on bloque l’accès
+    if (localStorage.getItem(this.key('attempted')) === '1') {
+      Swal.fire('Info', 'Vous avez déjà complété ce quiz (1 seule tentative autorisée).', 'info')
+        .then(() => this.router.navigate(['/quizglobal']));  // ou vers /instructions/${this.qid}
+      return;
+    }
+
+    // 👇 NEW: marquer ce quiz comme "démarré"
+    localStorage.setItem(this.key('started'), '1');
 
     console.log('qid récupéré dans StartComponent :', this.qid);
     this.loadQuestions();
+  }
+
+  userId: number = 0;                      // 👈 NEW
+
+  private key(prefix: string): string {    // 👈 NEW
+    return `${prefix}:${this.userId}:${this.qid}`;
   }
 
   loadQuestions(): void {
@@ -131,6 +150,8 @@ export class StartComponent implements OnInit {
 
 }
   evalQuiz() {
+    if (this.isSubmit) return; // 👈 NEW: évite double évaluation (timer + bouton)
+
     const userId = Number(sessionStorage.getItem('userId')); // Assure-toi que c’est bien stocké dans le sessionStorage
 
     this._question.evalQuiz(this.questions, userId).subscribe(
@@ -140,6 +161,10 @@ export class StartComponent implements OnInit {
         this.correctAnswers = data.correctAnswers;
         this.attempted = data.attempted;
         this.isSubmit = true;
+        // 👇 NEW: verrouille définitivement cette tentative
+        localStorage.setItem(this.key('attempted'), '1');
+        localStorage.removeItem(this.key('started')); // optionnel: on nettoie le flag "started"
+
       },
       (error) => {
         console.log(error);

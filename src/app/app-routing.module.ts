@@ -18,6 +18,10 @@ import {EditQuestionComponent} from "./edit-question/edit-question.component";
 import {InstructionComponent} from "./instruction/instruction.component";
 import {StartComponent} from "./start/start.component";
 import { FormateurQuizResultsComponent } from './formateur-quiz-results/formateur-quiz-results.component';
+import {Notification1Component} from "./notification1/notification1.component";
+import {QuizglobalComponent} from "./quizglobal/quizglobal.component";
+import {MyquizzesComponent} from "./myquizzes/myquizzes.component";
+import {CertificatComponent} from "./certificat/certificat.component";
 
 
 
@@ -40,6 +44,10 @@ const routes: Routes = [
   { path: 'instructions/:qid', component: InstructionComponent },
   { path: 'start/:qid', component: StartComponent },
   { path: 'quiz/:quizId/results', component: FormateurQuizResultsComponent },
+  { path: 'notifications', component: Notification1Component },
+  { path: 'quizzes', component: QuizglobalComponent },
+  { path: 'my-quizzes', component: MyquizzesComponent },
+  { path: 'certificats', component: CertificatComponent },
 
   {
     path: 'admin',

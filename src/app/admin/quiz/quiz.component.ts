@@ -164,5 +164,24 @@ export class QuizComponent implements OnInit {
     const range = this.selectedRange.replace(/\s+/g, '_');
     saveAs(blob, `quiz_results_${range}_${stamp}.xlsx`);
   }
+// admin-quiz-results.component.ts
+  downloadCert(resultId: number) {
+    this.quizResultService.downloadCertificate(resultId).subscribe({
+      next: (blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `certificate-${resultId}.pdf`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      },
+      error: (err) => {
+        if (err.status === 403) {
+          alert("L'utilisateur n'est pas éligible au certificat.");
+        } else {
+          console.error('Erreur téléchargement certificat', err);
+        }
+      }
+    });
+  }
 
 }

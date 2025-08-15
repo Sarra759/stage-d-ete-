@@ -31,7 +31,11 @@ export class SignupComponent implements OnInit {
   ngOnInit(): void {
     this.signupForm = this.fb.group({
       name: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [
+        Validators.required,
+        Validators.email,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@gmail\.com$/)  // 👈 seulement Gmail
+      ]],
       password: ['', Validators.required],
       role: ['', Validators.required],
       skills: [''],

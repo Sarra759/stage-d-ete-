@@ -37,6 +37,7 @@ export class SidebarComponent implements OnInit {
     this.userName = sessionStorage.getItem('name') || 'Admin';
     this.userImage = sessionStorage.getItem('imageBase64') || 'assets/images/default-profile.png';
     this.userRole = sessionStorage.getItem('role') || 'Admin';
+    this.usersOpen = location.pathname.startsWith('/admin/users');
 
     const userId = Number(sessionStorage.getItem('userId')); // ✅
     if (userId) {
@@ -96,6 +97,13 @@ export class SidebarComponent implements OnInit {
   clearAllNotifications() {
     this.notifications = [];
   }
+
+  usersOpen = false;
+
+  toggleUsers() {
+    this.usersOpen = !this.usersOpen;
+  }
+
 
 
 }

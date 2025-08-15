@@ -46,6 +46,11 @@
               <th class="text-center">Score</th>
               <th class="text-center">Correct Answers</th>
               <th class="text-end pe-4">Completion Date</th>
+              <th>Certificat</th> <!-- ajout titre -->
+
+              <td>
+
+              </td>
             </tr>
             </thead>
             <tbody>
@@ -61,6 +66,7 @@
                     <span class="fw-semibold">{{ r.userName || 'Anonymous' }}</span>
                   </div>
                 </div>
+
               </td>
 
               <td class="text-muted">
@@ -100,6 +106,13 @@
               </td>
               <td class="text-end pe-4">
                 <span class="text-muted">{{ r.completedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary"
+                        [disabled]="!r.eligibleForCertificate"
+                        (click)="downloadCert(r.resultId)">
+                  Télécharger
+                </button>
               </td>
             </tr>
             </tbody>

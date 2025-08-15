@@ -9,6 +9,7 @@ import { Department } from '../../../models/department';
 import { Category }   from '../../../models/Category';
 import { Ligne }      from '../../../models/Ligne';
 import { Formation }  from '../../../models/formation';
+import {ToastrService} from "ngx-toastr";
 
 @Component({
   selector: 'app-adminaddformation',
@@ -17,6 +18,7 @@ import { Formation }  from '../../../models/formation';
 })
 export class AdminaddformationComponent implements OnInit {
   formationForm!: FormGroup;
+  isSubmitting = false; // 👈 pour le bouton
   userRoles = Object.values(UserRole).filter(r => r === 'Operateur' || r === 'Cadre');
 
   departements: Department[] = [];
@@ -30,6 +32,7 @@ export class AdminaddformationComponent implements OnInit {
     private fb: FormBuilder,
     private formationService: FormationService,
     private userService: UserService,
+    private toastr: ToastrService  ,               // 👈 injecte toastr
     private router: Router
   ) {}
 
@@ -38,29 +41,29 @@ export class AdminaddformationComponent implements OnInit {
     if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
 
     this.formationForm = this.fb.group({
-      title: ['', Validators.required],
+      title: ['', [Validators.required, Validators.maxLength(100)]],
       description: [''],
       departmentId: [null, Validators.required],
       categoryId: [null],
-      lineId: [null],
+      lineIds: [[] as number[]],          // ✅ multi-lignes
       visibleTo: [[] as string[]],
       formateurId: [null, Validators.required],
       imageBase64: ['']
     });
 
-    // Charger les départements
+    // Départements
     this.userService.getDepartments().subscribe(d => this.departements = d);
 
-    // Sur changement du département
+    // Changement de département
     this.formationForm.get('departmentId')!.valueChanges.subscribe((deptId: number | null) => {
       this.categories = [];
       this.lines = [];
-      this.formationForm.patchValue({ categoryId: null, lineId: null, formateurId: null });
+      this.formateurs = [];
+      this.cadres = [];
+      this.formationForm.patchValue({ categoryId: null, lineIds: [], formateurId: null });
 
       if (deptId) {
         this.userService.getCategoriesByDepartment(deptId).subscribe(cs => this.categories = cs);
-
-        // Charger formateurs + cadres
         this.userService.getTrainersByDepartment(Number(deptId)).subscribe(users => {
           this.formateurs = users.filter(u => u.role === 'Formateur');
           this.cadres = users.filter(u => u.role === 'Cadre');
@@ -68,19 +71,19 @@ export class AdminaddformationComponent implements OnInit {
       }
     });
 
-    // Sur changement de la catégorie
+    // Changement de catégorie
     this.formationForm.get('categoryId')!.valueChanges.subscribe((catId: number | null) => {
       this.lines = [];
-      this.formationForm.patchValue({ lineId: null });
+      this.formationForm.patchValue({ lineIds: [] }); // ✅ reset cohérent
       if (catId) this.userService.getLinesByCategory(catId).subscribe(ls => this.lines = ls);
     });
   }
 
+  // ----- VisibleTo -----
   isRoleSelected(role: string): boolean {
     const selected = this.formationForm.get('visibleTo')?.value as string[];
     return selected?.includes(role);
   }
-
   onToggleRole(role: string, e: Event) {
     const checked = (e.target as HTMLInputElement).checked;
     const list = (this.formationForm.get('visibleTo')?.value as string[]) || [];
@@ -89,42 +92,83 @@ export class AdminaddformationComponent implements OnInit {
     });
   }
 
+  // ----- Image -----
   onFileSelected(ev: any): void {
-    const file = ev.target.files?.[0]; if (!file) return;
+    const file: File | undefined = ev.target.files?.[0];
+    if (!file) return;
+
     const reader = new FileReader();
-    reader.onload = () => this.formationForm.patchValue({ imageBase64: String(reader.result || '') });
+    reader.onload = () =>
+      this.formationForm.patchValue({ imageBase64: String(reader.result || '') });
     reader.readAsDataURL(file);
   }
 
+
+  // ----- Lignes (multi) -----
+  isLineSelected(id: number): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return ids?.includes(id);
+  }
+  toggleLine(id: number, e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    const ids = new Set(this.formationForm.get('lineIds')!.value as number[]);
+    checked ? ids.add(id) : ids.delete(id);
+    this.formationForm.patchValue({ lineIds: Array.from(ids) });
+  }
+  allLinesSelected(): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return this.lines.length > 0 && ids.length === this.lines.length;
+  }
+  someLinesSelected(): boolean {
+    const ids = this.formationForm.get('lineIds')!.value as number[];
+    return ids.length > 0 && ids.length < this.lines.length;
+  }
+  toggleSelectAllLines(e: Event) {
+    const checked = (e.target as HTMLInputElement).checked;
+    this.formationForm.patchValue({
+      lineIds: checked ? this.lines.map(l => l.id) : []
+    });
+  }
+
+  // ----- Submit -----
   onSubmit(): void {
     if (this.formationForm.invalid) {
       this.formationForm.markAllAsTouched();
       return;
     }
 
+    this.isSubmitting = true;
+
     const v = this.formationForm.value;
     const raw = v.imageBase64 as string;
     const base64 = raw ? (raw.includes(',') ? raw.split(',')[1] : raw) : null;
 
-    const payload: any = {
+    const currentUserId = Number(sessionStorage.getItem('userId'));
+
+    const payload = {
       title: v.title,
       description: v.description,
-      department: v.departmentId ? { id: v.departmentId } : null,
-      category: v.categoryId ? { id: v.categoryId } : null,
-      line: v.lineId ? { id: v.lineId } : null,
-      visibleTo: v.visibleTo,
+      departmentId: v.departmentId,
+      categoryId: v.categoryId,
+      lineIds: v.lineIds as number[],   // 👈 envoie la liste
+      visibleTo: v.visibleTo as string[],
+      formateurId: v.formateurId as number,
       imageBase64: base64
     };
 
-    const currentUserId = Number(sessionStorage.getItem('userId'));
-    const animateurId = v.formateurId;
-
     this.formationService.createFormation(payload, currentUserId).subscribe({
       next: () => {
-        alert('✅ Formation créée avec succès !');
-        this.router.navigate(['/formation']);
+        this.toastr.info(
+          'Your training is pending administrator approval.',
+          'Pending Approval'
+        );        this.router.navigate(['/formation']);
       },
-      error: err => alert('❌ Erreur lors de la création : ' + (err?.error || err?.message))
+      error: err => alert('❌ Erreur : ' + (err?.error || err?.message)),
+      complete: () => this.isSubmitting = false
     });
+  }
+  // ----- Cancel -----
+  cancel() {
+    this.router.navigate(['/formation']);
   }
 }

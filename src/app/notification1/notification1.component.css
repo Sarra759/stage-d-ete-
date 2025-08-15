@@ -1,0 +1,126 @@
+.notifications-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.notifications-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.notification-card {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  border-left: 4px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.notification-card.unread {
+  background: #f8f9fa;
+  border-left-color: #3f51b5;
+}
+
+.notification-card.status-approved {
+  border-left-color: #4caf50;
+}
+
+.notification-card.status-rejected {
+  border-left-color: #f44336;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.notification-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notification-time {
+  font-size: 0.8rem;
+  color: #757575;
+}
+
+.unread-badge {
+  background: #3f51b5;
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.notification-content {
+  margin-bottom: 12px;
+}
+
+.notification-message {
+  margin: 0;
+  color: #212121;
+  line-height: 1.5;
+}
+
+.status-badge {
+  margin-top: 8px;
+}
+
+.status-badge .approved {
+  color: #4caf50;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.status-badge .rejected {
+  color: #f44336;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+
+.notification-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  font-size: 0.8rem;
+}
+
+.delete-btn {
+  color: #757575;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.empty-state-icon {
+  font-size: 48px;
+  color: #bdbdbd;
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  color: #424242;
+  margin-bottom: 8px;
+}

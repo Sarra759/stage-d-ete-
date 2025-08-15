@@ -116,6 +116,8 @@ export class FormationDetailsComponent implements OnInit {
 
     this.loadCourses();
     this.loadFormationMembers();
+    this.restoreViewedFromServer();   // ⬅️ au lieu de localStorage
+
     this.loadSections();
     this.loadQuizzes();
   }
@@ -164,7 +166,10 @@ export class FormationDetailsComponent implements OnInit {
     this.courseService.getCoursesVisible(this.formationId, this.userId, this.userRole).subscribe({
       next: data => {
         this.courses = data;
-        this.groupCoursesBySection(); // ✅ Regroupe les cours dans les sections après chargement
+        this.groupCoursesBySection();
+        this.restoreViewedFromServer();   // ⬅️ au lieu de localStorage
+
+// ✅ Regroupe les cours dans les sections après chargement
         this.coursesLoading = false;
       },
       error: err => {
@@ -221,6 +226,7 @@ export class FormationDetailsComponent implements OnInit {
   markCourseAsViewed(courseId: number): void {
     if (this.viewedCourses.has(courseId)) return;
     this.viewedCourses.add(courseId);
+    localStorage.setItem(this.viewedKey(courseId), '1');     // ✅ persiste en local
 
     this.courseService.recordRealAccess(courseId, this.userId).subscribe({
       next: () => console.log(`✅ Cours ${courseId} marqué comme consulté.`),
@@ -504,5 +510,15 @@ confirmSelection(): void {
       }
     });
   }
+// FormationDetailsComponent.ts
+  private viewedKey(courseId: number) {
+    return `viewed:${this.userId}:${courseId}`;
+  }
+  private restoreViewedFromServer() {
+    this.viewedCourses.clear();
+    this.courseService.getViewedCourseIds(this.formationId, this.userId)
+      .subscribe(ids => this.viewedCourses = new Set(ids || []));
+  }
+
 
 }

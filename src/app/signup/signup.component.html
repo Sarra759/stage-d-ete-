@@ -42,6 +42,9 @@
                   <mat-error *ngIf="signupForm.get('email')?.hasError('email')">
                     Please enter a valid email address
                   </mat-error>
+                  <mat-error *ngIf="signupForm.get('email')?.hasError('pattern')">
+                    Only Gmail addresses are allowed (e.g., <strong>user@gmail.com</strong>)
+                  </mat-error>
                 </mat-form-field>
 
                 <!-- Password -->

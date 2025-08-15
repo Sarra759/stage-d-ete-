@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {HttpClient} from "@angular/common/http";
-import {Observable} from "rxjs";
+import {map, Observable} from "rxjs";
 export interface Quiz {
   qid?: number;  // ✅ facultatif lors de l'ajout
 
@@ -9,7 +9,11 @@ export interface Quiz {
   maxMarks: string;
   numberOfQuestions: string;
   active: boolean;
-  section?: {
+  global?: boolean;           // ✅ utile pour distinguer global/section
+  formation?: {
+    id: number;
+    title?: string;  // <-- ajouté
+  };  section?: {
     id: number;
     title?: string;  // ⬅️ Ajoute "?" ici
 }}
@@ -49,6 +53,31 @@ export class QuizService {
   getVisibleQuizzes(formationId: number, userId: number): Observable<Quiz[]> {
     return this.http.get<Quiz[]>(`${this.baseUrl}/visible?formationId=${formationId}&userId=${userId}`);
   }
+  getAllGlobalQuizzes(): Observable<Quiz[]> {
+    return this.http.get<Quiz[]>(`${this.baseUrl}/formations/quizzes/global`);
+  }
 
+  createGlobalQuiz(formationId: number, payload: Partial<Quiz>): Observable<Quiz> {
+    return this.http.post<Quiz>(`${this.baseUrl}/formations/${formationId}/global`, payload);
+  }
+
+  // quiz.service.ts
+  // services/quiz.service.ts
+  getVisibleGlobalQuizByFormation(formationId: number, userId: number) {
+    // le backend renvoie List<QuizDTO> => ici: Observable<QuizDTO[]>
+    return this.http.get<Quiz[]>(
+      `${this.baseUrl}/formations/${formationId}/global/visible?userId=${userId}`
+    );
+  }
+
+// quiz.service.ts
+  getMyGlobalQuizzes(userId: number) {
+    return this.http.get<Quiz[]>(`${this.baseUrl}/my/global?userId=${userId}`);
+  }
+
+// services/quiz.service.ts
+  updateGlobalQuiz(formationId: number, quiz: Partial<Quiz> & { qid: number }): Observable<Quiz> {
+    return this.http.put<Quiz>(`${this.baseUrl}/formations/${formationId}/global`, quiz);
+  }
 
 }

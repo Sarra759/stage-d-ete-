@@ -20,6 +20,8 @@ export interface QuizResultAdminDTO {
   attempted: number;
   quizMaxMarks?: string | number;   // ⬅️ ICI
   completedAt: string;
+  eligibleForCertificate: boolean; // ✅ ajouté
+
 }
 @Injectable({
   providedIn: 'root'
@@ -47,5 +49,14 @@ export class QuizResultService {
     }
     return this.http.get<QuizResultAdminDTO[]>(`${baseUrl}/quiz-result/admin`, { params });
   }
+
+  downloadCertificate(resultId: number, minPercent: number = 90) {
+    const url = `${baseUrl}/quiz-result/${resultId}/certificate`;
+    return this.http.get(url, {
+      params: { minPercent: minPercent.toString() },
+      responseType: 'blob'
+    });
+  }
+
 
 }
