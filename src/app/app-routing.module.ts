@@ -48,6 +48,8 @@ const routes: Routes = [
   { path: 'quizzes', component: QuizglobalComponent },
   { path: 'my-quizzes', component: MyquizzesComponent },
   { path: 'certificats', component: CertificatComponent },
+  { path: 'formateur-results/:quizId', component: FormateurQuizResultsComponent },
+  { path: 'quiz-result/:resultId', component: FormateurQuizResultsComponent },
 
   {
     path: 'admin',

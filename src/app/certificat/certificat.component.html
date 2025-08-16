@@ -1,35 +1,85 @@
-<div class="container mt-4">
-  <h3>Mes Certificats</h3>
-
-  <div *ngIf="loading" class="text-muted">Chargement…</div>
-
-  <div *ngIf="!loading && certificats.length === 0" class="text-muted">
-    Aucun certificat disponible.
+<div class="certificate-container">
+  <!-- En-tête de section -->
+  <div class="certificate-header">
+    <h2 class="certificate-title">Mes Certificats de Formation</h2>
+    <p class="certificate-subtitle">Vos attestations de réussite aux formations</p>
   </div>
 
-  <table class="table table-hover mt-3" *ngIf="certificats.length > 0">
-    <thead>
-    <tr>
-      <th>Formation</th>
-      <th>Section</th>
-      <th>Score</th>
-      <th>Date</th>
-      <th>Télécharger</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let cert of certificats">
-      <td>{{ cert.formationTitle }}</td>
-      <td>{{ cert.sectionTitle }}</td>
-      <td>{{ cert.percent | number:'1.0-0' }}%</td>
-      <td>{{ cert.completedAt | date:'dd/MM/yyyy HH:mm' }}</td>
-      <td>
-        <button class="btn btn-sm btn-outline-primary"
-                (click)="downloadCert(cert.resultId)">
-          Télécharger
-        </button>
-      </td>
-    </tr>
-    </tbody>
-  </table>
+  <!-- États de chargement et vide -->
+  <div *ngIf="loading" class="certificate-state">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement en cours...</span>
+    </div>
+    <p class="text-muted mt-2">Chargement de vos certificats...</p>
+  </div>
+
+  <div *ngIf="!loading && certificats.length === 0" class="certificate-state">
+    <div class="empty-state">
+      <i class="bi bi-file-earmark-text fs-1 text-muted"></i>
+      <h4 class="text-muted mt-3">Aucun certificat disponible</h4>
+      <p class="text-muted">Vous n'avez pas encore obtenu de certificats de formation.</p>
+    </div>
+  </div>
+
+  <!-- Liste des certificats -->
+  <div *ngFor="let cert of certificats" class="certificate-card">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+          <h4 class="certificate-formation-title mb-1">{{ cert.formationTitle }}</h4>
+          <h5 class="certificate-section-title text-muted">{{ cert.sectionTitle }}</h5>
+        </div>
+        <div class="certificate-actions">
+          <button class="btn btn-outline-primary me-2" (click)="downloadCert(cert.id ?? cert.resultId)">
+            <i class="bi bi-download me-1"></i> Télécharger
+          </button>
+          <button class="btn btn-outline-secondary" (click)="togglePreview(cert)">
+            <i class="bi" [class.bi-eye]="!cert.showPreview" [class.bi-eye-slash]="cert.showPreview"></i>
+            {{ cert.showPreview ? 'Masquer' : 'Aperçu' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Aperçu du PDF -->
+      <div class="card-body preview-container" *ngIf="cert.showPreview && cert.previewUrl">
+        <div class="pdf-toolbar d-flex justify-content-between mb-2">
+          <span class="badge bg-light text-dark">
+            <i class="bi bi-filetype-pdf me-1"></i> Document certifié
+          </span>
+          <span class="text-muted">Zoom:
+            <button class="btn btn-sm btn-outline-secondary ms-2" (click)="adjustZoom(cert, -0.1)">-</button>
+            <span class="mx-2">{{ (cert.zoomLevel || 1) * 100 }}%</span>
+            <button class="btn btn-sm btn-outline-secondary" (click)="adjustZoom(cert, 0.1)">+</button>
+          </span>
+        </div>
+
+        <pdf-viewer [src]="cert.previewUrl"
+                    [render-text]="true"
+                    [original-size]="false"
+                    [zoom]="cert.zoomLevel || 1"
+                    style="display: block; height: 600px; border: 1px solid #eee; border-radius: 4px;">
+        </pdf-viewer>
+      </div>
+
+      <!-- Pied de carte avec métadonnées -->
+      <div class="card-footer">
+        <div class="d-flex justify-content-between">
+          <div class="certificate-meta">
+            <span class="badge rounded-pill bg-success me-2">
+              <i class="bi bi-check-circle me-1"></i> Réussi
+            </span>
+            <span class="text-muted me-3">
+              <i class="bi bi-percent me-1"></i> Score: {{ cert.percent | number:'1.0-0' }}%
+            </span>
+            <span class="text-muted">
+              <i class="bi bi-calendar me-1"></i> Obtenu le: {{ cert.completedAt | date:'dd/MM/yyyy' }}
+            </span>
+          </div>
+          <div class="certificate-id">
+            <small class="text-muted">ID: {{ cert.id ?? cert.resultId }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

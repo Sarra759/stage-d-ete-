@@ -1,0 +1,92 @@
+.certificate-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.certificate-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.certificate-title {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.certificate-subtitle {
+  color: #7f8c8d;
+  font-size: 1.1rem;
+}
+
+.certificate-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+}
+
+.certificate-card {
+  margin-bottom: 2rem;
+  transition: transform 0.2s;
+}
+
+.certificate-card:hover {
+  transform: translateY(-2px);
+}
+
+.certificate-formation-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #34495e;
+}
+
+.certificate-section-title {
+  font-size: 1rem;
+}
+
+.certificate-actions {
+  white-space: nowrap;
+}
+
+.preview-container {
+  background-color: #f8f9fa;
+  border-radius: 0.25rem;
+}
+
+.certificate-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .certificate-actions {
+    margin-top: 1rem;
+    width: 100%;
+  }
+
+  .certificate-actions button {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .card-footer {
+    flex-direction: column;
+  }
+
+  .certificate-meta {
+    margin-bottom: 0.5rem;
+  }
+}

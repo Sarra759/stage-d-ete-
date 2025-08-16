@@ -16,7 +16,9 @@ export interface Quiz {
   };  section?: {
     id: number;
     title?: string;  // ⬅️ Ajoute "?" ici
-}}
+}
+  attempted?: boolean;  // 👈 ajoute ça
+}
 
 @Injectable({
   providedIn: 'root'

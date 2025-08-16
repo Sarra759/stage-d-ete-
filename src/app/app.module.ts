@@ -28,6 +28,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import  {MatToolbarModule} from '@angular/material/toolbar';
 import {CKEditorModule} from "@ckeditor/ckeditor5-angular";
+import { SafeUrlPipe } from './pipes/safe-url.pipe';  // 👈 importe le pipe
 
 import { FormsModule } from '@angular/forms';
 export function HttpLoaderFactory(http: HttpClient) {
@@ -70,6 +71,7 @@ import { Notification1Component } from './notification1/notification1.component'
 import { QuizglobalComponent } from './quizglobal/quizglobal.component';
 import { MyquizzesComponent } from './myquizzes/myquizzes.component';
 import { CertificatComponent } from './certificat/certificat.component';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
   declarations: [
@@ -82,6 +84,7 @@ import { CertificatComponent } from './certificat/certificat.component';
     MyCoursesComponent,
     FormationDetailsComponent,
     AddCourseComponent,
+    SafeUrlPipe ,// 👈 ajoute le pipe ici
 
     FormationsComponent,
     FilterPipe,
@@ -120,6 +123,7 @@ import { CertificatComponent } from './certificat/certificat.component';
         MatButtonModule,
         MatToolbarModule,
         MatCardModule,
+      PdfViewerModule,
         MatProgressBarModule,
         MatBadgeModule,
         MatChipsModule,

@@ -3,9 +3,6 @@ import { ActivatedRoute } from '@angular/router';
 import { QuizResultService } from '../services/quiz-result.service';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
-import { ViewChild } from '@angular/core';
 
 @Component({
   selector: 'app-formateur-quiz-results',
@@ -16,8 +13,17 @@ export class FormateurQuizResultsComponent implements OnInit {
   results: any[] = [];
   quizId!: number;
   formateurId!: number;
-  displayedColumns: string[] = ['user', 'role', 'quiz', 'section', 'formation', 'score', 'date'];
-  allResults: any[] = []; // Tous les résultats
+  displayedColumns: string[] = [
+    'user',
+    'role',
+    'quiz',
+    'section',
+    'formation',
+    'score',
+    'date',
+    'actions'
+  ];
+  allResults: any[] = []; // Tous les résultats récupérés
   selectedRole: string = ''; // Rôle sélectionné
   showRoleFilter = false;
 
@@ -27,31 +33,44 @@ export class FormateurQuizResultsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.quizId = +this.route.snapshot.paramMap.get('quizId')!;
+    const quizId = this.route.snapshot.paramMap.get('quizId');
+    const resultId = this.route.snapshot.paramMap.get('resultId');
     this.formateurId = +sessionStorage.getItem('userId')!;
 
-    if (this.formateurId && this.quizId) {
+    if (resultId) {
+      // 🔹 Cas d’un seul résultat (depuis notification)
+      this.quizResultService.getResultById(+resultId).subscribe(
+        (data) => {
+          this.allResults = [data];
+          this.results = [data];
+          console.log('Résultat unique récupéré :', data);
+        },
+        (error) => console.error('Erreur lors du chargement du résultat :', error)
+      );
+    } else if (quizId && this.formateurId) {
+      // 🔹 Cas classique : liste de résultats d’un quiz
+      this.quizId = +quizId;
       this.quizResultService.getResultsByFormateurAndQuiz(this.formateurId, this.quizId).subscribe(
         (data) => {
           this.allResults = data;
           this.results = [...data];
-          console.log('Résultats récupérés :', data);
+          console.log('Résultats quiz récupérés :', data);
         },
-        (error) => {
-          console.error('Erreur lors du chargement des résultats :', error);
-        }
+        (error) => console.error('Erreur lors du chargement des résultats :', error)
       );
     }
   }
+
+  // ✅ Export Excel avec DTO plat
   exportToExcel(): void {
     const excelData = this.results.map(r => ({
-      Utilisateur: r.user.name,
-      Email: r.user.email || '–',
-      Rôle: r.user.role,
-      Quiz: r.quiz.title,
-      Section: r.quiz.section?.title || '–',
-      Formation: r.quiz.section?.formation?.title || '–',
-      Score: `${r.score} / ${r.quiz.maxMarks}`,
+      Utilisateur: r.userName,
+      Email: r.userEmail || '–',
+      Rôle: r.userRole,
+      Quiz: r.quizTitle,
+      Section: r.sectionTitle || '–',
+      Formation: r.formationTitle || '–',
+      Score: `${r.score} / ${r.quizMaxMarks}`,
       Date: new Date(r.completedAt).toLocaleString()
     }));
 
@@ -67,13 +86,12 @@ export class FormateurQuizResultsComponent implements OnInit {
     saveAs(blob, `resultats_quiz_${this.quizId}.xlsx`);
   }
 
+  // ✅ Filtre par rôle avec DTO plat
   applyRoleFilter(): void {
     if (this.selectedRole) {
-      this.results = this.allResults.filter(r => r.user.role === this.selectedRole);
+      this.results = this.allResults.filter(r => r.userRole === this.selectedRole);
     } else {
       this.results = [...this.allResults];
     }
   }
-
-
 }

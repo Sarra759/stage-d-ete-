@@ -77,8 +77,12 @@
                   <button class="btn btn-outline-secondary" (click)="openEdit(q)">
                     <i class="fas fa-edit me-1"></i>Modifier
                   </button>
-                  <button class="btn btn-outline-dark">
-                    <i class="fas fa-chart-bar me-1"></i>Résultats
+                  <button mat-button [routerLink]="['/quiz', q.qid, 'results']"
+                          [queryParams]="{ formateurId: formateurId }"
+                          class="action-button results-button">
+                    <mat-icon>bar_chart</mat-icon>
+                    <span>Results</span>
+                    <div class="button-hover-effect"></div>
                   </button>
                 </div>
               </div>

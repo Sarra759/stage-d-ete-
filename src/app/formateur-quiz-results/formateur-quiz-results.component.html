@@ -21,8 +21,6 @@
           <mat-option value="Operateur">Opérateur</mat-option>
         </mat-select>
       </mat-form-field>
-
-
     </div>
   </div>
 
@@ -42,12 +40,11 @@
             <mat-icon>account_circle</mat-icon>
           </div>
           <div class="user-info">
-            <span class="user-name">{{ r.user.name }}</span>
-            <span class="user-email">{{ r.user.email || '–' }}</span>
+            <span class="user-name">{{ r.userName }}</span>
+            <span class="user-email">{{ r.userEmail || '–' }}</span>
           </div>
         </td>
       </ng-container>
-
       <!-- Rôle -->
       <ng-container matColumnDef="role">
         <th mat-header-cell *matHeaderCellDef class="header-cell">
@@ -57,12 +54,11 @@
           </div>
         </th>
         <td mat-cell *matCellDef="let r" class="data-cell">
-          <span class="role-badge" [ngClass]="'role-' + r.user.role.toLowerCase()">
-            {{ r.user.role }}
+          <span class="role-badge" [ngClass]="'role-' + r.userRole.toLowerCase()">
+            {{ r.userRole }}
           </span>
         </td>
       </ng-container>
-
       <!-- Quiz -->
       <ng-container matColumnDef="quiz">
         <th mat-header-cell *matHeaderCellDef class="header-cell">
@@ -72,10 +68,9 @@
           </div>
         </th>
         <td mat-cell *matCellDef="let r" class="data-cell">
-          {{ r.quiz.title }}
+          {{ r.quizTitle }}
         </td>
       </ng-container>
-
       <!-- Formation -->
       <ng-container matColumnDef="formation">
         <th mat-header-cell *matHeaderCellDef class="header-cell">
@@ -85,7 +80,20 @@
           </div>
         </th>
         <td mat-cell *matCellDef="let r" class="data-cell">
-          {{ r.quiz.section?.formation?.title || '–' }}
+          {{ r.formationTitle || '–' }}
+        </td>
+      </ng-container>
+
+      <!-- Section -->
+      <ng-container matColumnDef="section">
+        <th mat-header-cell *matHeaderCellDef class="header-cell">
+          <div class="header-content">
+            <mat-icon>layers</mat-icon>
+            <span>Section</span>
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let r" class="data-cell">
+          {{ r.sectionTitle || '–' }}
         </td>
       </ng-container>
 
@@ -99,20 +107,8 @@
         </th>
         <td mat-cell *matCellDef="let r" class="data-cell">
           <div class="score-container">
-            <span class="score-value">{{ r.score }} / {{ r.quiz.maxMarks }}</span>
+            <span class="score-value">{{ r.score }} / {{ r.quizMaxMarks }}</span>
           </div>
-        </td>
-      </ng-container>
-      <!-- Section -->
-      <ng-container matColumnDef="section">
-        <th mat-header-cell *matHeaderCellDef class="header-cell">
-          <div class="header-content">
-            <mat-icon>layers</mat-icon>
-            <span>Section</span>
-          </div>
-        </th>
-        <td mat-cell *matCellDef="let r" class="data-cell">
-          {{ r.quiz.section?.title || '–' }}
         </td>
       </ng-container>
 
@@ -156,6 +152,7 @@
         </td>
       </ng-container>
 
+      <!-- Lignes -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
@@ -170,8 +167,6 @@
   <div class="quiz-results-footer" *ngIf="results.length > 0">
     <div class="footer-info">
       <span>{{ results.length }} results displayed</span>
-
     </div>
-
   </div>
 </div>

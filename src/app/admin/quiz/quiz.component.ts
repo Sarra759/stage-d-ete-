@@ -4,6 +4,7 @@ import { QuizService, Quiz } from '../../services/quiz.service';
 import { forkJoin } from 'rxjs';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import Swal from "sweetalert2";
 @Component({
   selector: 'app-quiz',
   templateUrl: './quiz.component.html',
@@ -183,5 +184,53 @@ export class QuizComponent implements OnInit {
       }
     });
   }
+  generateCert(r: QuizResultAdminDTO) {
+    this.quizResultService.generateCertificate(r.resultId).subscribe({
+      next: (blob) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `certificate-${r.resultId}.pdf`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+
+        r.certificateGenerated = true;
+
+        // ✅ Succès avec SweetAlert2
+        Swal.fire({
+          icon: 'success',
+          title: 'Certificat généré 🎓',
+          text: `Le certificat de ${r.userName} a été généré et envoyé avec succès à l'opérateur.`,
+          confirmButtonText: 'OK'
+        });
+      },
+      error: (err) => {
+        if (err.status === 403) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Non éligible ⚠️',
+            text: `${r.userName} n’a pas atteint le score requis pour obtenir un certificat.`
+          });
+        } else if (err.status === 409) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Déjà généré',
+            text: `Le certificat de ${r.userName} existe déjà.`,
+            confirmButtonText: 'OK'
+          });
+          r.certificateGenerated = true;
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Erreur ❌',
+            text: 'Une erreur est survenue lors de la génération du certificat.'
+          });
+          console.error("Erreur génération certificat", err);
+        }
+      }
+    });
+  }
+
+
+
 
 }

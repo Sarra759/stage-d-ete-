@@ -287,4 +287,9 @@ export class UserService {
   }
 
 
+  addOperator(operator: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/operators`, operator);
+  }
+
+
 }

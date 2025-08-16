@@ -175,6 +175,7 @@ export class MyquizzesComponent implements OnInit {
   }
 
   // ====== Submit (création / édition) ======
+  formateurId: any;
   submitCreate(): void {
     if (this.createForm.invalid || this.creating) return;
     this.creating = true;

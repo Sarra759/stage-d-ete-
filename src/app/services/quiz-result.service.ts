@@ -21,6 +21,7 @@ export interface QuizResultAdminDTO {
   quizMaxMarks?: string | number;   // ⬅️ ICI
   completedAt: string;
   eligibleForCertificate: boolean; // ✅ ajouté
+  certificateGenerated: boolean;   // ✅ ajout
 
 }
 @Injectable({
@@ -33,9 +34,11 @@ export class QuizResultService {
     return this.http.get<any[]>(`${baseUrl}/quiz-result/by-formateur/${formateurId}`);
   }
 
-  getResultsByFormateurAndQuiz(formateurId: number, quizId: number): Observable<any[]> {
-    return this.http.get<any[]>(`${baseUrl}/quiz-result/by-formateur/${formateurId}/quiz/${quizId}`);
+
+  getResultsByFormateurAndQuiz(formateurId: number, quizId: number): Observable<QuizResultAdminDTO[]> {
+    return this.http.get<QuizResultAdminDTO[]>(`${baseUrl}/quiz-result/by-formateur/${formateurId}/quiz/${quizId}`);
   }
+
 
   getAdminResults(filters?: {
     formationId?: number; sectionId?: number; quizId?: number; userId?: number;
@@ -57,6 +60,15 @@ export class QuizResultService {
       responseType: 'blob'
     });
   }
+  getResultById(resultId: number) {
+    return this.http.get<QuizResultAdminDTO>(`${baseUrl}/quiz-result/${resultId}`);
+  }
 
+  generateCertificate(resultId: number, minPercent: number = 90) {
+    return this.http.post(`${baseUrl}/quiz-result/${resultId}/certificate/generate`, null, {
+      params: { minPercent: minPercent.toString() },
+      responseType: 'blob'
+    });
+  }
 
 }

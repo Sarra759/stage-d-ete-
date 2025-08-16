@@ -109,10 +109,11 @@
               </td>
               <td>
                 <button class="btn btn-sm btn-outline-primary"
-                        [disabled]="!r.eligibleForCertificate"
-                        (click)="downloadCert(r.resultId)">
-                  Télécharger
+                        [disabled]="!r.eligibleForCertificate || r.certificateGenerated"
+                        (click)="generateCert(r)">
+                  Générer certificat
                 </button>
+
               </td>
             </tr>
             </tbody>

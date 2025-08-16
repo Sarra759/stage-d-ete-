@@ -87,13 +87,9 @@ export class QuizglobalComponent implements OnInit {
     return `${prefix}:${this.userId}:${qid ?? 'NA'}`;
   }
 
-  hasAttempted(q: Quiz) {
-    return localStorage.getItem(this.key('attempted', q.qid)) === '1';
-  }
-
 // ✅ On peut démarrer tant que PAS déjà tenté
   canStart(q: Quiz) {
-    return !this.hasAttempted(q);
+    return !q.attempted;  // ✅ vrai backend
   }
 
 // appelé au clic "Start" dans la carte

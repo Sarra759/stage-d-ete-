@@ -37,6 +37,7 @@
     "file-saver": "^2.0.5",
     "jquery": "^3.7.1",
     "jquery.easing": "^1.4.1",
+    "ng2-pdf-viewer": "^10.4.0",
     "ngx-editor": "^10.1.0",
     "ngx-toastr": "^19.0.0",
     "ngx-ui-loader": "^14.0.0",

@@ -1,11 +1,60 @@
 <div class="operators-management-container">
-  <div class="operators-header">
-    <h2 class="operators-title">Gestion des opérateurs</h2>
-    <button mat-flat-button color="primary" class="add-operator-btn">
-      <mat-icon>person_add</mat-icon>
-      Ajouter un opérateur
-    </button>
+  <div class="operators-management-container">
+    <div class="operators-header">
+      <h2 class="operators-title">Gestion des opérateurs</h2>
+      <button mat-flat-button color="primary" (click)="showForm = !showForm">
+        <mat-icon>person_add</mat-icon>
+        Ajouter un opérateur
+      </button>
+    </div>
+
+    <!-- TABLEAU (comme avant) -->
+    <div *ngIf="!showForm">
+      <!-- 👉 colle ton tableau ici exactement comme tu l’avais -->
+    </div>
+
+    <!-- FORMULAIRE -->
+    <div *ngIf="showForm" class="add-operator-form">
+      <form [formGroup]="signupForm" (ngSubmit)="onSubmit()">
+        <mat-form-field><input matInput placeholder="Nom" formControlName="name"></mat-form-field>
+        <mat-form-field><input matInput placeholder="Email" formControlName="email"></mat-form-field>
+        <mat-form-field><input matInput type="password" placeholder="Mot de passe" formControlName="password"></mat-form-field>
+        <mat-form-field>
+          <mat-select placeholder="Rôle" formControlName="role">
+            <mat-option *ngFor="let r of roles" [value]="r">{{r}}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <!-- Département -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Département</mat-label>
+          <mat-select formControlName="departmentId">
+            <mat-option *ngFor="let d of departments" [value]="d.id">{{ d.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Catégorie -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Catégorie</mat-label>
+          <mat-select formControlName="categoryId">
+            <mat-option *ngFor="let c of categories" [value]="c.id">{{ c.name }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Ligne -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Ligne</mat-label>
+          <mat-select formControlName="lineId">
+            <mat-option *ngFor="let l of lines" [value]="l.id">{{ l.nom }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+
+        <button mat-raised-button color="primary" type="submit">Enregistrer</button>
+        <button mat-button type="button" (click)="showForm = false">Annuler</button>
+      </form>
+    </div>
   </div>
+
   <div *ngIf="loading" class="loading-state">
     <mat-spinner diameter="40"></mat-spinner>
     <span>Chargement des données...</span>

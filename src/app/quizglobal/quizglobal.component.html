@@ -107,11 +107,10 @@
               </span>
             </div>
             <button
-              mat-raised-button
-              color="primary"
-              (click)="onStart(q)"
-              [disabled]="!canStart(q)">
-              {{ hasAttempted(q) ? 'Completed' : 'Start' }}
+              class="btn btn-primary btn-sm"
+              [disabled]="!canStart(q)"
+              (click)="onStart(q)">
+              {{ q.attempted ? 'Completed' : 'Start' }}
             </button>
 
           </div>

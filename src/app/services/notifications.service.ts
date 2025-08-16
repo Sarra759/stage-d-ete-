@@ -14,6 +14,10 @@ export interface Notification {
   // NEW (facultatif mais pratique pour l’UI)
   status?: NotifStatus;
   targetFormationTitle?: string | null;
+  targetResultId?: number;  // 👈 ajouté
+  targetQuizId?: number;
+  quizId?: number;
+  quizTitle?: string;// 👈 ajouté
 }
 @Injectable({
   providedIn: 'root'
