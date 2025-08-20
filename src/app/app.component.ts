@@ -1,10 +1,8 @@
-// app.component.ts
 import { Router, NavigationEnd } from '@angular/router';
 import { UserService } from './services/user-service.service';
-// + ajoute l'import avec alias
 import { NotificationsService, Notification as ApiNotification } from './services/notifications.service';
 import { Component, OnDestroy, OnInit, HostListener } from '@angular/core';
-import { forkJoin, of, Subscription, interval, fromEvent } from 'rxjs';
+import { forkJoin, Subscription, interval, fromEvent } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -24,19 +22,24 @@ export class AppComponent implements OnInit, OnDestroy {
   notifications: ApiNotification[] = [];
   notifOpen = false;
   loadingNotif = false;
-  unreadCount = 0;   // ← le badge (tu l'as déjà déclaré)
+  unreadCount = 0;
+
   private badgeInterval?: Subscription;
-  // 👇 présence
   private hbSub?: Subscription;
   private visSub?: Subscription;
-  private unreadSub?: Subscription; // 👈 ajout
+  private unreadSub?: Subscription;
 
-  constructor(private router: Router, private userService: UserService,    private notifSrv: NotificationsService,          // 👈 injecte le service
+  constructor(
+    private router: Router,
+    private userService: UserService,
+    private notifSrv: NotificationsService
   ) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         const url = event.urlAfterRedirects;
-        const loggedIn = !!sessionStorage.getItem('email');
+
+        // ✅ Vérification par userId plutôt que email
+        const loggedIn = !!sessionStorage.getItem('userId');
         this.userImage = sessionStorage.getItem('imageBase64') || '';
 
         const hideRoutes = ['/login', '/signup', '/forgot-password'];
@@ -44,18 +47,17 @@ export class AppComponent implements OnInit, OnDestroy {
         const isAdminDash = url.startsWith('/dashboard');
         const isQuizStart = url.startsWith('/start/');
 
+        // ✅ Navbar reste affichée tant qu'un userId existe
         this.showNavbar = loggedIn && !mustHide && !isAdminDash;
         this.hideNavLinks = isQuizStart;
 
-        // ⚠️ adapte si tes rôles ne sont pas "ADMIN"
         this.isAdmin = sessionStorage.getItem('role') === 'ADMIN';
-
         this.userRole = (sessionStorage.getItem('role') || '').toLowerCase();
         this.userName = sessionStorage.getItem('username') || '';
       }
-      const uid = Number(sessionStorage.getItem('userId') || 0);
-      if (uid) this.refreshUnread(uid); // 👈 rafraîchir le badge à chaque navigation
 
+      const uid = Number(sessionStorage.getItem('userId') || 0);
+      if (uid) this.refreshUnread(uid);
     });
   }
 
@@ -63,22 +65,18 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const userId = Number(sessionStorage.getItem('userId'));
     if (!userId) return;
-    this.refreshUnread(userId); // 1er chargement du badge
 
-    this.unreadSub = interval(60000).subscribe(() => { // toutes les 60s (optionnel)
-      this.refreshUnread(userId);
-    });
+    this.refreshUnread(userId);
+    this.unreadSub = interval(60000).subscribe(() => this.refreshUnread(userId));
     this.loadUnreadCount();
     this.badgeInterval = interval(30000).subscribe(() => this.loadUnreadCount());
 
-    // Ping immédiat si l’onglet est visible
     if (document.visibilityState === 'visible') {
       this.userService.pingPresence(userId).subscribe({
         error: (e) => console.debug('ping initial ignoré', e),
       });
     }
 
-    // Ping toutes les 30s si l’onglet est visible
     this.hbSub = interval(30000).subscribe(() => {
       if (document.visibilityState === 'visible') {
         this.userService.pingPresence(userId).subscribe({
@@ -87,7 +85,6 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Quand l’onglet redevient visible → ping
     this.visSub = fromEvent(document, 'visibilitychange').subscribe(() => {
       if (document.visibilityState === 'visible') {
         this.userService.pingPresence(userId).subscribe({
@@ -96,12 +93,12 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Soft logout à la fermeture / refresh
     window.addEventListener('beforeunload', () => {
       const id = Number(sessionStorage.getItem('userId'));
       if (id) this.userService.softLogout(id);
     });
   }
+
   private refreshUnread(userId: number) {
     this.notifSrv.getUnreadCountForUser(userId).subscribe({
       next: (c) => (this.unreadCount = c ?? 0),
@@ -112,11 +109,10 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.hbSub?.unsubscribe();
     this.visSub?.unsubscribe();
-    this.unreadSub?.unsubscribe(); // 👈 éviter les fuites
+    this.unreadSub?.unsubscribe();
     this.badgeInterval?.unsubscribe();
-
   }
-  // =======================================
+
   logout(): void {
     const userId = sessionStorage.getItem('userId');
     if (!userId) {
@@ -142,8 +138,8 @@ export class AppComponent implements OnInit, OnDestroy {
   get formattedRole(): string {
     if (!this.userRole) return '';
     switch (this.userRole.toUpperCase()) {
-      case 'RECEPTIONIST':
-        return 'Réceptionniste';
+      case 'Cadre':
+        return 'Cadre';
       case 'OPERATEUR':
         return 'Opérateur';
       case 'FORMATEUR':
@@ -169,8 +165,8 @@ export class AppComponent implements OnInit, OnDestroy {
   loadUnreadCount(): void {
     if (!this.userId) return;
     this.notifSrv.getUnreadCountForUser(this.userId).subscribe({
-      next: (n) => this.unreadCount = n ?? 0,
-      error: () => this.unreadCount = 0
+      next: (n) => (this.unreadCount = n ?? 0),
+      error: () => (this.unreadCount = 0),
     });
   }
 
@@ -181,19 +177,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
     this.notifSrv.getNotificationsForUser(this.userId).subscribe({
       next: (list) => {
-        // garde les 10 dernières
         this.notifications = (list || []).slice(0, 10);
 
-        // marquer comme lues côté back (pour celles non lues)
-        const unread = this.notifications.filter(n => !n.read);
+        const unread = this.notifications.filter((n) => !n.read);
         if (unread.length) {
-          forkJoin(unread.map(n => this.notifSrv.markAsRead(n.id))).subscribe({
-            complete: () => this.unreadCount = 0
+          forkJoin(unread.map((n) => this.notifSrv.markAsRead(n.id))).subscribe({
+            complete: () => (this.unreadCount = 0),
           });
         }
       },
       error: () => {},
-      complete: () => this.loadingNotif = false
+      complete: () => (this.loadingNotif = false),
     });
   }
 
@@ -201,7 +195,6 @@ export class AppComponent implements OnInit, OnDestroy {
     this.notifOpen = false;
   }
 
-// Fermer si clic à l’extérieur
   @HostListener('document:click', ['$event'])
   onDocClick(ev: MouseEvent) {
     const target = ev.target as HTMLElement;
@@ -209,5 +202,4 @@ export class AppComponent implements OnInit, OnDestroy {
       this.closeNotifPanel();
     }
   }
-
 }

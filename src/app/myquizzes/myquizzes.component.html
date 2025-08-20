@@ -44,10 +44,6 @@
                   <i class="fas fa-book me-1 small"></i>
                   {{ q.formation?.title || 'Aucune formation associée' }}
                 </span>
-                <span class="d-inline-flex align-items-center">
-                  <i class="fas fa-tag me-1 small"></i>
-                  Programming Practice
-                </span>
               </div>
 
               <p class="text-muted mb-3">
@@ -67,27 +63,25 @@
                   </span>
                 </div>
 
+                <!-- Boutons actions -->
                 <div class="btn-group btn-group-sm">
-                  <button mat-button [routerLink]="'/view-questions/' + q.qid + '/' + q.title"
-                          class="action-button question-button">
-                    <mat-icon>question_answer</mat-icon>
-                    <span>Questions</span>
-                    <div class="button-hover-effect"></div>
-                  </button>
+                  <a class="btn btn-outline-primary"
+                     [routerLink]="'/view-questions/' + q.qid + '/' + q.title">
+                    <i class="fas fa-question-circle me-1"></i> Questions
+                  </a>
                   <button class="btn btn-outline-secondary" (click)="openEdit(q)">
-                    <i class="fas fa-edit me-1"></i>Modifier
+                    <i class="fas fa-edit me-1"></i> Modifier
                   </button>
-                  <button mat-button [routerLink]="['/quiz', q.qid, 'results']"
-                          [queryParams]="{ formateurId: formateurId }"
-                          class="action-button results-button">
-                    <mat-icon>bar_chart</mat-icon>
-                    <span>Results</span>
-                    <div class="button-hover-effect"></div>
-                  </button>
+                  <a class="btn btn-outline-success"
+                     [routerLink]="['/quiz', q.qid, 'results']"
+                     [queryParams]="{ formateurId: formateurId }">
+                    <i class="fas fa-chart-bar me-1"></i> Résultats
+                  </a>
                 </div>
               </div>
             </div>
 
+            <!-- Menu contextuel -->
             <div class="dropdown">
               <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="fas fa-ellipsis-vertical"></i>
@@ -96,7 +90,14 @@
                 <li><a class="dropdown-item" href="#"><i class="fas fa-copy me-2"></i>Dupliquer</a></li>
                 <li><a class="dropdown-item" href="#"><i class="fas fa-share-alt me-2"></i>Partager</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash-alt me-2"></i>Supprimer</a></li>
+                <!-- ✅ Suppression reliée à ton TS -->
+                <li>
+                <li>
+                  <button class="dropdown-item text-danger" (click)="onDeleteQuiz(q.qid)">
+                    <i class="fas fa-trash me-2"></i> Supprimer
+                  </button>
+                </li>
+
               </ul>
             </div>
           </div>
@@ -115,6 +116,7 @@
     </button>
   </div>
 </div>
+
 
 <!-- ===== Offcanvas ===== -->
 <div class="offcanvas offcanvas-center"

@@ -29,7 +29,8 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 import  {MatToolbarModule} from '@angular/material/toolbar';
 import {CKEditorModule} from "@ckeditor/ckeditor5-angular";
 import { SafeUrlPipe } from './pipes/safe-url.pipe';  // 👈 importe le pipe
-
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AuthInterceptor } from './interceptors/auth.interceptor';
 import { FormsModule } from '@angular/forms';
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -72,6 +73,9 @@ import { QuizglobalComponent } from './quizglobal/quizglobal.component';
 import { MyquizzesComponent } from './myquizzes/myquizzes.component';
 import { CertificatComponent } from './certificat/certificat.component';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { HistoryComponent } from './history/history.component';
+import { CreateCourseComponent } from './create-course/create-course.component';
+import { EditFormationComponent } from './edit-formation/edit-formation.component';
 
 @NgModule({
   declarations: [
@@ -101,6 +105,9 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
     QuizglobalComponent,
     MyquizzesComponent,
     CertificatComponent,
+    HistoryComponent,
+    CreateCourseComponent,
+    EditFormationComponent,
   ],
     imports: [
         BrowserModule,
@@ -162,9 +169,13 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
         MatMenuModule,
         ScheduleModule, RecurrenceEditorModule, MatProgressSpinnerModule, MatOptionModule, MatSelectModule, MatRadioModule, MatTableModule, MatPaginatorModule,
     ],
-  providers: [AuthGuard],
-  exports: [
-    FilterPipe
+  providers: [
+    AuthGuard,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: AuthInterceptor,
+      multi: true
+    }
   ],
   bootstrap: [AppComponent]
 })

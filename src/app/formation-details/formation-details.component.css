@@ -1339,3 +1339,20 @@ button.mat-flat-button {
   border-radius: inherit;
   opacity: 0;
 }
+.add-section-card {
+  border: 2px dashed #ccc;
+  border-radius: 10px;
+  background: #f9f9f9;
+  transition: all 0.2s ease-in-out;
+}
+
+.add-section-card:hover {
+  border-color: #3f51b5;
+  background: #f1f5ff;
+}
+.card-header mat-icon {
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+}

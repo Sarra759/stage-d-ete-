@@ -15,7 +15,7 @@ export class InstructionComponent implements OnInit {
   marksPerQuestion = 0;
   formationId!: number;
   hasViewedFormation = false; // ou true si déjà vue
-  userRole = localStorage.getItem('role') || ''; // ex: 'Cadre', 'Operateur', ...
+  userRole = (sessionStorage.getItem('role') || '').toLowerCase();
 
   constructor(
     private route: ActivatedRoute,

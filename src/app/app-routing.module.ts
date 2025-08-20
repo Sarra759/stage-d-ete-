@@ -22,6 +22,8 @@ import {Notification1Component} from "./notification1/notification1.component";
 import {QuizglobalComponent} from "./quizglobal/quizglobal.component";
 import {MyquizzesComponent} from "./myquizzes/myquizzes.component";
 import {CertificatComponent} from "./certificat/certificat.component";
+import { HistoryComponent } from './history/history.component';
+import {EditFormationComponent} from "./edit-formation/edit-formation.component";
 
 
 
@@ -50,7 +52,8 @@ const routes: Routes = [
   { path: 'certificats', component: CertificatComponent },
   { path: 'formateur-results/:quizId', component: FormateurQuizResultsComponent },
   { path: 'quiz-result/:resultId', component: FormateurQuizResultsComponent },
-
+  { path: 'history', component: HistoryComponent },
+  { path: 'formation/edit/:id', component: EditFormationComponent },
   {
     path: 'admin',
     loadChildren: () => import('./admin/admin.module').then(m => m.AdminModule),

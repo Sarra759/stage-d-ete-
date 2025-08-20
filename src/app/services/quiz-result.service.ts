@@ -11,8 +11,7 @@ export interface QuizResultAdminDTO {
   userRole: string | null;            // ⬅️ ajouté// ⬅️ nouveau
   formationId: number | null;
   formationTitle: string | null;
-  sectionId: number | null;
-  sectionTitle: string | null;
+
   quizId: number | null;
   quizTitle: string | null;
   score: number;

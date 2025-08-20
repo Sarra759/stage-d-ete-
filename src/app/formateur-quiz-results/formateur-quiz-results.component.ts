@@ -17,7 +17,6 @@ export class FormateurQuizResultsComponent implements OnInit {
     'user',
     'role',
     'quiz',
-    'section',
     'formation',
     'score',
     'date',
@@ -68,7 +67,6 @@ export class FormateurQuizResultsComponent implements OnInit {
       Email: r.userEmail || '–',
       Rôle: r.userRole,
       Quiz: r.quizTitle,
-      Section: r.sectionTitle || '–',
       Formation: r.formationTitle || '–',
       Score: `${r.score} / ${r.quizMaxMarks}`,
       Date: new Date(r.completedAt).toLocaleString()

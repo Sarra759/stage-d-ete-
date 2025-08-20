@@ -145,6 +145,18 @@
   </div>
 
   <!-- Submit -->
-  <button class="btn btn-success me-2" type="submit" [disabled]="formationForm.invalid">✅ Enregistrer</button>
-  <button class="btn btn-secondary" type="button" (click)="router.navigate(['/admin/dashboard'])">❌ Annuler</button>
+  <!-- Bouton Enregistrer -->
+  <button class="btn btn-primary px-4 me-2 shadow-sm"
+          type="submit"
+          [disabled]="formationForm.invalid">
+    <i class="fas fa-save me-2"></i> Enregistrer
+  </button>
+
+  <!-- Bouton Annuler -->
+  <button class="btn btn-outline-secondary px-4 shadow-sm"
+          type="button"
+          (click)="router.navigate(['/admin/dashboard'])">
+    <i class="fas fa-times me-2"></i> Annuler
+  </button>
+
 </form>

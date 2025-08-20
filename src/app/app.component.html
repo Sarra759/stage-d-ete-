@@ -2,32 +2,32 @@
      class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm"
      style="border-bottom: 1px solid #eee; height: 64px; padding-top: 0; padding-bottom: 0;">
   <div class="container-fluid px-4">
-
     <!-- LOGO + BURGER -->
-    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+    <div class="navbar-brand d-flex align-items-center gap-2">
       <span class="fw-bold text-dark" style="font-size: 1.2rem;">VeLearning</span>
       <span class="badge bg-warning text-dark" style="font-size: 0.65rem;">PLATFORM</span>
-    </a>
-
+    </div>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
       <span class="navbar-toggler-icon"></span>
     </button>
-
     <!-- CONTENU DE LA NAVBAR -->
     <div class="collapse navbar-collapse" id="navbarContent">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0" *ngIf="!hideNavLinks">
+        <!-- Dashboard -->
         <li class="nav-item">
           <a class="nav-link fw-medium" routerLink="/dashboard">Dashboard</a>
         </li>
-
+        <!-- Formations -->
         <li class="nav-item dropdown" (mouseenter)="hoverDropdown = true" (mouseleave)="hoverDropdown = false">
-          <a class="nav-link nav-link-custom" href="#">
+          <!-- ✅ Correction : button au lieu de href="#" -->
+          <button class="nav-link nav-link-custom btn btn-link" type="button">
             <div class="d-flex align-items-center">
               <i class="fas fa-graduation-cap me-2 dropdown-icon"></i>
               <span>Formations</span>
               <i class="fas fa-chevron-down ms-2 dropdown-arrow" [class.rotate-180]="hoverDropdown"></i>
             </div>
-          </a>
+          </button>
+
           <ul class="dropdown-menu dropdown-animate shadow-lg"
               [class.show]="hoverDropdown"
               (mouseenter)="hoverDropdown = true"
@@ -67,28 +67,31 @@
             </li>
           </ul>
         </li>
-        <li class="nav-item" *ngIf="userRole === 'operateur'">
+
+        <!-- Certificats -->
+        <li class="nav-item" *ngIf="userRole === 'operateur' || userRole === 'cadre'">
           <a class="nav-link fw-medium" routerLink="/certificats">
             <i class="fas fa-award me-2"></i>Mes Certificats
           </a>
         </li>
 
+
+        <!-- Quiz -->
         <li class="nav-item dropdown"
             (mouseenter)="hoverQuizDropdown = true"
             (mouseleave)="hoverQuizDropdown = false">
-          <a class="nav-link nav-link-custom" href="#">
+          <!-- ✅ Correction : button au lieu de href="#" -->
+          <button class="nav-link nav-link-custom btn btn-link" type="button">
             <div class="d-flex align-items-center">
               <i class="fas fa-question-circle me-2 dropdown-icon"></i>
               <span>Quiz</span>
               <i class="fas fa-chevron-down ms-2 dropdown-arrow" [class.rotate-180]="hoverQuizDropdown"></i>
             </div>
-          </a>
-
+          </button>
           <ul class="dropdown-menu dropdown-animate shadow-lg"
               [class.show]="hoverQuizDropdown"
               (mouseenter)="hoverQuizDropdown = true"
               (mouseleave)="hoverQuizDropdown = false">
-
             <!-- Lien vers tous les quiz -->
             <li>
               <a class="dropdown-item d-flex align-items-center py-2" routerLink="/quizzes">
@@ -101,7 +104,6 @@
                 </div>
               </a>
             </li>
-
             <!-- Lien vers mes quiz -->
             <li *ngIf="userRole !== 'operateur'">
               <a class="dropdown-item d-flex align-items-center py-2" routerLink="/my-quizzes">
@@ -114,25 +116,20 @@
                 </div>
               </a>
             </li>
-
           </ul>
         </li>
-
       </ul>
-
 
       <!-- PARTIE PROFIL À DROITE -->
       <ul class="navbar-nav ms-auto align-items-center">
-        <li class="nav-item position-relative me-3">
         <li class="nav-item position-relative me-3 notif-bell-wrapper" (click)="$event.stopPropagation()">
           <button class="nav-link btn p-0 position-relative" (click)="notifOpen ? closeNotifPanel() : openNotifPanel()">
             <i class="fas fa-bell text-dark"></i>
             <span *ngIf="unreadCount > 0"
                   class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-      {{ unreadCount }}
-    </span>
+              {{ unreadCount }}
+            </span>
           </button>
-
           <!-- Panneau -->
           <div class="notif-panel shadow" *ngIf="notifOpen">
             <div class="notif-header">
@@ -161,9 +158,7 @@
           </div>
         </li>
 
-
-
-
+        <!-- Profil -->
         <li class="nav-item dropdown">
           <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
             <img [src]="getImageUrl(userImage)"
@@ -172,7 +167,6 @@
                  width="36"
                  height="36"
                  alt="Avatar">
-
             <div class="d-none d-lg-flex flex-column text-start">
               <span class="fw-semibold text-dark">{{ userName }}</span>
               <small class="text-muted text-capitalize">{{ formattedRole }}</small>
@@ -197,6 +191,15 @@
                 </div>
               </a>
             </li>
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-3 py-2" routerLink="/history">
+                <i class="fas fa-history text-warning fs-5"></i>
+                <div>
+                  <span class="fw-semibold">Historique</span><br>
+                  <small class="text-muted">Voir toutes les actions</small>
+                </div>
+              </a>
+            </li>
             <li><hr class="dropdown-divider"></li>
             <li>
               <button class="dropdown-item d-flex align-items-center gap-3 py-2 text-danger-hover" (click)="logout()">
@@ -213,11 +216,8 @@
     </div>
   </div>
 </nav>
-
 <main class="main-content">
-
   <div ngxUiLoaderBlurred [blur]="6">
     <router-outlet></router-outlet>
   </div>
-
 </main>

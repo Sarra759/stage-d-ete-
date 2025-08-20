@@ -100,13 +100,18 @@ export class QuizComponent implements OnInit {
   }
 
   toMarks(r: QuizResultAdminDTO): string {
+    // ⚠️ maxMarks est String -> on parse en nombre
     const total =
       r.quizId != null && this.maxMarksByQuizId[r.quizId] !== undefined
-        ? this.maxMarksByQuizId[r.quizId]
-        : 100;
-    const points = Math.round((Number(r.score) / 100) * total);
+        ? Number(this.maxMarksByQuizId[r.quizId])
+        : (Number(r.quizMaxMarks) || 100);
+
+    // r.score est déjà une note en points -> pas besoin de diviser par 100
+    const points = Math.round(Number(r.score));
+
     return `${points}/${total}`;
   }
+
 
   roleBadge(role?: string | null) {
     switch (this.norm(role)) {
@@ -126,7 +131,6 @@ export class QuizComponent implements OnInit {
       Email: r.userEmail ?? '—',
       Role: r.userRole ?? '—',
       Course: r.formationTitle ?? '—',
-      Section: r.sectionTitle ?? '—',
       Quiz: r.quizTitle ?? '—',
       'Score (points)': this.toMarks(r),                 // ex: "50/100"
       'Score (%)': `${Number(r.score).toFixed(0)}%`,     // ex: "50%"

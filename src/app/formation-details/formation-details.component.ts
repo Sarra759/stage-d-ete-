@@ -2,19 +2,19 @@
 import { Component, TemplateRef, ViewChild, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 import { forkJoin, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
+import Swal from 'sweetalert2';
+
 import { CourseService } from '../services/course.service';
 import { Course } from '../models/course';
 import { FormationService } from '../services/formation.service';
 import { Formation } from '../models/formation';
 import { UserService } from '../services/user-service.service';
-import {Section, SectionService} from "../services/section.service";
-import {Quiz, QuizService} from "../services/quiz.service";
-import Swal from "sweetalert2";
-import {switchMap, tap} from "rxjs";
+import { Section, SectionService } from '../services/section.service';
+import { Quiz, QuizService } from '../services/quiz.service';
 
 @Component({
   selector: 'app-formation-details',
@@ -23,6 +23,7 @@ import {switchMap, tap} from "rxjs";
 })
 export class FormationDetailsComponent implements OnInit {
   @ViewChild('accessDialog') accessDialogTemplate!: TemplateRef<any>;
+
   formationId!: number;
   userId!: number;
   userRole: string = '';
@@ -32,38 +33,44 @@ export class FormationDetailsComponent implements OnInit {
   formationDescription: string = '';
   formationLoaded = false;
   formationTitle: string = '';
+  formation!: Formation;
+
   menuMap: { [key: number]: any } = {};
-  isFormateurDeCetteFormation: boolean = false;
-  isCreateurDeCetteFormation: boolean = false;
-  canManageQuizzes: boolean = false;
+  isFormateurDeCetteFormation = false;
+  isCreateurDeCetteFormation = false;
+  canManageQuizzes = false;
 
   courses: Course[] = [];
+  coursesBySection: { [key: number]: Course[] } = {};
+  sections: Section[] = [];
+  quizzes: Quiz[] = [];
+  isEditMode = true;
   editingCourseId: number | null = null;
+  editingSectionId: number | null = null;
   selectedFileMap: { [courseId: number]: File } = {};
   viewedCourses = new Set<number>();
-  activeTab: string = 'description';
-  isEditMode: boolean = false;
-  operatorSearch: string = '';
-  accessDialogCourseId: number | null = null;
-  coursesLoading = false;
-  membersLoading = false;
-  selectedSectionId: number | null = null;
+  expandedCourseId: number | null = null;
+  expandedSections: { [key: number]: boolean } = {};
 
+  activeTab: string = 'description';
+
+  operatorSearch: string = '';
   operateurs: any[] = [];
+  formationMembers: { id: number; name: string; email: string; role: string }[] = [];
+
   showSelector: Record<number, boolean> = {};
   selectedUsersByCourse: Record<number, Set<number>> = {};
+  selectedSectionId: number | null = null;
+  accessDialogCourseId: number | null = null;
 
-  formationMembers: { id: number; name: string; email: string; role: string }[] = [];
-  quizzes: Quiz[] = [];
-  formation!: Formation; // ✅ Ajoute cette ligne
+  coursesLoading = false;
+  membersLoading = false;
+  showMembers = false;
 
-  expandedCourseId: number | null = null;
+  isAccessLoading = false;
+  private accessDialogRef?: MatDialogRef<any>;
 
-
-  sections: Section[] = [];
   newSectionTitle: string = '';
-  editingSectionId: number | null = null;
-  coursesBySection: { [key: number]: Course[] } = {};
 
   constructor(
     private route: ActivatedRoute,
@@ -75,8 +82,7 @@ export class FormationDetailsComponent implements OnInit {
     private quizService: QuizService,
     private sectionService: SectionService,
     private router: Router
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.formationId = Number(this.route.snapshot.paramMap.get('id'));
@@ -150,10 +156,10 @@ export class FormationDetailsComponent implements OnInit {
 
         const lineIds = formation.lineIds ?? [];
         this.userService.getOperateursFiltrés(deptId, catId, lineIds, 'Operateur')
-      .subscribe({
-          next: users => this.operateurs = users,
-          error: err => console.error('Erreur chargement opérateurs filtrés', err)
-        });
+          .subscribe({
+            next: users => this.operateurs = users,
+            error: err => console.error('Erreur chargement opérateurs filtrés', err)
+          });
       },
       error: err => console.error('Erreur de chargement de la formation', err)
     });
@@ -187,7 +193,6 @@ export class FormationDetailsComponent implements OnInit {
     }
   }
 
-  expandedSections: { [key: number]: boolean } = {};
 
   onEditCourse(course: Course): void {
     const file = this.selectedFileMap[course.id];
@@ -252,11 +257,15 @@ export class FormationDetailsComponent implements OnInit {
     }
   }
 
-  redirectToCreateCourse(): void {
+  redirectToCreateCourse(sectionId?: number): void {
     this.router.navigate(['/add-course'], {
-      queryParams: {formationId: this.formationId}
+      queryParams: {
+        formationId: this.formationId,
+        sectionId: sectionId   // ⬅️ ajouté
+      }
     });
   }
+
 
   openAddCourseDialog(type: 'pdf' | 'video'): void {
     this.router.navigate(['/create-course'], {
@@ -343,8 +352,6 @@ export class FormationDetailsComponent implements OnInit {
   }
 
 
-  isAccessLoading = false;
-  private accessDialogRef?: any;
 
   openAccessDialog(courseId: number): void {
     this.accessDialogCourseId = courseId;
@@ -386,16 +393,16 @@ export class FormationDetailsComponent implements OnInit {
   }
 
 // Optionnel : fermer proprement dans confirmSelection/cancel
-confirmSelection(): void {
-  const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
-  this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
-    next: () => {
-      alert('✅ Accès accordé !');
-      this.accessDialogRef?.close();  // ← ferme proprement
-    },
-    error: () => alert('Erreur lors de l’attribution des accès.')
-  });
-}
+  confirmSelection(): void {
+    const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
+    this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
+      next: () => {
+        alert('✅ Accès accordé !');
+        this.accessDialogRef?.close();  // ← ferme proprement
+      },
+      error: () => alert('Erreur lors de l’attribution des accès.')
+    });
+  }
 
   onSelectionChange(event: any): void {
     const selectedIds: number[] = event.source.selectedOptions.selected.map((option: any) => option.value);
@@ -440,7 +447,6 @@ confirmSelection(): void {
     this.markCourseAsViewed(course.id);
   }
 
-  showMembers = false;
 
   loadFormationMembers(): void {
     this.membersLoading = true;
@@ -455,7 +461,12 @@ confirmSelection(): void {
       }
     });
   }
-
+  deleteSection(sectionId: number): void {
+    this.sectionService.deleteSection(sectionId).subscribe(() => {
+      this.sections = this.sections.filter(s => s.id !== sectionId);
+      delete this.coursesBySection[sectionId];
+    });
+  }
   toggleShowMembers(): void {
     this.showMembers = !this.showMembers;
   }
@@ -519,6 +530,70 @@ confirmSelection(): void {
     this.courseService.getViewedCourseIds(this.formationId, this.userId)
       .subscribe(ids => this.viewedCourses = new Set(ids || []));
   }
+
+  addSection(): void {
+    if (!this.newSectionTitle.trim()) return;
+    this.sectionService.createSection(this.formationId, { title: this.newSectionTitle }).subscribe(section => {
+      this.sections.push(section);
+      this.newSectionTitle = '';
+      this.coursesBySection[section.id] = [];
+    });
+  }
+  startEditSection(sectionId: number) {
+    this.editingSectionId = sectionId;
+  }
+
+
+
+
+  startEdit(courseId: number) {
+    this.editingCourseId = courseId;
+  }
+
+  cancelEdit() {
+    this.editingCourseId = null;
+  }
+
+  saveSectionTitle(section: Section) {
+    this.sectionService.updateSection(section.id, section.title).subscribe(updated => {
+      section.title = updated.title;
+      this.editingSectionId = null;
+    });
+  }
+
+
+
+
+
+
+
+
+// Supprimer un cours
+
+// Ajouter un cours dans une section (redirige vers page création)
+
+// pour savoir quel cours est en cours de gestion opérateurs
+
+
+
+// Liste filtrée des opérateurs (avec recherche)
+
+
+// Quand sélection change (checkbox / select)
+
+// Confirmation sélection opérateurs
+
+  addCourseToSection(sectionId: number): void {
+    this.redirectToCreateCourse(sectionId);
+  }
+  onFileSelected(event: Event, courseId: number): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.selectedFileMap[courseId] = input.files[0];
+      console.log("📂 Fichier sélectionné pour le cours", courseId, this.selectedFileMap[courseId]);
+    }
+  }
+
 
 
 }

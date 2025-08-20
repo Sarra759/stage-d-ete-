@@ -6,8 +6,6 @@
     <span class="highlight">{{ formationTitle }}</span>
   </h1>
 </div>
-<mat-tab-group>
-  <mat-tab label="Contenu">
 <div class="container-fluid p-4">
   <!-- ✅ Layout : Gauche = contenu | Droite = sidebar formateur + membres -->
   <div class="row">
@@ -41,6 +39,8 @@
           <div class="card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center"
                  (click)="toggleSection(section.id)" style="cursor: pointer;">
+
+              <!-- 📂 Icône + Titre -->
               <div class="d-flex align-items-center" style="font-weight: 600; font-size: 15px; color: #2d3748;">
                 <div style="position: relative; margin-right: 12px;">
                   <mat-icon
@@ -50,24 +50,64 @@
                   </mat-icon>
                   <div *ngIf="expandedSections[section.id]"
                        style="position: absolute; bottom: -2px; right: -2px; width: 8px; height: 8px;
-                background: #4299e1; border-radius: 50%; border: 2px solid #f7fafc;">
+                  background: #4299e1; border-radius: 50%; border: 2px solid #f7fafc;">
                   </div>
                 </div>
-                <span [style.color]="expandedSections[section.id] ? '#2b6cb0' : '#2d3748'">
-    {{ section.title }}
-  </span>
-                <span *ngIf="hasCourses(section.id)"
-                      style="margin-left: 8px; background: #e2e8f0; color: #4a5568;
-               padding: 2px 8px; border-radius: 10px; font-size: 12px;">
-    {{ coursesBySection[section.id]?.length }} item{{ coursesBySection[section.id]?.length !== 1 ? 's' : '' }}
-  </span>
+                <!-- Menu contextuel Section -->
+                <mat-menu #sectionMenu="matMenu">
+                  <ng-template matMenuContent let-sectionId="sectionId">
+                    <button mat-menu-item (click)="startEditSection(sectionId)">
+                      <mat-icon color="primary">edit</mat-icon>
+                      <span>Modifier</span>
+                    </button>
+                    <button mat-menu-item (click)="deleteSection(sectionId)">
+                      <mat-icon color="warn">delete</mat-icon>
+                      <span>Supprimer</span>
+                    </button>
+                  </ng-template>
+                </mat-menu>
+
+                <!-- Mode édition -->
+                <ng-container *ngIf="editingSectionId === section.id; else viewMode">
+                  <input [(ngModel)]="section.title"
+                         class="form-control form-control-sm ms-2"
+                         style="width: 200px;" />
+                  <button class="btn btn-sm btn-success ms-2" (click)="saveSectionTitle(section)">✅</button>
+                  <button class="btn btn-sm btn-secondary ms-1" (click)="editingSectionId = null">❌</button>
+                </ng-container>
+
+                <!-- Mode normal -->
+                <ng-template #viewMode>
+                  <span class="ms-2">{{ section.title }}</span>
+                  <span class="badge bg-light text-dark ms-2">
+        {{ coursesBySection[section.id]?.length || 0 }} cours
+      </span>
+                </ng-template>
               </div>
 
-              <div>
-                <i class="cil-chevron-bottom" *ngIf="expandedSections[section.id]"></i>
-                <i class="cil-chevron-right" *ngIf="!expandedSections[section.id]"></i>
+              <!-- 👉 Actions + Chevron alignés -->
+              <div class="d-flex align-items-center" (click)="$event.stopPropagation()">
+                <button *ngIf="isCreateurDeCetteFormation"
+                        mat-icon-button
+                        [matMenuTriggerFor]="sectionMenu"
+                        [matMenuTriggerData]="{ sectionId: section.id }"
+                        class="me-2">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <span *ngIf="hasCourses(section.id)"
+                      class="me-2"
+                      style="background: #e2e8f0; color: #4a5568; padding: 2px 8px; border-radius: 10px; font-size: 12px;">
+      {{ coursesBySection[section.id]?.length }} item{{ coursesBySection[section.id]?.length !== 1 ? 's' : '' }}
+    </span>
+
+                <!-- Chevron -->
+                <mat-icon>
+                  {{ expandedSections[section.id] ? 'expand_more' : 'chevron_right' }}
+                </mat-icon>
               </div>
             </div>
+
 
             <div class="card-body p-0" *ngIf="expandedSections[section.id]">
               <ng-container *ngIf="hasCourses(section.id); else noCourses"></ng-container>
@@ -76,9 +116,12 @@
                   Aucun contenu disponible dans cette section.
                 </div>
               </ng-template>
-              <!-- 🔘 Bouton moderne : Ajouter un quiz -->
-
-
+              <!-- 🔘 Bouton moderne : Ajouter un cours -->
+              <div *ngIf="isCreateurDeCetteFormation" class="p-3 text-end">
+                <button class="btn btn-sm btn-success" (click)="addCourseToSection(section.id)">
+                  <i class="fas fa-plus"></i> Ajouter un cours
+                </button>
+              </div>
               <div *ngFor="let course of coursesBySection[section.id]" class="px-3 py-3 border-bottom d-flex align-items-center">
                 <mat-icon style="margin-right: 12px; color: #666;">
                   {{ course.type?.toLowerCase() === 'pdf' ? 'picture_as_pdf' :
@@ -92,8 +135,13 @@
                      (click)="openCourse(course); $event.preventDefault(); $event.stopPropagation()">
                     {{ extractFileName(course.content) }}
                   </a>
-
                 </div>
+                <div *ngIf="editingCourseId === course.id" class="ms-2">
+                  <input type="file" (change)="onFileSelected($event, course.id)" />
+                  <button class="btn btn-sm btn-success ms-2" (click)="onEditCourse(course)">💾 Sauvegarder</button>
+                  <button class="btn btn-sm btn-secondary ms-1" (click)="cancelEdit()">❌</button>
+                </div>
+
 
                 <div *ngIf="isFormateurDeCetteFormation" class="text-end me-2">
                   <button mat-icon-button
@@ -116,6 +164,18 @@
                           {{ course.visibleByFormateurOnly ? 'Rendre visible aux opérateurs' : 'Visible uniquement par formateur' }}
                         </span>
                       </button>
+                      <button *ngIf="isCreateurDeCetteFormation" mat-menu-item (click)="startEdit(course.id)">
+                        <mat-icon color="primary">edit</mat-icon>
+                        <span>Modifier</span>
+                      </button>
+
+                      <!-- 🔹 Supprimer -->
+                      <button *ngIf="isCreateurDeCetteFormation" mat-menu-item (click)="deleteCourse(course.id)">
+                        <mat-icon color="warn">delete</mat-icon>
+                        <span>Supprimer</span>
+                      </button>
+
+                      <mat-divider></mat-divider>
                       <button mat-menu-item>
                         <mat-icon>close</mat-icon>
                         <span>Annuler</span>
@@ -128,6 +188,24 @@
                 </div>
               </div>
             </div>
+
+
+          </div>
+
+        </div>
+        <div *ngIf="isCreateurDeCetteFormation" class="add-section-card text-center p-4 mt-4">
+          <button class="btn btn-outline-dark rounded-circle mb-3" style="width: 50px; height: 50px;">
+            <i class="fas fa-plus"></i>
+          </button>
+          <h5 class="mb-3">Ajouter une nouvelle section</h5>
+
+          <div class="d-flex justify-content-center">
+            <input [(ngModel)]="newSectionTitle"
+                   placeholder="Titre de la section"
+                   class="form-control w-50 me-2 text-center" />
+            <button class="btn btn-primary" (click)="addSection()">
+              <i class="fas fa-check"></i>
+            </button>
           </div>
         </div>
       </div>
@@ -237,138 +315,4 @@
   </ng-template>
 
 </div>
-  </mat-tab>
-  <mat-tab label="Quiz">
 
-    <!-- 👨‍🏫 Vue Formateur -->
-    <div *ngIf="canManageQuizzes; else visiteurView" style="padding: 24px;">
-      <!-- Si aucun quiz -->
-      <div *ngIf="quizzes.length === 0" class="empty-state" style="text-align: center; padding: 40px 24px; border-radius: 8px; background: #f8f9fa;">
-        <mat-icon style="font-size: 48px; color: #e0e0e0; margin-bottom: 16px;">quiz</mat-icon>
-        <h3 style="font-size: 18px; color: #424242; margin-bottom: 8px;">No Quizzes Available</h3>
-        <p style="color: #757575; max-width: 500px; margin: 0 auto 24px;">Create your first quiz to evaluate participants' knowledge</p>
-        <button mat-raised-button color="primary" (click)="goToAddQuiz()" style="padding: 8px 24px;">
-          <mat-icon style="margin-right: 8px;">add</mat-icon>
-          Create New Quiz
-        </button>
-      </div>
-
-      <!-- Si des quizzes existent -->
-      <div *ngIf="quizzes.length > 0" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
-        <mat-card *ngFor="let q of quizzes" style="border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 1px solid #e0e0e0;">
-          <mat-card-header style="padding: 16px; background: #f5f5f5; border-bottom: 1px solid #e0e0e0;">
-            <div mat-card-avatar style="background-color: #3f51b5; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-              <mat-icon>quiz</mat-icon>
-            </div>
-            <mat-card-title style="font-size: 16px; font-weight: 500; color: #212121;">
-              {{q.title}}
-            </mat-card-title>
-            <mat-card-subtitle style="font-size: 13px; color: #616161; margin-top: 4px;">
-              {{ q.section?.title || 'No section' }}
-            </mat-card-subtitle>
-          </mat-card-header>
-
-          <mat-card-content style="padding: 16px;">
-            <p style="color: #424242; font-size: 14px; margin-bottom: 16px; min-height: 40px;">
-              {{q.description || 'No description provided'}}
-            </p>
-
-            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <span style="background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 16px; font-size: 12px; display: flex; align-items: center;">
-              <mat-icon style="font-size: 16px; margin-right: 4px;">star</mat-icon>
-              Max: {{ q.maxMarks }} pts
-            </span>
-              <span style="background: #e8f5e9; color: #388e3c; padding: 4px 10px; border-radius: 16px; font-size: 12px; display: flex; align-items: center;">
-              <mat-icon style="font-size: 16px; margin-right: 4px;">help_outline</mat-icon>
-                {{ q.numberOfQuestions }} Qs
-            </span>
-            </div>
-          </mat-card-content>
-
-          <mat-card-actions class="quiz-actions-container">
-            <button mat-button [routerLink]="'/view-questions/' + q.qid + '/' + q.title"
-                    [queryParams]="{ formationId: formationId }"
-                    class="action-button question-button">
-              <mat-icon>question_answer</mat-icon>
-              <span>Questions</span>
-              <div class="button-hover-effect"></div>
-            </button>
-
-            <button mat-button [routerLink]="['/quiz', q.qid]"
-                    [queryParams]="{ formationId: formationId }"
-                    class="action-button edit-button">
-              <mat-icon>edit</mat-icon>
-              <span>Edit</span>
-              <div class="button-hover-effect"></div>
-            </button>
-
-            <button mat-button [routerLink]="['/quiz', q.qid, 'results']"
-                    [queryParams]="{ formateurId: formateurId }"
-                    class="action-button results-button">
-              <mat-icon>bar_chart</mat-icon>
-              <span>Results</span>
-              <div class="button-hover-effect"></div>
-            </button>
-
-            <button mat-button (click)="deleteQuiz(q.qid)" class="action-button delete-button">
-              <mat-icon>delete</mat-icon>
-              <span>Delete</span>
-              <div class="button-hover-effect"></div>
-            </button>
-          </mat-card-actions>
-
-        </mat-card>
-      </div>
-
-      <!-- Bouton Ajouter Quiz -->
-      <div *ngIf="quizzes.length > 0" class="text-center">
-        <button mat-raised-button color="primary" (click)="goToAddQuiz()" style="padding: 8px 24px;">
-          <mat-icon style="margin-right: 8px;">add</mat-icon>
-          Add New Quiz
-        </button>
-      </div>
-    </div>
-
-    <!-- 👁️ Vue Visiteur -->
-    <ng-template #visiteurView>
-      <div style="padding: 24px;">
-        <div style="background: #fce4ec; padding: 12px 16px; border-radius: 8px; margin-bottom: 24px;">
-          <h2 style="margin: 0; color: #880e4f;">Available Quizzes</h2>
-        </div>
-
-        <div *ngIf="quizzes.length === 0" style="text-align: center;">
-          <mat-icon style="font-size: 48px; color: #ccc;">quiz</mat-icon>
-          <p>No quizzes available.</p>
-        </div>
-
-        <div *ngFor="let q of quizzes" style="margin-bottom: 20px; padding: 16px; background: #fff; border: 1px solid #eee; border-radius: 8px;">
-          <div style="display: flex; align-items: center; margin-bottom: 8px;">
-            <mat-icon style="margin-right: 10px; color: #3f51b5;">quiz</mat-icon>
-            <div>
-              <div style="font-weight: bold; font-size: 16px;">{{ q.title }}</div>
-              <div style="font-size: 13px; color: #666;">{{ q.section?.title || 'No section' }}</div>
-            </div>
-          </div>
-
-          <p style="margin: 10px 0; color: #555; font-size: 14px;">
-            {{ q.description || 'No description provided.' }}
-          </p>
-
-          <div style="display: flex; gap: 16px; color: #888; font-size: 13px; margin-bottom: 12px;">
-            <span>Questions : <strong>{{ q.numberOfQuestions }}</strong></span>
-            <span>M.M : <strong>{{ q.maxMarks }}</strong></span>
-          </div>
-
-          <div style="display: flex; gap: 12px;">
-            <button mat-button color="accent"
-                    [routerLink]="['/view-questions', q.qid, q.title]"
-                    [queryParams]="{ formationId: formationId }">View</button>
-            <button mat-raised-button color="primary"
-                    [routerLink]="'/instructions/'+q.qid"
-                    [queryParams]="{ formationId: formationId }">Start</button>
-          </div>
-        </div>
-      </div>
-    </ng-template>
-  </mat-tab>
-</mat-tab-group>

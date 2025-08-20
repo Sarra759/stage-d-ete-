@@ -8,9 +8,10 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./add-course.component.css']
 })
 export class AddCourseComponent implements OnInit {
-  courseContent: string = '';
+
   course = {
-    type: ''
+    type: '',
+    sectionId: 0 // ✅ ajoute ça ici
   };
   selectedFile: File | null = null;
   formationId!: number;
@@ -24,6 +25,8 @@ export class AddCourseComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.formationId = +params['formationId'];
+      this.course.sectionId = +params['sectionId']; // ✅ récupère sectionId aussi
+
     });
   }
 
@@ -33,13 +36,17 @@ export class AddCourseComponent implements OnInit {
 
   submitCourse() {
     const formData = new FormData();
-    formData.append("file", this.selectedFile!);
+    if (this.selectedFile) {
+      formData.append("file", this.selectedFile);
+    }
+
     formData.append("type", this.course.type);
+    formData.append("sectionId", this.course.sectionId.toString()); // ✅ important
 
     this.http.post(`http://localhost:8088/api/courses/formation/${this.formationId}/upload`, formData)
-      .subscribe((response: any) => {
+      .subscribe(() => {
         alert("Cours ajouté avec succès !");
-        this.router.navigate(['/formation', this.formationId]);
+        this.router.navigate(['/admin/formation', this.formationId]);
       });
   }
 }

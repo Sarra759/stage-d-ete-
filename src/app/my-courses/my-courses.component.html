@@ -33,7 +33,10 @@
               <mat-icon color="warn">delete</mat-icon>
               <span>Delete</span>
             </button>
-
+            <button mat-menu-item [routerLink]="['/formation/edit', formation.id]">
+              <mat-icon>edit</mat-icon>
+              <span>Edit</span>
+            </button>
           </mat-menu>
           <!-- Image -->
           <div class="overflow-hidden rounded-top-4" style="height: 220px;">

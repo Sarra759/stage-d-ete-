@@ -1,0 +1,22 @@
+.history-container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.history-item {
+  transition: all 0.2s ease-in-out;
+}
+
+.history-item:hover {
+  background-color: #f8f9fa;
+  transform: scale(1.01);
+}
+.history-item-APPROVED_BY_ADMIN {
+  border-left-color: #20c997; /* vert turquoise */
+  background: linear-gradient(to right, rgba(32, 201, 151, 0.05), #fff);
+}
+
+.history-item-REJECTED_BY_ADMIN {
+  border-left-color: #fd7e14; /* orange */
+  background: linear-gradient(to right, rgba(253, 126, 20, 0.05), #fff);
+}

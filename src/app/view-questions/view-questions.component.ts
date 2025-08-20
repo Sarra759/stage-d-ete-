@@ -24,7 +24,6 @@ constructor(
   private _question:QuestionService,
   private route: ActivatedRoute
 ){}
-
   ngOnInit(): void {
     this.qid = this._route.snapshot.params['qid'];
     this.qTitle = this._route.snapshot.params['title'];

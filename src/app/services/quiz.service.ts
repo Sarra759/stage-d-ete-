@@ -81,5 +81,9 @@ export class QuizService {
   updateGlobalQuiz(formationId: number, quiz: Partial<Quiz> & { qid: number }): Observable<Quiz> {
     return this.http.put<Quiz>(`${this.baseUrl}/formations/${formationId}/global`, quiz);
   }
+  deleteQuizG(qid: number) {
+    return this.http.delete(`${this.baseUrl}/quizG/${qid}`);
+  }
+
 
 }

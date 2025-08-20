@@ -48,17 +48,7 @@ export interface User {
   // Maintenant typé avec enum
 }
 // 👇 ajoute ce type
-export interface RegisterUserPayload {
-  name: string;
-  email: string;
-  password: string;
-  role: UserRole;
-  skills?: string | null;
-  imageBase64?: string | null;     // <-- accepte null
-  departments?: { id: number }[];  // <-- tableaux d'objets {id}
-  categories?:  { id: number }[];
-  lines?:       { id: number }[];
-}
+
 
 export interface UserInfoDTO {
   id: number;
@@ -82,7 +72,9 @@ export interface LoginResponse {
   name: string;         // 👈 Ajoute ce champ !
   role: string;
   message: string;
-  imageBase64: string; // ✅ Ajoute ce champ
+  imageBase64: string;
+  token: string;  // ✅ Ajout obligatoire
+// ✅ Ajoute ce champ
 
 }
 @Injectable({

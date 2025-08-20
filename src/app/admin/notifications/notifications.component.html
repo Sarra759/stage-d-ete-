@@ -135,6 +135,11 @@
 
         <!-- Actions -->
         <div class="d-grid gap-3 mt-4">
+          <a class="btn btn-primary py-2 d-flex align-items-center justify-content-center"
+             [routerLink]="['/admin/formation', selectedFormation?.id]">
+            <mat-icon class="me-2">open_in_new</mat-icon>
+            <span>Ouvrir la formation</span>
+          </a>
           <button class="btn btn-success py-2 d-flex align-items-center justify-content-center"
                   (click)="approveFromPreview()"
                   [disabled]="busy">

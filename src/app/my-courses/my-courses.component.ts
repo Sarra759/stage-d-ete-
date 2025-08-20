@@ -42,7 +42,7 @@ export class MyCoursesComponent implements OnInit {
     (e.target as HTMLImageElement).src = this.placeholder;
   }
 
-  // 👉 SweetAlert de confirmation
+  // 👉 SweetAlert de confirmation avant suppression
   async confirmDelete(formation: FormationLight) {
     const result = await Swal.fire({
       title: 'Delete training',
@@ -64,27 +64,39 @@ export class MyCoursesComponent implements OnInit {
     await this.deleteWithLoader(formation);
   }
 
-  // 👉 Suppression avec loader SweetAlert (⚠️ ne pas await Swal.fire ici)
+  // 👉 Suppression avec loader
   private async deleteWithLoader(formation: FormationLight) {
     this.deletingIds.add(formation.id);
 
-    // Affiche le loader et continue
     Swal.fire({
       title: 'Deleting…',
       allowOutsideClick: false,
       showConfirmButton: false,
-      showCancelButton: false,
       didOpen: () => Swal.showLoading()
     });
+
     try {
       await firstValueFrom(this.formationService.deleteFormation(formation.id));
+
+      // ✅ Mise à jour de la liste après suppression
       this.myFormations = this.myFormations.filter(f => f.id !== formation.id);
+
       Swal.close();
       this.toastr.success('Training deleted successfully.', 'Deleted');
     } catch (err: any) {
       Swal.close();
-      const msg = err?.error || err?.message || 'Delete failed.';
-      Swal.fire({ icon: 'error', title: 'Error', text: msg });
+
+      const msg =
+        err?.error?.message ||
+        (typeof err?.error === 'string' ? err.error : null) ||
+        err?.message ||
+        'Delete failed.';
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: msg
+      });
     } finally {
       this.deletingIds.delete(formation.id);
     }
