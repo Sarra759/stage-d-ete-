@@ -12,9 +12,7 @@
           <mat-icon>refresh</mat-icon>
         </button>
 
-        <button mat-icon-button [matMenuTriggerFor]="viewMenu">
-          <mat-icon>view_comfy</mat-icon>
-        </button>
+     
         <mat-menu #viewMenu="matMenu">
 
 
@@ -122,29 +120,7 @@
         </mat-form-field>
       </div>
 
-      <div class="action-buttons">
-        <button mat-stroked-button (click)="exportData()">
-          <mat-icon>file_download</mat-icon>
-          Exporter
-        </button>
-        <button mat-stroked-button [matMenuTriggerFor]="exportMenu">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-        <mat-menu #exportMenu="matMenu">
-          <button mat-menu-item (click)="exportAsCSV()">
-            <mat-icon>text_snippet</mat-icon>
-            CSV
-          </button>
-          <button mat-menu-item (click)="exportAsExcel()">
-            <mat-icon>table_chart</mat-icon>
-            Excel
-          </button>
-          <button mat-menu-item (click)="exportAsPDF()">
-            <mat-icon>picture_as_pdf</mat-icon>
-            PDF
-          </button>
-        </mat-menu>
-      </div>
+
     </div>
 
 
