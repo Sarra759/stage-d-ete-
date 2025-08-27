@@ -35,17 +35,38 @@ export class SidebarComponent implements OnInit {
   ];
   ngOnInit(): void {
     this.userName = sessionStorage.getItem('name') || 'Admin';
-    this.userImage = sessionStorage.getItem('imageBase64') || 'assets/images/default-profile.png';
     this.userRole = sessionStorage.getItem('role') || 'Admin';
-    this.usersOpen = location.pathname.startsWith('/admin/users');
 
-    const userId = Number(sessionStorage.getItem('userId')); // ✅
+    const userId = Number(sessionStorage.getItem('userId'));
     if (userId) {
+      // 🔹 Récupère l'utilisateur depuis la DB
+      this.authService.getUserById(userId).subscribe({
+        next: (user) => {
+          this.userName = user.name || 'Admin';
+          this.userRole = user.role || 'Admin';
+
+          if (user.imageBase64) {
+            if (user.imageBase64.startsWith('http')) {
+              this.userImage = user.imageBase64; // déjà URL
+            } else {
+              this.userImage = `http://localhost:8088/files/${user.imageBase64}`;
+            }
+          } else {
+            this.userImage = 'assets/img/default-avatar.png';
+          }
+        },
+        error: (err) => {
+          console.error('Erreur chargement utilisateur:', err);
+          this.userImage = 'assets/img/default-avatar.png';
+        }
+      });
+
+      // 🔹 Charger compteur de notifications
       this.notificationsService.getUnreadCountForUser(userId).subscribe({
         next: count => this.notificationCount = count,
         error: err => console.error('Erreur chargement count:', err)
       });
-    }// ✅ AJOUTÉ
+    }
   }
 
   switchLanguage(lang: string) {

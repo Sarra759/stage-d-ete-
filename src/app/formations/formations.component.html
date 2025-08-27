@@ -1,4 +1,4 @@
-<!-- ✅ HEADER SECTION (espacement réduit) -->
+<!-- ✅ HEADER SECTION -->
 <section class="py-3 bg-gradient text-center" style="background: linear-gradient(to right, #fff5eb, #fff);">
   <div class="container">
     <h2 class="display-6 fw-bold text-orange mb-2">Training Catalog</h2>
@@ -6,8 +6,7 @@
   </div>
 </section>
 
-<!-- ✅ FILTER FORM (margin top réduit) -->
-<!-- Filtres améliorés -->
+<!-- ✅ FILTER FORM -->
 <div class="container mt-4 mb-5">
   <div class="card shadow-sm rounded-lg border-0" style="background-color: #f8f9fa;">
     <div class="card-body p-4">
@@ -64,70 +63,167 @@
           </div>
         </div>
       </div>
-
-
     </div>
   </div>
 </div>
 
+<!-- ✅ Loading -->
 <div *ngIf="isLoading" class="text-center my-4">
   <div class="spinner-border text-primary" role="status">
     <span class="visually-hidden">Loading...</span>
   </div>
 </div>
 
-<div *ngIf="!isLoading && filteredFormations.length === 0" class="text-muted text-center my-4">
+<!-- ✅ Aucune formation -->
+<div *ngIf="!isLoading && myFormations.length === 0 && otherFormations.length === 0"
+     class="text-muted text-center my-4">
   No trainings found for this selection.
 </div>
 
-<!-- Training Cards -->
-<div *ngIf="!isLoading && filteredFormations.length > 0" class="container pb-5">
+<!-- 📚 Mes Formations -->
+<div *ngIf="!isLoading && myFormations.length > 0" class="container pb-5">
+  <h4 class="fw-bold mb-4 text-success">📚 My Trainings</h4>
   <div class="row g-4">
-    <div class="col-12 mb-3">
-      <h5 class="fw-semibold text-dark">
-        Showing {{ filteredFormations.length }} training{{ filteredFormations.length > 1 ? 's' : '' }}
-      </h5>
-    </div>
-
-    <div class="col-md-6 col-lg-4" *ngFor="let formation of filteredFormations">
+    <div class="col-md-6 col-lg-4" *ngFor="let formation of myFormations">
       <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden hover-scale">
-        <!-- Image with Badge -->
         <div class="position-relative">
           <img [src]="imgSrc(formation.imageBase64)"
                class="card-img-top"
                style="height: 180px; object-fit: cover;"
                alt="Training image">
-
-          <span class="position-absolute top-0 end-0 m-2 badge bg-success rounded-pill">
-            <i class="bi bi-check-circle me-1"></i>Available
-          </span>
         </div>
-
-        <!-- Card Body -->
         <div class="card-body">
-          <div class="d-flex justify-content-between align-items-start mb-2">
-
-
-          </div>
-
           <h5 class="card-title fw-bold mb-3">{{ formation.title }}</h5>
-          <p class="card-text text-muted small mb-4">{{ formation.description?.substring(0, 100) || 'Professional training program' }}...</p>
+          <p class="card-text text-muted small mb-4">{{ formation.description?.substring(0, 100) }}...</p>
         </div>
-
-        <!-- Card Footer -->
         <div class="card-footer bg-transparent border-0 pt-0 pb-3">
           <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <small class="text-muted">
-                <i class="bi bi-calendar me-1"></i>
-                {{ formation.createdAt | date:'mediumDate' }}
-              </small>
-            </div>
-            <a [routerLink]="['/formation', formation.id]" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+            <small class="text-muted">
+              <i class="bi bi-calendar me-1"></i> {{ formation.createdAt | date:'mediumDate' }}
+            </small>
+            <a [routerLink]="['/formation', formation.id!]"
+               (click)="viewFormation(formation.id!)"
+               class="btn btn-sm btn-outline-primary rounded-pill px-3">
+              View Details <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 🌍 Autres Formations -->
+<div *ngIf="!isLoading && otherFormations.length > 0" class="container pb-5">
+  <h4 class="fw-bold mb-4 text-primary d-flex align-items-center">
+    Available Trainings
+    <span class="badge bg-light text-primary border ms-2">
+    {{ otherFormations.length }}
+  </span>
+  </h4>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4" *ngFor="let formation of otherFormations">
+      <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden hover-scale">
+        <div class="position-relative">
+          <img [src]="imgSrc(formation.imageBase64)"
+               class="card-img-top"
+               style="height: 180px; object-fit: cover;"
+               alt="Training image">
+        </div>
+        <div class="card-body">
+          <h5 class="card-title fw-bold mb-3">{{ formation.title }}</h5>
+          <p class="card-text text-muted small mb-4">{{ formation.description?.substring(0, 100) }}...</p>
+        </div>
+        <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+              <i class="bi bi-calendar me-1"></i> {{ formation.createdAt | date:'mediumDate' }}
+            </small>
+            <a [routerLink]="['/formation', formation.id!]"
+               (click)="viewFormation(formation.id!)"
+               class="btn btn-sm btn-outline-primary rounded-pill px-3">
               View Details <i class="bi bi-arrow-right ms-1"></i>
             </a>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Bouton ouvrir chatbot -->
+<!-- Bouton ouvrir chatbot -->
+<button class="btn btn-primary rounded-pill px-4 py-2 d-flex align-items-center shadow-sm" (click)="openChatbot()">
+  <i class="fas fa-comments me-2"></i> Assistance
+</button>
+
+<!-- Chatbot Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" [class.show]="chatbotOpen" id="chatbotCanvas" *ngIf="chatbotOpen">
+  <div class="offcanvas-header d-flex justify-content-between align-items-center p-3">
+    <h5 class="mb-0">Assistance</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeChatbot()"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column p-0">
+    <!-- Liste formations -->
+    <div *ngIf="!selectedFormationId" class="p-4">
+      <h6 class="text-dark mb-3">Sélectionnez une formation</h6>
+      <div class="row g-3">
+        <div class="col-12" *ngFor="let f of chatbotFormations">
+          <div class="card card-hover h-100 border-0 shadow-sm" (click)="selectFormation(f.id, f.title)">
+            <div class="card-body">
+              <h6 class="card-title text-dark mb-1">{{ f.title }}</h6>
+              <p class="card-text text-muted small mb-0">Cliquez pour poser vos questions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone chat -->
+    <div *ngIf="selectedFormationId" class="flex-grow-1 overflow-auto p-3 bg-light" #chatContainer>
+      <div *ngFor="let msg of chatbotMessages" class="message-container mb-3">
+        <!-- Message utilisateur -->
+        <div *ngIf="msg.from === 'user'" class="d-flex justify-content-end mb-2">
+          <div class="bg-primary text-white rounded-3 px-3 py-2 max-w-75">
+            <div class="message-text">{{ msg.text }}</div>
+          </div>
+        </div>
+
+        <!-- Message IA -->
+        <div *ngIf="msg.from === 'ia'" class="d-flex justify-content-start mb-2">
+          <div class="bg-white border rounded-3 px-3 py-2 max-w-75">
+            <!-- Message normal avec rendu Markdown -->
+            <div *ngIf="!msg.text.startsWith('👉')" [innerHTML]="msg.text | markdown" class="message-text"></div>
+
+            <!-- Bouton question proposée -->
+            <button *ngIf="msg.text.startsWith('👉')"
+                    class="btn btn-outline-primary btn-sm mt-2 suggested-question"
+                    (click)="sendMessageFromSuggestion(msg.text.replace('👉 ', ''))">
+              <i class="fas fa-lightbulb me-1"></i> {{ msg.text.replace('👉 ', '') }}
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input utilisateur -->
+    <div *ngIf="selectedFormationId" class="p-3 border-top bg-white">
+      <div class="input-group">
+        <input [(ngModel)]="userInput"
+               class="form-control border-end-0"
+               placeholder="Tapez votre question..."
+               (keyup.enter)="sendMessage()"
+               [disabled]="isProcessing">
+
+        <button class="btn btn-primary rounded-end" (click)="sendMessage()" [disabled]="isProcessing">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+
+      </div>
+      <div class="mt-2 small text-muted">
+        <i class="fas fa-info-circle me-1"></i> L'assistant peut parfois faire des erreurs. Vérifiez les informations importantes.
       </div>
     </div>
   </div>

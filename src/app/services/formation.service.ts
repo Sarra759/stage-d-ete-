@@ -9,6 +9,7 @@ export interface FormationLight {
   title: string;
   imageBase64: string;
   createdAt: string;
+
 }
 export interface FormationPreviewDTO {
   id: number;
@@ -22,12 +23,20 @@ export interface FormationPreviewDTO {
 
 }
 
+export interface FormationView {
+  userName: string;
+  userEmail: string;
+  viewedAt: string;
+}
+
+
 
 @Injectable({ providedIn: 'root' })
 export class FormationService {
   private baseUrl = 'http://localhost:8088/api/formations';
-
-  constructor(private http: HttpClient) {}
+  private baseUrlViews = 'http://localhost:8088/api/formations1';
+  constructor(private http: HttpClient) {
+  }
 
   getAllFormations(): Observable<Formation[]> {
     return this.http.get<Formation[]>(`${this.baseUrl}/dto`);
@@ -74,12 +83,12 @@ export class FormationService {
                    categoryId?: number,
                    lineId?: number,
                    role?: string) {
-    const params: any = { departmentId, role };
+    const params: any = {departmentId, role};
     if (categoryId != null) params.categoryId = categoryId;
-    if (lineId != null)     params.lineId = lineId;
+    if (lineId != null) params.lineId = lineId;
 
     return this.http.get<Formation[]>(
-      `${this.baseUrl}/search`, { params }
+      `${this.baseUrl}/search`, {params}
     );
   }
 
@@ -122,21 +131,39 @@ export class FormationService {
     let params = new HttpParams();
     if (opts?.notifId) params = params.set('notifId', String(opts.notifId));
     if (opts?.actorId) params = params.set('actorId', String(opts.actorId));
-    return this.http.put<void>(`${this.baseUrl}/${id}/approve`, {}, { params });
+    return this.http.put<void>(`${this.baseUrl}/${id}/approve`, {}, {params});
   }
 
 
   reject(id: number, opts?: { reason?: string; notifId?: number; actorId?: number }) {
     let params = new HttpParams();
-    if (opts?.reason)  params = params.set('reason', opts.reason);
+    if (opts?.reason) params = params.set('reason', opts.reason);
     if (opts?.notifId) params = params.set('notifId', String(opts.notifId));
     if (opts?.actorId) params = params.set('actorId', String(opts.actorId));
-    return this.http.put<void>(`${this.baseUrl}/${id}/reject`, {}, { params });
+    return this.http.put<void>(`${this.baseUrl}/${id}/reject`, {}, {params});
   }
+
   getFormationPreviewById(id: number): Observable<FormationPreviewDTO> {
     return this.http.get<FormationPreviewDTO>(`${this.baseUrl}/preview/${id}`);
   }
 
-}
 
+  getPublishedFormations(): Observable<Formation[]> {
+    return this.http.get<Formation[]>(`${this.baseUrl}/published`);
+  }
+
+
+  getFormationViews(formationId: number): Observable<FormationView[]> {
+    return this.http.get<FormationView[]>(
+      `http://localhost:8088/api/formations1/${formationId}/views`
+    );
+  }
+
+  getFormationViewsCount(formationId: number) {
+    return this.http.get<number>(
+      `http://localhost:8088/api/formations1/${formationId}/view-count`
+    );
+  }
+
+}
 

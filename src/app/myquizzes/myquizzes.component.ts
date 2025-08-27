@@ -181,8 +181,6 @@ export class MyquizzesComponent implements OnInit {
       });
     }
   }
-
-  // ====== Suppression ======
   // ====== Suppression ======
   onDeleteQuiz(qid?: number) {
     if (!qid) return;
@@ -193,6 +191,4 @@ export class MyquizzesComponent implements OnInit {
       });
     }
   }
-
-
 }

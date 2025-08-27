@@ -1,17 +1,16 @@
 <div class="admin-dashboard">
   <div class="header">
     <h2>{{ qTitle }} - Gestion des Questions</h2>
-    <button mat-flat-button
-            color="accent"
-            class="add-button"
-            [routerLink]="['/add-question', qid, qTitle]"
-            [queryParams]="{ formationId: formationId }"
-            aria-label="Ajouter une question">
-      <div class="button-content">
-        <mat-icon class="add-icon" aria-hidden="true">add</mat-icon>
-        <span class="button-text">Add  question</span>
-        <div class="hover-overlay"></div>
-      </div>
+    <button
+      mat-raised-button
+      color="primary"
+      class="add-question-btn"
+      [routerLink]="['/add-question', qid, qTitle]"
+      [queryParams]="{ formationId: formationId }"
+      aria-label="Add Question">
+
+      <mat-icon>add_circle_outline</mat-icon>
+      Add Question
     </button>
   </div>
 
@@ -53,18 +52,30 @@
 
         <!-- ✅ CHOIX MULTIPLE -->
         <div *ngSwitchCase="'multiple'" class="options-grid">
-          <div *ngIf="q.option1" class="option" [class.correct]="q.answer === q.option1">
+          <div *ngIf="q.option1"
+               class="option"
+               [class.correct]="q.answer === q.option1 || (q.answers?.includes(q.option1))">
             <span>1. {{q.option1}}</span>
           </div>
-          <div *ngIf="q.option2" class="option" [class.correct]="q.answer === q.option2">
+
+          <div *ngIf="q.option2"
+               class="option"
+               [class.correct]="q.answer === q.option2 || (q.answers?.includes(q.option2))">
             <span>2. {{q.option2}}</span>
           </div>
-          <div *ngIf="q.option3" class="option" [class.correct]="q.answer === q.option3">
+
+          <div *ngIf="q.option3"
+               class="option"
+               [class.correct]="q.answer === q.option3 || (q.answers?.includes(q.option3))">
             <span>3. {{q.option3}}</span>
           </div>
-          <div *ngIf="q.option4" class="option" [class.correct]="q.answer === q.option4">
+
+          <div *ngIf="q.option4"
+               class="option"
+               [class.correct]="q.answer === q.option4 || (q.answers?.includes(q.option4))">
             <span>4. {{q.option4}}</span>
           </div>
+
         </div>
 
         <!-- ✅ VRAI / FAUX -->
@@ -78,9 +89,14 @@
         </div>
 
         <!-- ✅ CORRESPONDANCE -->
+        <!-- ✅ CORRESPONDANCE -->
         <div *ngSwitchCase="'matching'" class="matching-block">
-          <p><i>Ce type « matching » nécessite un affichage personnalisé.</i></p>
-          <!-- Exemple de représentation future -->
+          <h4>Matching Pairs :</h4>
+          <ul>
+            <li *ngFor="let pair of q.pairs">
+              <b>{{ pair.leftValue }}</b> → {{ pair.rightValue }}
+            </li>
+          </ul>
         </div>
 
         <!-- ✅ IMAGE -->
@@ -97,11 +113,14 @@
       </ng-container>
 
       <!-- Réponse correcte -->
-      <div class="answer-info" *ngIf="q.answer">
+      <div class="answer-info" *ngIf="q.answer || q.answers">
         <mat-icon>check_circle</mat-icon>
-        <span>Réponse correcte: {{ q.answer }}</span>
+        <span>
+    Réponse correcte :
+    <ng-container *ngIf="q.answer">{{ q.answer }}</ng-container>
+    <ng-container *ngIf="q.answers">{{ q.answers.join(', ') }}</ng-container>
+  </span>
       </div>
-
     </div>
   </div>
 </div>
@@ -118,3 +137,37 @@
 </button>
 
 
+<!-- Chat IA Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="chatIAOffcanvas">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title"><i class="fas fa-robot text-info"></i> Chat IA</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column" style="height: 80vh;">
+
+    <!-- Zone messages -->
+    <div class="flex-grow-1 overflow-auto border rounded p-2 mb-3 bg-light" id="chatBox">
+
+        <div *ngFor="let msg of chatMessages"
+             [ngClass]="{'msg-user': msg.from === 'me', 'msg-ia': msg.from === 'ia'}"
+             [innerHTML]="msg.html || msg.text">
+        </div>
+
+        <!-- Animation de l'IA -->
+        <div *ngIf="loadingIA" class="msg-ia typing">
+          <i class="fas fa-spinner fa-spin text-info"></i> IA est en train d’écrire...
+        </div>
+
+
+    </div>
+
+
+    <!-- Input utilisateur -->
+    <div class="d-flex gap-2">
+      <input type="text" class="form-control" [(ngModel)]="userMessage" placeholder="Posez une question à l’IA..." />
+      <button class="btn btn-info" (click)="sendToIA()">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+</div>

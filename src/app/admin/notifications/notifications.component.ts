@@ -18,9 +18,8 @@ export class NotificationsComponent implements OnInit, AfterViewInit { // 👈 A
   isAdmin = false;
   busy = false;
   preview?: FormationPreviewDTO;
-
+  selectedNotifId?: number;
   selectedFormation?: Formation;
-
   @ViewChild('ocEl') ocEl!: ElementRef<HTMLDivElement>;
   oc: Offcanvas | null = null;
 
@@ -186,56 +185,6 @@ export class NotificationsComponent implements OnInit, AfterViewInit { // 👈 A
       });
   }
 
-  // -------- Offcanvas "Voir" --------
-  openPreview(formationId: number, notifId?: number) {
-    this.loadingPreview = true;
-    this.previewError = null;
-    this.selectedFormation = undefined;
-    this.formateurName = '';
-    this.deptName = '';
-    this.categoryName = '';
-    this.lineNames = [];
-
-    this.formationsService.getFormationPreviewById(formationId).subscribe({
-      next: (preview: FormationPreviewDTO) => {
-        this.preview = preview;
-
-        // Créer selectedFormation à partir du DTO
-        this.selectedFormation = {
-          id: preview.id,
-          title: preview.title,
-          description: (preview as any).description ?? '',  // ✅ ajoute la description
-          formateurName: preview.formateurName ?? '',
-          departmentName: preview.departmentName ?? '',
-          categoryName: preview.categoryName ?? '',
-          lineNames: preview.lineNames ?? [],
-          visibleTo: preview.visibleTo ?? []
-        } as unknown as Formation; // cast TS pour utiliser dans ton template
-
-        this.deptName = preview.departmentName ?? '';
-        this.categoryName = preview.categoryName ?? '';
-        this.lineNames = preview.lineNames ?? [];
-        this.formateurName = preview.formateurName ?? '';
-
-        this.loadingPreview = false;
-        this.oc?.show();
-
-        if (notifId) {
-          this.markAsRead(notifId);
-        }
-      },
-      error: (err: any) => {
-        console.error('Erreur chargement preview', err);
-        this.loadingPreview = false;
-        this.previewError = err.status === 404
-          ? "Cette formation n'existe plus ou a été supprimée."
-          : "Impossible de charger la formation.";
-        this.oc?.show();
-      }
-    });
-  }
-
-
 // petit helper pour l’affichage des lignes
   lineLabel(l: any) {
     return l?.name ?? (l?.id != null ? `Line #${l.id}` : '—');
@@ -266,5 +215,81 @@ export class NotificationsComponent implements OnInit, AfterViewInit { // 👈 A
     // fallback: show as "Line #<id>"
     return ids.map(id => `Line #${id}`);
   }
+
+
+
+
+  // ✅ Marquer toutes les notifications comme lues
+  markAllAsRead(): void {
+    const unread = this.notifications.filter(n => !n.read).map(n => n.id);
+    if (!unread.length) return;
+
+    unread.forEach(id => {
+      this.notificationsService.markAsRead(id).subscribe(() => {
+        const notif = this.notifications.find(n => n.id === id);
+        if (notif) notif.read = true;
+      });
+    });
+  }
+
+  // ✅ Vérifie s’il reste des notifications non lues
+  hasUnreadNotifications(): boolean {
+    return this.notifications.some(n => !n.read);
+  }
+
+  // ✅ Pour la classe [class.selected]
+  isSelected(notifId: number): boolean {
+    return this.selectedNotifId === notifId;
+  }
+
+  // Quand tu ouvres un preview => on marque comme "sélectionné"
+  openPreview(formationId: number, notifId?: number) {
+    this.selectedNotifId = notifId;
+    this.loadingPreview = true;
+    this.previewError = null;
+    this.selectedFormation = undefined;
+    this.formateurName = '';
+    this.deptName = '';
+    this.categoryName = '';
+    this.lineNames = [];
+
+    this.formationsService.getFormationPreviewById(formationId).subscribe({
+      next: (preview: FormationPreviewDTO) => {
+        this.preview = preview;
+
+        this.selectedFormation = {
+          id: preview.id,
+          title: preview.title,
+          description: (preview as any).description ?? '',
+          formateurName: preview.formateurName ?? '',
+          departmentName: preview.departmentName ?? '',
+          categoryName: preview.categoryName ?? '',
+          lineNames: preview.lineNames ?? [],
+          visibleTo: preview.visibleTo ?? []
+        } as unknown as Formation;
+
+        this.deptName = preview.departmentName ?? '';
+        this.categoryName = preview.categoryName ?? '';
+        this.lineNames = preview.lineNames ?? [];
+        this.formateurName = preview.formateurName ?? '';
+
+        this.loadingPreview = false;
+        this.oc?.show();
+
+        if (notifId) {
+          this.markAsRead(notifId);
+        }
+      },
+      error: (err: any) => {
+        console.error('Erreur chargement preview', err);
+        this.loadingPreview = false;
+        this.previewError = err.status === 404
+          ? "Cette formation n'existe plus ou a été supprimée."
+          : "Impossible de charger la formation.";
+        this.oc?.show();
+      }
+    });
+  }
+
 
 }

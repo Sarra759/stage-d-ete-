@@ -26,5 +26,6 @@ export interface Formation {
   lineNames?: string[];
   published?: boolean;   // si tu utilises le booléen
 
-  visibleTo?: UserRole[]; // ou string[]
+  visibleTo?: UserRole[];
+  viewsCount?: number;// ou string[]
 }

@@ -22,14 +22,11 @@ export class CreateFormationComponent implements OnInit {
   formationForm!: FormGroup;
   isSubmitting = false; // 👈 pour le bouton
   userRoles = Object.values(UserRole).filter(r => r === 'Operateur' || r === 'Cadre');
-
   departements: Department[] = [];
   categories: Category[] = [];
   lines: Ligne[] = [];
-
   cadres: User[] = [];
   formateurs: User[] = [];
-
   constructor(
     private fb: FormBuilder,
     private formationService: FormationService,
@@ -37,7 +34,6 @@ export class CreateFormationComponent implements OnInit {
     private toastr: ToastrService  ,               // 👈 injecte toastr
   private router: Router
   ) {}
-
   ngOnInit(): void {
     const currentUserStr = sessionStorage.getItem('userId');
     if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
@@ -173,15 +169,14 @@ export class CreateFormationComponent implements OnInit {
             'Draft Saved'
           );
         }
-        this.router.navigate(['/formation']);
+        this.router.navigate(['/my-courses']);
       },
-
       error: err => alert('❌ Erreur : ' + (err?.error || err?.message)),
       complete: () => this.isSubmitting = false
     });
   }
   // ----- Cancel -----
   cancel() {
-    this.router.navigate(['/formation']);
+    this.router.navigate(['/my-courses']);
   }
 }

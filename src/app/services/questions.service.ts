@@ -2,7 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {Quiz} from "./quiz.service";
-
+export interface MatchingPair {
+  id?: number;        // côté back
+  leftValue: string;  // colonne A
+  rightValue: string;
+  userAnswer?: string; // colonne B
+}
 const BASE_URL = 'http://localhost:8088/question'; // Update if your backend uses a different port
 export interface Question {
   questId: number;
@@ -12,13 +17,17 @@ export interface Question {
   option2?: string;
   option3?: string;
   option4?: string;
-  answer?: string;
+  answer?: string;         // ✅ pour réponse unique
+  answers?: string[];      // ✅ pour plusieurs réponses
+  allowMultiple?: boolean;
   type?: string; // 'single' or 'multiple'
   quiz: Quiz;
   givenAnswer?: string;
+  givenAnswers?: string[];
 
+  pairs?: MatchingPair[];
+  givenPairs?: MatchingPair[];
 }
-
 @Injectable({
   providedIn: 'root',
 })
@@ -54,11 +63,8 @@ export class QuestionService {
   public deleteQuestion(quesId: number): Observable<any> {
     return this.http.delete(`${BASE_URL}/${quesId}`);
   }
-
   //eval quiz
   public evalQuiz(questions: Question[], userId: number): Observable<any> {
     return this.http.post(`${BASE_URL}/eval-quiz?userId=${userId}`, questions);
   }
-
-
 }

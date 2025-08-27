@@ -1,49 +1,144 @@
-<mat-card class="modern-profile-card" *ngIf="user">
-  <div class="profile-header-modern">
-    <img
-      [src]="'data:image/png;base64,' + user.imageBase64"
-      alt="Profile"
-      class="profile-avatar-modern"
-    />
-    <h2>{{ user.name }}</h2>
-    <p class="text-muted">{{ user.role }}</p>
-  </div>
+<mat-drawer-container class="profile-container">
 
-  <mat-divider></mat-divider>
+  <!-- 👉 Drawer latéral -->
+  <mat-drawer #drawer mode="side" position="end" class="edit-drawer" [opened]="false">
+    <h2>Modifier Profil</h2>
 
-  <mat-card-content class="profile-info-section">
-    <div class="info-row">
-      <mat-icon class="info-icon">email</mat-icon>
-      <div>
-        <div class="label">Email</div>
-        <div class="value">{{ user.email }}</div>
+    <form #editForm="ngForm" (ngSubmit)="saveProfile(drawer)">
+      <!-- Nom -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Nom</mat-label>
+        <input matInput [(ngModel)]="user.name" name="name" required>
+      </mat-form-field>
+
+      <!-- Email -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Email</mat-label>
+        <input matInput [(ngModel)]="user.email" name="email" required email>
+      </mat-form-field>
+
+      <!-- Département -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Département</mat-label>
+        <mat-select [(ngModel)]="selectedDepartmentIds" name="departments" multiple>
+          <mat-option *ngFor="let dep of departments" [value]="dep.id">
+            {{ dep.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Catégorie -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Catégorie</mat-label>
+        <mat-select [(ngModel)]="selectedCategoryIds" name="categories" multiple>
+          <mat-option *ngFor="let cat of categories" [value]="cat.id">
+            {{ cat.name }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Ligne -->
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Ligne</mat-label>
+        <mat-select [(ngModel)]="selectedLineIds" name="lines" multiple>
+          <mat-option *ngFor="let line of lines" [value]="line.id">
+            {{ line.nom }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Actions -->
+      <div class="actions">
+        <button mat-button type="button" (click)="drawer.close()">Annuler</button>
+        <button mat-flat-button color="primary" type="submit">Enregistrer</button>
       </div>
-    </div>
+    </form>
+  </mat-drawer>
 
-    <div class="info-row">
-      <mat-icon class="info-icon">business</mat-icon>
-      <div>
-        <div class="label">Department</div>
-        <div class="value">{{ user.departmentId }}</div>
+  <!-- 👉 Contenu principal -->
+  <mat-drawer-content>
+    <mat-card class="modern-profile-card" *ngIf="user">
+
+      <!-- 🟦 En-tête -->
+      <div class="profile-header-modern">
+        <div class="cover-banner"></div>
+
+        <div class="avatar-container">
+          <img
+            [src]="previewUrl ? previewUrl : getUserImage()"
+            alt="Profile"
+            class="profile-avatar-modern"
+            (error)="onImageError($event)"
+          />
+          <label class="upload-icon">
+            <mat-icon>photo_camera</mat-icon>
+            <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden>
+          </label>
+        </div>
+
+        <div class="profile-basic-info">
+          <h2>{{ user.name }}</h2>
+          <p class="role">{{ user.role }}</p>
+        </div>
       </div>
-    </div>
 
-    <div class="info-row">
-      <mat-icon class="info-icon">badge</mat-icon>
-      <div>
-        <div class="label">Role</div>
-        <div class="value">{{ user.role }}</div>
-      </div>
-    </div>
-  </mat-card-content>
+      <mat-divider></mat-divider>
 
-  <mat-divider></mat-divider>
+      <!-- 🟢 Informations -->
+      <mat-card-content class="profile-info-section">
+        <h3 class="section-title">Informations</h3>
 
-  <mat-card-actions align="end" class="action-footer">
-    <button mat-button color="primary" class="edit-btn">
-      <mat-icon>edit</mat-icon>
-      Edit Profile
-    </button>
-  </mat-card-actions>
+        <div class="info-row">
+          <mat-icon class="info-icon">email</mat-icon>
+          <div>
+            <div class="label">Email</div>
+            <div class="value">{{ user.email }}</div>
+          </div>
+        </div>
 
-</mat-card>
+        <div class="info-row">
+          <mat-icon class="info-icon">business</mat-icon>
+          <div>
+            <div class="label">Département</div>
+            <div class="value">{{ getDepartmentsList() }}</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <mat-icon class="info-icon">category</mat-icon>
+          <div>
+            <div class="label">Catégorie</div>
+            <div class="value">{{ getCategoriesList() }}</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <mat-icon class="info-icon">timeline</mat-icon>
+          <div>
+            <div class="label">Ligne</div>
+            <div class="value">{{ getLinesList() }}</div>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <mat-icon class="info-icon">badge</mat-icon>
+          <div>
+            <div class="label">Role</div>
+            <div class="value">{{ user.role }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-divider></mat-divider>
+
+      <!-- 🔵 Bouton Edit -->
+      <mat-card-actions align="end" class="action-footer">
+        <button mat-flat-button color="primary" class="edit-btn" (click)="drawer.open()">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </mat-drawer-content>
+
+</mat-drawer-container>

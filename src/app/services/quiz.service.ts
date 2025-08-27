@@ -85,5 +85,38 @@ export class QuizService {
     return this.http.delete(`${this.baseUrl}/quizG/${qid}`);
   }
 
+  proposeQuiz(fid: number) {
+    return this.http.post<string>(
+      `http://localhost:8088/quiz/propose/${fid}`,
+      {},
+      { responseType: 'text' as 'json' }
+    );
+  }
+  chatWithIA(formationId: number, message: string) {
+    return this.http.post(
+      `${this.baseUrl}/chat/${formationId}`,
+      { message },
+      { responseType: 'text' }
+    );
+  }
+
+  saveChatMessage(
+    formationId: number,
+    fromUserId: number | null,
+    fromUserName: string,
+    text: string
+  ) {
+    return this.http.post("http://localhost:8088/chat/save", {
+      formationId,
+      fromUserId,
+      fromUserName,
+      text
+    });
+  }
+
+
+  getChatHistory(formationId: number) {
+    return this.http.get<any[]>(`http://localhost:8088/chat/history/${formationId}`);
+  }
 
 }

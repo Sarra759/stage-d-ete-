@@ -74,8 +74,8 @@ import { MyquizzesComponent } from './myquizzes/myquizzes.component';
 import { CertificatComponent } from './certificat/certificat.component';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { HistoryComponent } from './history/history.component';
-import { CreateCourseComponent } from './create-course/create-course.component';
 import { EditFormationComponent } from './edit-formation/edit-formation.component';
+import { MarkdownPipe } from './pipes/markdown.pipe';
 
 @NgModule({
   declarations: [
@@ -106,7 +106,7 @@ import { EditFormationComponent } from './edit-formation/edit-formation.componen
     MyquizzesComponent,
     CertificatComponent,
     HistoryComponent,
-    CreateCourseComponent,
+    MarkdownPipe,
     EditFormationComponent,
   ],
     imports: [

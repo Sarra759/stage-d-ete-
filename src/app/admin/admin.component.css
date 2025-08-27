@@ -1,12 +1,12 @@
-/* Conteneur principal */
+/* ====== CONTENEUR PRINCIPAL ====== */
 .admin-container {
   display: flex;
   min-height: 100vh;
   width: 100%;
-  overflow: hidden;
+  background-color: #f9fafb;
 }
 
-/* Sidebar */
+/* ====== SIDEBAR ====== */
 .admin-sidebar {
   width: 260px;
   height: 100vh;
@@ -15,16 +15,38 @@
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
   z-index: 1000;
   position: fixed;
-  left: 0;
   top: 0;
+  left: 0;
+  overflow-y: auto;
 }
 
-/* Contenu principal */
+/* ====== CONTENU ====== */
+/* ====== CONTENU ====== */
 .admin-content {
-  margin-left: 260px; /* Ajouté pour respecter la largeur de la sidebar */
   flex-grow: 1;
-  padding: 24px;
-  background-color: #f9fafb;
-  overflow-y: auto;
+  padding: 0;   /* ✅ enlève tout le padding */
   min-height: 100vh;
+  overflow-y: auto;
+}
+
+/* ✅ Décalage du contenu si sidebar affichée */
+.admin-content.with-sidebar {
+  margin-left: 260px;
+}
+
+/* ====== PROFILE CONTAINER (mat-drawer) ====== */
+.profile-container {
+  height: 100%;
+  width: 100%;
+  background: transparent !important;
+}
+
+/* ====== DRAWER LATÉRAL ====== */
+.edit-drawer {
+  width: 350px;
+  max-width: 90vw;
+  padding: 20px;
+  background: #fff;
+  border-left: 1px solid #ddd;
+  overflow-y: auto;
 }

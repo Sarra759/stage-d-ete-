@@ -1,67 +1,94 @@
-<div class="notifications-list">
-  <div *ngFor="let notif of notifications"
-       class="notification-item"
-       [class.unread]="!notif.read">
+<div class="notifications-container">
+  <!-- En-tête -->
+  <div class="notifications-header">
+    <h5 class="mb-0 fw-semibold">
+      <mat-icon class="me-2">notifications</mat-icon>
+      Notifications
+    </h5>
+    <button class="btn btn-sm btn-outline-secondary" (click)="markAllAsRead()" *ngIf="hasUnreadNotifications()">
+      <mat-icon>done_all</mat-icon>
+      Tout marquer comme lu
+    </button>
+  </div>
 
-    <!-- avatar ... -->
+  <!-- Liste des notifications -->
+  <div class="notifications-list">
+    <div *ngFor="let notif of notifications"
+         class="notification-item"
+         [class.unread]="!notif.read"
+         [class.selected]="isSelected(notif.id)">
 
-    <div class="notification-body">
-      <div class="notification-message">
-        <span class="message-text">{{ displayMessage(notif) }}</span>
-        <span *ngIf="!notif.read && notif.status === 'OPEN'" class="unread-indicator"></span>
-
-        <!-- Badge d’état -->
-        <span *ngIf="notif.status === 'APPROVED'" class="chip chip-success">Approuvée</span>
-        <span *ngIf="notif.status === 'REJECTED'" class="chip chip-error">Refusée</span>
+      <div class="notification-avatar">
+        <div class="avatar-placeholder">
+          <mat-icon>account_circle</mat-icon>
+        </div>
       </div>
 
-      <div class="notification-footer">
-        <span class="notification-time">{{ notif.timestamp | date:'MMM d, y, h:mm a' }}</span>
+      <div class="notification-content">
+        <div class="notification-message">
+          <p class="mb-1">{{ displayMessage(notif) }}</p>
 
-        <!-- Boutons seulement si OPEN -->
-        <div class="notification-actions" *ngIf="notif.status === 'OPEN'">
-          <button mat-button color="primary" (click)="markAsRead(notif.id)" *ngIf="!notif.read">
-            <mat-icon>check_circle</mat-icon>
-            Mark as read
+          <div class="notification-meta">
+            <span class="notification-time">{{ notif.timestamp | date:'d MMM y, HH:mm' }}</span>
+
+            <!-- Badge d'état -->
+            <span *ngIf="notif.status === 'APPROVED'" class="badge badge-sm badge-success ms-2">Approuvée</span>
+            <span *ngIf="notif.status === 'REJECTED'" class="badge badge-sm badge-danger ms-2">Refusée</span>
+            <span *ngIf="!notif.read && notif.status === 'OPEN'" class="badge badge-sm badge-primary ms-2">Non lu</span>
+          </div>
+        </div>
+
+        <div class="notification-actions">
+          <!-- Boutons d'action -->
+          <div class="d-flex gap-2" *ngIf="notif.status === 'OPEN'">
+            <button mat-stroked-button color="primary"
+                    (click)="markAsRead(notif.id)"
+                    *ngIf="!notif.read"
+                    class="btn-sm">
+              <mat-icon>check_circle</mat-icon>
+              Marquer comme lu
+            </button>
+
+            <button mat-stroked-button color="accent"
+                    *ngIf="isAdmin && notif.targetFormationId"
+                    (click)="openPreview(notif.targetFormationId!, notif.id)"
+                    class="btn-sm">
+              <mat-icon>visibility</mat-icon>
+              Voir détails
+            </button>
+          </div>
+
+          <button mat-icon-button color="warn" class="small"
+                  (click)="deleteNotif(notif.id)"
+                  [disabled]="busy"
+                  matTooltip="Supprimer">
+            <mat-icon>delete_outline</mat-icon>
           </button>
-          <!-- … dans .notification-actions … -->
-          <button mat-stroked-button color="accent"
-                  *ngIf="isAdmin && notif.targetFormationId"
-                  (click)="openPreview(notif.targetFormationId!, notif.id)">
-            <mat-icon>visibility</mat-icon>
-            Voir
-          </button>
-
-
-
 
         </div>
-        <button mat-icon-button aria-label="Supprimer"
-                (click)="deleteNotif(notif.id)" [disabled]="busy" class="ml-2">
-          <mat-icon>delete</mat-icon>
-        </button>
       </div>
     </div>
-  </div>
 
-  <!-- vide -->
-  <div *ngIf="!notifications || notifications.length === 0" class="no-results text-center py-5">
-    <div class="no-results-icon mb-3">
-      <mat-icon style="font-size: 48px; color: #9e9e9e;">notifications_off</mat-icon>
+    <!-- État vide -->
+    <div *ngIf="!notifications || notifications.length === 0" class="empty-state">
+      <div class="empty-state-icon">
+        <mat-icon>notifications_off</mat-icon>
+      </div>
+      <h5>Aucune notification</h5>
+      <p class="text-muted">Vous n'avez aucune notification pour le moment.</p>
     </div>
-    <h5 class="text-muted">No notifications available</h5>
-    <p class="text-muted">You have no notifications to display at the moment.</p>
   </div>
 </div>
+
 <!-- Offcanvas: Preview Formation -->
 <div #ocEl class="offcanvas offcanvas-end" tabindex="-1" aria-labelledby="previewTitle">
-  <div class="offcanvas-header border-bottom bg-light">
-    <div class="d-flex flex-column w-100">
-      <h5 id="previewTitle" class="offcanvas-title fw-bold text-primary">
+  <div class="offcanvas-header">
+    <div class="offcanvas-title-container">
+      <h5 id="previewTitle" class="offcanvas-title">
         {{ selectedFormation?.title || 'Détails de la formation' }}
       </h5>
-      <div class="d-flex align-items-center text-muted small">
-        <mat-icon fontIcon="info" class="me-1" style="font-size: 16px;"></mat-icon>
+      <div class="offcanvas-subtitle">
+        <mat-icon>info</mat-icon>
         <span>Détails complets de la formation</span>
       </div>
     </div>
@@ -72,111 +99,441 @@
     <ng-container *ngIf="!loadingPreview; else loadingTpl">
       <div *ngIf="selectedFormation; else errorTpl">
         <!-- Informations générales -->
-        <div class="card mb-4 shadow-sm">
-          <div class="card-header bg-white border-bottom">
-            <h6 class="mb-0 fw-semibold">Informations générales</h6>
+        <div class="card info-card">
+          <div class="card-header">
+            <h6>Informations générales</h6>
           </div>
           <div class="card-body">
-            <div class="d-flex flex-wrap gap-2 mb-3">
-              <span class="badge rounded-pill bg-primary-soft text-primary" *ngIf="deptName || selectedFormation?.departmentId">
-                <mat-icon fontIcon="apartment" class="me-1" style="font-size: 16px;"></mat-icon>
+            <div class="badges-container">
+              <span class="badge badge-outline-primary" *ngIf="deptName || selectedFormation?.departmentId">
+                <mat-icon>apartment</mat-icon>
                 {{ deptName || ('Département #' + selectedFormation?.departmentId) }}
               </span>
 
-              <span class="badge rounded-pill bg-secondary-soft text-secondary" *ngIf="categoryName || selectedFormation?.categoryId">
-                <mat-icon fontIcon="category" class="me-1" style="font-size: 16px;"></mat-icon>
+              <span class="badge badge-outline-secondary" *ngIf="categoryName || selectedFormation?.categoryId">
+                <mat-icon>category</mat-icon>
                 {{ categoryName || ('Catégorie #' + selectedFormation?.categoryId) }}
               </span>
 
               <ng-container *ngIf="displayLineChips.length">
-                <span class="badge rounded-pill bg-info-soft text-info" *ngFor="let ln of displayLineChips">
-                  <mat-icon fontIcon="layers" class="me-1" style="font-size: 16px;"></mat-icon>
+                <span class="badge badge-outline-info" *ngFor="let ln of displayLineChips">
+                  <mat-icon>layers</mat-icon>
                   {{ ln }}
                 </span>
               </ng-container>
             </div>
 
-            <div *ngIf="selectedFormation?.visibleTo?.length" class="alert alert-warning py-2 px-3 small mb-0">
-              <mat-icon fontIcon="visibility" class="me-1 align-middle" style="font-size: 16px;"></mat-icon>
-              <span class="align-middle">Visible par : {{ selectedFormation?.visibleTo?.join(', ') }}</span>
+            <div *ngIf="selectedFormation?.visibleTo?.length" class="visibility-alert">
+              <mat-icon>visibility</mat-icon>
+              <span>Visible par : {{ selectedFormation?.visibleTo?.join(', ') }}</span>
             </div>
           </div>
         </div>
 
         <!-- Description -->
-        <div class="card mb-4 shadow-sm">
-          <div class="card-header bg-white border-bottom">
-            <h6 class="mb-0 fw-semibold">Description</h6>
+        <div class="card info-card">
+          <div class="card-header">
+            <h6>Description</h6>
           </div>
           <div class="card-body">
-            <p class="mb-0" [class.text-muted]="!selectedFormation?.description">
+            <p class="description-text">
               {{ selectedFormation?.description || 'Aucune description fournie' }}
             </p>
           </div>
         </div>
 
         <!-- Formateur -->
-        <div class="card mb-4 shadow-sm">
-          <div class="card-header bg-white border-bottom">
-            <h6 class="mb-0 fw-semibold">Responsable de formation</h6>
+        <div class="card info-card">
+          <div class="card-header">
+            <h6>Responsable de formation</h6>
           </div>
           <div class="card-body">
-            <div class="d-flex align-items-center">
-              <div class="bg-primary-soft rounded-circle p-2 me-3">
-                <mat-icon fontIcon="person" class="text-primary" style="font-size: 20px;"></mat-icon>
+            <div class="trainer-info">
+              <div class="trainer-avatar">
+                <mat-icon>person</mat-icon>
               </div>
-              <div>
-                <h6 class="mb-0 fw-semibold">{{ formateurName || (selectedFormation?.formateurId ? ('Formateur #' + selectedFormation.formateurId) : 'Non spécifié') }}</h6>
-                <small class="text-muted">Intervenant principal</small>
+              <div class="trainer-details">
+                <h6>{{ formateurName || (selectedFormation?.formateurId ? ('Formateur #' + selectedFormation.formateurId) : 'Non spécifié') }}</h6>
+                <small>Intervenant principal</small>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Actions -->
-        <div class="d-grid gap-3 mt-4">
-          <a class="btn btn-primary py-2 d-flex align-items-center justify-content-center"
-             [routerLink]="['/admin/formation', selectedFormation?.id]">
-            <mat-icon class="me-2">open_in_new</mat-icon>
-            <span>Ouvrir la formation</span>
+        <div class="actions-container">
+          <a class="btn btn-primary" [routerLink]="['/admin/formation', selectedFormation?.id]">
+            <mat-icon>open_in_new</mat-icon>
+            Ouvrir la formation
           </a>
-          <button class="btn btn-success py-2 d-flex align-items-center justify-content-center"
-                  (click)="approveFromPreview()"
-                  [disabled]="busy">
-            <mat-icon class="me-2">check_circle</mat-icon>
-            <span>Approuver la formation</span>
+          <button class="btn btn-success" (click)="approveFromPreview()" [disabled]="busy">
+            <mat-icon>check_circle</mat-icon>
+            Approuver
           </button>
-
-          <button class="btn btn-outline-danger py-2 d-flex align-items-center justify-content-center"
-                  (click)="rejectFromPreview()"
-                  [disabled]="busy">
-            <mat-icon class="me-2">cancel</mat-icon>
-            <span>Rejeter la formation</span>
+          <button class="btn btn-outline-danger" (click)="rejectFromPreview()" [disabled]="busy">
+            <mat-icon>cancel</mat-icon>
+            Rejeter
           </button>
         </div>
       </div>
     </ng-container>
 
     <ng-template #loadingTpl>
-      <div class="text-center py-5">
-        <div class="spinner-border text-primary mb-3" role="status">
-          <span class="visually-hidden">Chargement...</span>
-        </div>
-        <h6 class="fw-semibold">Chargement des détails</h6>
-        <p class="text-muted small">Veuillez patienter pendant que nous récupérons les informations...</p>
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <h6>Chargement des détails</h6>
+        <p>Veuillez patienter pendant que nous récupérons les informations...</p>
       </div>
     </ng-template>
 
     <ng-template #errorTpl>
-      <div class="alert alert-danger d-flex align-items-center" *ngIf="previewError">
-        <mat-icon fontIcon="error" class="me-2"></mat-icon>
-        <div>{{ previewError }}</div>
+      <div class="error-state" *ngIf="previewError">
+        <mat-icon>error_outline</mat-icon>
+        <h6>Erreur de chargement</h6>
+        <p>{{ previewError }}</p>
       </div>
-      <div *ngIf="!previewError" class="text-center py-4">
-        <mat-icon fontIcon="info" class="text-muted mb-2" style="font-size: 48px;"></mat-icon>
-        <h6 class="fw-semibold">Aucune donnée disponible</h6>
-        <p class="text-muted small">Impossible d'afficher les détails de cette formation</p>
+      <div class="empty-state" *ngIf="!previewError">
+        <mat-icon>info</mat-icon>
+        <h6>Aucune donnée disponible</h6>
+        <p>Impossible d'afficher les détails de cette formation</p>
       </div>
     </ng-template>
   </div>
 </div>
+
+<style>
+  /* Styles généraux */
+  .notifications-container {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #f0f0f0;
+    background: #fafafa;
+  }
+
+  .notifications-list {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  /* Éléments de notification */
+  .notification-item {
+    display: flex;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #f5f5f5;
+    transition: background-color 0.2s ease;
+  }
+
+  .notification-item:hover {
+    background-color: #f9f9f9;
+  }
+
+  .notification-item.unread {
+    background-color: #f0f7ff;
+    border-left: 3px solid #2196F3;
+  }
+
+  .notification-item.selected {
+    background-color: #e3f2fd;
+  }
+
+  .notification-avatar {
+    margin-right: 1rem;
+  }
+
+  .avatar-placeholder {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #eaeaea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9e9e9e;
+  }
+
+  .notification-content {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .notification-message p {
+    margin: 0;
+    color: #333;
+    line-height: 1.4;
+  }
+
+  .notification-meta {
+    display: flex;
+    align-items: center;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .notification-time {
+    font-size: 0.75rem;
+    color: #757575;
+  }
+
+  .notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .badge-sm {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+  }
+
+  .badge-success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  .badge-danger {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+
+  .badge-primary {
+    background-color: #e3f2fd;
+    color: #1565c0;
+  }
+
+  .badge-outline-primary {
+    border: 1px solid #2196F3;
+    color: #2196F3;
+    background: transparent;
+  }
+
+  .badge-outline-secondary {
+    border: 1px solid #9e9e9e;
+    color: #616161;
+    background: transparent;
+  }
+
+  .badge-outline-info {
+    border: 1px solid #00bcd4;
+    color: #00838f;
+    background: transparent;
+  }
+
+  /* États vides */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    color: #9e9e9e;
+  }
+
+  .empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: #e0e0e0;
+  }
+
+  .loading-state, .error-state {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .loading-state .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #2196F3;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  /* Offcanvas */
+  .offcanvas {
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .offcanvas-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #eaeaea;
+  }
+
+  .offcanvas-title-container {
+    flex: 1;
+  }
+
+  .offcanvas-title {
+    font-weight: 600;
+    color: #1976d2;
+    margin-bottom: 0.25rem;
+  }
+
+  .offcanvas-subtitle {
+    display: flex;
+    align-items: center;
+    color: #757575;
+    font-size: 0.875rem;
+  }
+
+  .offcanvas-subtitle mat-icon {
+    font-size: 1rem;
+    margin-right: 0.5rem;
+  }
+
+  .offcanvas-body {
+    padding: 1.5rem;
+  }
+
+  /* Cartes d'information */
+  .info-card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: 1.5rem;
+  }
+
+  .info-card .card-header {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+  }
+
+  .info-card .card-body {
+    padding: 1.25rem;
+  }
+
+  .badges-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .badges-container .badge {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .badges-container .badge mat-icon {
+    font-size: 16px;
+    margin-right: 0.25rem;
+  }
+
+  .visibility-alert {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    background-color: #fff8e1;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: #7c6600;
+  }
+
+  .visibility-alert mat-icon {
+    font-size: 16px;
+    margin-right: 0.5rem;
+    color: #ffb300;
+  }
+
+  .description-text {
+    color: #424242;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Info formateur */
+  .trainer-info {
+    display: flex;
+    align-items: center;
+  }
+
+  .trainer-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #e3f2fd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    color: #1976d2;
+  }
+
+  .trainer-details h6 {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+  }
+
+  .trainer-details small {
+    color: #757575;
+  }
+
+  /* Actions */
+  .actions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .actions-container .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+
+  .actions-container .btn mat-icon {
+    margin-right: 0.5rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .notification-content {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .notification-actions {
+      margin-top: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .badges-container {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .actions-container .btn {
+      font-size: 0.9rem;
+    }
+  }
+</style>

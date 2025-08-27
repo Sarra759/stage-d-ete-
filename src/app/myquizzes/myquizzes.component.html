@@ -1,12 +1,13 @@
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0 fw-semibold">Mes Quiz</h3>
+    <h3 class="mb-0 fw-semibold">My Quizzes</h3>
 
     <!-- OUVERTURE VIA TS -->
-    <button class="btn btn-primary" type="button" (click)="openCreate()">
-      <i class="fas fa-plus me-2"></i>Créer un nouveau quiz
+    <button class="btn btn-create" type="button" (click)="openCreate()">
+      <i class="fas fa-plus me-2"></i>Create a new quiz
     </button>
   </div>
+
 
   <!-- Loading -->
   <div *ngIf="loading" class="d-flex justify-content-center py-5">
@@ -30,7 +31,6 @@
             <div class="bg-primary bg-opacity-10 p-3 rounded-3">
               <i class="fas fa-clipboard-list text-primary fs-4"></i>
             </div>
-
             <div class="flex-grow-1">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                 <h5 class="mb-0 fw-semibold">{{ q.title }}</h5>
@@ -38,18 +38,15 @@
                   {{ q.active ? 'Publié' : 'Brouillon' }}
                 </span>
               </div>
-
               <div class="text-muted mb-3">
                 <span class="d-inline-flex align-items-center me-3">
                   <i class="fas fa-book me-1 small"></i>
                   {{ q.formation?.title || 'Aucune formation associée' }}
                 </span>
               </div>
-
               <p class="text-muted mb-3">
                 {{ q.description || 'Ce quiz ne contient pas encore de description.' }}
               </p>
-
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                 <div class="d-flex flex-wrap gap-2">
                   <span class="badge rounded-pill bg-light text-dark border">
@@ -62,13 +59,14 @@
                     <i class="fas fa-globe text-info me-1"></i> Global
                   </span>
                 </div>
-
                 <!-- Boutons actions -->
                 <div class="btn-group btn-group-sm">
                   <a class="btn btn-outline-primary"
-                     [routerLink]="'/view-questions/' + q.qid + '/' + q.title">
+                     [routerLink]="['/view-questions', q.qid, q.title]"
+                     [queryParams]="{ formationId: q.formation?.id }">
                     <i class="fas fa-question-circle me-1"></i> Questions
                   </a>
+
                   <button class="btn btn-outline-secondary" (click)="openEdit(q)">
                     <i class="fas fa-edit me-1"></i> Modifier
                   </button>
@@ -80,24 +78,19 @@
                 </div>
               </div>
             </div>
-
             <!-- Menu contextuel -->
             <div class="dropdown">
               <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="fas fa-ellipsis-vertical"></i>
               </button>
               <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                <li><a class="dropdown-item" href="#"><i class="fas fa-copy me-2"></i>Dupliquer</a></li>
-                <li><a class="dropdown-item" href="#"><i class="fas fa-share-alt me-2"></i>Partager</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <!-- ✅ Suppression reliée à ton TS -->
+
                 <li>
                 <li>
                   <button class="dropdown-item text-danger" (click)="onDeleteQuiz(q.qid)">
                     <i class="fas fa-trash me-2"></i> Supprimer
                   </button>
                 </li>
-
               </ul>
             </div>
           </div>
@@ -109,11 +102,8 @@
   <!-- Empty state -->
   <div *ngIf="!loading && !quizzes.length" class="text-center py-5">
     <div class="mb-4"><i class="fas fa-clipboard-list text-muted fs-1 opacity-25"></i></div>
-    <h5 class="fw-semibold mb-2">Aucun quiz créé</h5>
-    <p class="text-muted mb-4">Commencez par créer votre premier quiz pour l'ajouter à cette liste.</p>
-    <button class="btn btn-primary" type="button" (click)="openCreate()">
-      Créer un nouveau quiz
-    </button>
+    <h5 class="fw-semibold mb-2">No quiz created</h5>
+    <p class="text-muted mb-4">Start by creating your first quiz to add it to this list.</p>
   </div>
 </div>
 
@@ -143,23 +133,21 @@
           <option *ngFor="let f of myFormations" [ngValue]="f.id">{{ f.title }}</option>
         </select>
         <div class="form-text" *ngIf="!isEdit && myFormations.length === 0">
-          Aucune formation éligible (créateur ou formateur).
+          Aucune formation éligible .
         </div>
-      </div>
 
+      </div>
       <!-- Titre -->
       <div class="mb-3">
         <label class="form-label">Titre</label>
         <input class="form-control" type="text" formControlName="title" placeholder="Ex. Évaluation finale" />
       </div>
-
       <!-- Description -->
       <div class="mb-3">
         <label class="form-label">Description</label>
         <textarea class="form-control" rows="3" formControlName="description"
                   placeholder="Ce quiz contient..."></textarea>
       </div>
-
       <!-- Paramètres -->
       <div class="row g-3">
         <div class="col-sm-6">
@@ -171,12 +159,10 @@
           <input class="form-control" type="number" min="0" formControlName="numberOfQuestions" />
         </div>
       </div>
-
       <div class="form-check form-switch my-3">
         <input class="form-check-input" type="checkbox" role="switch" formControlName="active" id="publishSwitch">
         <label class="form-check-label" for="publishSwitch">Publier maintenant</label>
       </div>
-
       <div class="d-flex gap-2">
         <button class="btn btn-primary" type="submit" [disabled]="createForm.invalid || creating">
           <span class="spinner-border spinner-border-sm me-2" *ngIf="creating"></span>

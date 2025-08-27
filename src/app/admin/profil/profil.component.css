@@ -1,84 +1,160 @@
+/* ====== PROFIL CARD ====== */
 .modern-profile-card {
-  max-width: 600px;
-  margin: 40px auto;
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  padding: 20px;
-  background-color: #fff;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  max-width: 700px;
+  margin: 0 auto;   /* ✅ centré mais sans marge en haut */
+  background: #fff;
+}
+
+
+/* 🟦 Bandeau */
+.cover-banner {
+  background: linear-gradient(135deg, #1976d2, #42a5f5);
+  height: 120px;
+  width: 100%;
+  border-bottom: 3px solid #fff;
 }
 
 .profile-header-modern {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: 20px;
+  position: relative;
+  text-align: center;
+  padding-bottom: 1rem;
+}
+
+.avatar-container {
+  position: relative;
+  display: inline-block;
+  margin-top: -60px;
 }
 
 .profile-avatar-modern {
-  width: 110px;
-  height: 110px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
-  border: 3px solid #1976d2;
+  border: 4px solid #fff;
   object-fit: cover;
-  margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
-.profile-header-modern h2 {
-  margin: 0;
-  font-size: 22px;
+.upload-icon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #1976d2;
+  color: white;
+  border-radius: 50%;
+  padding: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.upload-icon:hover {
+  background: #1565c0;
+}
+
+.profile-basic-info h2 {
+  margin: 0.5rem 0 0;
   font-weight: 600;
-  color: #333;
 }
 
-.profile-header-modern p {
-  margin: 0;
+.profile-basic-info .role {
   color: #666;
-  font-size: 14px;
+  font-size: 0.95rem;
 }
 
+/* ====== INFORMATIONS ====== */
 .profile-info-section {
-  margin-top: 20px;
+  padding: 1.5rem;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #1976d2;
 }
 
 .info-row {
   display: flex;
-  align-items: flex-start;
-  margin-bottom: 20px;
+  align-items: center;
+  margin-bottom: 1rem;
 }
 
 .info-icon {
-  margin-right: 15px;
   color: #1976d2;
-  font-size: 28px;
+  margin-right: 0.75rem;
 }
 
 .label {
-  font-weight: 600;
-  font-size: 14px;
-  color: #555;
+  font-size: 0.8rem;
+  color: #777;
 }
 
 .value {
-  font-size: 16px;
-  color: #222;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #333;
 }
 
+/* ====== ACTIONS ====== */
 .action-footer {
-  margin-top: 20px;
+  padding: 1rem;
   display: flex;
   justify-content: flex-end;
-}
-.edit-btn {
-  border-radius: 8px;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 10px 20px;
-  transition: background-color 0.3s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  gap: 0.5rem;
 }
 
-.edit-btn:hover {
-  background-color: #e3f2fd;
+/* ====== DRAWER ====== */
+mat-drawer-container.profile-container {
+  min-height: 100vh;  /* ✅ garde 100% hauteur */
+  background: #f9f9f9;
 }
 
+.edit-drawer {
+  width: 350px;
+  max-width: 90vw;
+  padding: 20px;
+  background: #fff;
+  border-left: 1px solid #ddd;
+  overflow-y: auto; /* scroll interne si contenu long */
+}
+
+.w-100 {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+/* Supprime le fond noir (backdrop) quand on ouvre le drawer */
+.mat-drawer-backdrop {
+  background-color: transparent !important;
+}
+mat-drawer-container.profile-container {
+  min-height: 100vh;
+  background: #f9f9f9;
+}
+
+/* Drawer latéral fixe */
+.edit-drawer {
+  width: 350px;
+  padding: 20px;
+  background: #fff;
+  border-left: 1px solid #ddd;
+  overflow-y: auto;
+  box-shadow: -2px 0 6px rgba(0,0,0,0.1);
+}
+
+/* Supprimer le backdrop noir */
+.mat-drawer-backdrop {
+  background: transparent !important;
+}
+/* Supprimer toute marge par défaut du mat-card */
+mat-card.modern-profile-card {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}

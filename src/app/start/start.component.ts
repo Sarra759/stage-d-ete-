@@ -18,6 +18,10 @@ export class StartComponent implements OnInit {
   correctAnswers = 0;
   attempted = 0;
   isSubmit = false;
+
+  totalMarks: number = 0;   // ⚡ maxMarks envoyé par le backend
+  percentage: number = 0;   // ⚡ pourcentage calculé
+
   timer: any;
   formationId: number = 0;
 
@@ -157,21 +161,54 @@ export class StartComponent implements OnInit {
     this._question.evalQuiz(this.questions, userId).subscribe(
       (data: any) => {
         console.log(data);
+
         this.marksGot = data.marksGot;
         this.correctAnswers = data.correctAnswers;
         this.attempted = data.attempted;
-        this.isSubmit = true;
-        // 👇 NEW: verrouille définitivement cette tentative
-        localStorage.setItem(this.key('attempted'), '1');
-        localStorage.removeItem(this.key('started')); // optionnel: on nettoie le flag "started"
 
+        // ⚡ nouveau : récupérer maxMarks et calculer le pourcentage
+        this.totalMarks = data.maxMarks;
+        this.percentage = (this.marksGot / this.totalMarks) * 100;
+
+        this.isSubmit = true;
+
+        localStorage.setItem(this.key('attempted'), '1');
+        localStorage.removeItem(this.key('started'));
       },
       (error) => {
         console.log(error);
         Swal.fire('Error', 'Could not evaluate quiz. Try again later.', 'error');
       }
     );
+
   }
 
+  toggleMultiAnswer(q: Question, option: string, event: any): void {
+    if (!q.givenAnswers) {
+      q.givenAnswers = [];
+    }
+
+    if (event.target.checked) {
+      // ajouter la réponse
+      if (!q.givenAnswers.includes(option)) {
+        q.givenAnswers.push(option);
+      }
+    } else {
+      // enlever la réponse
+      q.givenAnswers = q.givenAnswers.filter(o => o !== option);
+    }
+
+    console.log("Réponses multiples sélectionnées :", q.givenAnswers);
+  }
+  onMatchChange(q: Question): void {
+    // copie les paires avec les réponses utilisateur
+    q.givenPairs = q.pairs?.map(p => ({
+      leftValue: p.leftValue,
+      rightValue: p.rightValue,
+      userAnswer: p.userAnswer   // ✅ ce que l'utilisateur a choisi
+    })) || [];
+
+    console.log("📝 Matching answers updated:", q.givenPairs);
+  }
 
 }

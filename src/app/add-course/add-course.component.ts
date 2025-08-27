@@ -46,7 +46,7 @@ export class AddCourseComponent implements OnInit {
     this.http.post(`http://localhost:8088/api/courses/formation/${this.formationId}/upload`, formData)
       .subscribe(() => {
         alert("Cours ajouté avec succès !");
-        this.router.navigate(['/admin/formation', this.formationId]);
+        this.router.navigate(['/formation', this.formationId]);
       });
   }
 }

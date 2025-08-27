@@ -143,7 +143,7 @@
                 </div>
 
 
-                <div *ngIf="isFormateurDeCetteFormation" class="text-end me-2">
+                <div *ngIf="isFormateurDeCetteFormation|| isCreateurDeCetteFormation" class="text-end me-2">
                   <button mat-icon-button
                           [matMenuTriggerFor]="courseMenu"
                           [matMenuTriggerData]="{ courseId: course.id }">
@@ -218,7 +218,7 @@
       <div *ngIf="formationLoaded && !isFormateurDeCetteFormation" class="trainer-profile-card">
         <div class="trainer-header">
           <div class="trainer-avatar">
-            <img src="assets/img/coach.png" alt="Trainer Image" class="trainer-image" />
+            <img src="assets/img/developer.png" alt="Trainer Image" class="trainer-image" />
           </div>
 
           <span class="trainer-title">LEAD TRAINER</span>

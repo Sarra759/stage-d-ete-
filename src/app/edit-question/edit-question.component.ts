@@ -16,6 +16,15 @@ export class EditQuestionComponent implements OnInit {
   question: Question = {
     questId: 0,
     content: '',
+    option1: '',
+    option2: '',
+    option3: '',
+    option4: '',
+    answer: '',
+    answers: [],          // ✅ multi réponses
+    allowMultiple: false, // ✅ booléen par défaut
+    pairs: [],            // ✅ matching
+    type: 'multiple',     // ✅ pour éviter undefined
     quiz: {
       qid: 0,
       title: '',
@@ -25,6 +34,7 @@ export class EditQuestionComponent implements OnInit {
       active: false
     }
   };
+
 
   public Editor: any;
 
@@ -53,7 +63,12 @@ export class EditQuestionComponent implements OnInit {
 
     this._questionService.getQuestion(this.quesId).subscribe({
       next: (data: Question) => {
-        this.question = data;
+        this.question = {
+          ...data,
+          allowMultiple: !!data.allowMultiple,   // force en boolean
+          answers: data.answers || [],           // si c’est undefined
+          pairs: data.pairs || []                // si c’est undefined
+        };
       },
       error: (error) => {
         console.error("Error loading question:", error);
@@ -64,26 +79,58 @@ export class EditQuestionComponent implements OnInit {
 
   updateQuestion(): void {
     console.log('Question envoyée :', this.question);
-
-    // 🛠️ Corrige le qid ici
     if (!this.question.quiz.qid) {
-      this.question.quiz.qid = this.qid; // récupéré depuis l'URL
+      this.question.quiz.qid = this.qid;
     }
 
-    // ⚠️ Ici tu peux garder tous les champs si le backend les attend
-    this._questionService.updateQuestion(this.question).subscribe({
+    const questionToSend: any = {
+      questId: this.question.questId,
+      content: this.question.content,
+      type: this.question.type,
+      option1: this.question.option1,
+      option2: this.question.option2,
+      option3: this.question.option3,
+      option4: this.question.option4,
+      allowMultiple: this.question.allowMultiple,
+      quiz: { qId: this.question.quiz.qid }
+    };
+
+    if (this.question.allowMultiple) {
+      questionToSend.answers = this.question.answers;
+    } else {
+      questionToSend.answer = this.question.answer;
+    }
+
+    if (this.question.type === 'matching') {
+      questionToSend.pairs = this.question.pairs;
+    }
+
+    this._questionService.updateQuestion(questionToSend).subscribe({
       next: () => {
         Swal.fire('Success!', 'The question has been updated.', 'success').then(() => {
           this._router.navigate(
             ['/view-questions', this.qid, this.question.quiz.title],
             { queryParams: { formationId: this._route.snapshot.queryParams['formationId'] } }
-          );        });
+          );
+        });
       },
       error: (error) => {
         console.error("Error updating question:", error);
         Swal.fire('Error!', 'Unable to update the question.', 'error');
       }
     });
+  }
+  removePair(index: number) {
+    if (this.question.pairs) {
+      this.question.pairs.splice(index, 1);
+    }
+  }
+
+  addPair() {
+    if (!this.question.pairs) {
+      this.question.pairs = [];
+    }
+    this.question.pairs.push({ leftValue: '', rightValue: '' });
   }
 
 }

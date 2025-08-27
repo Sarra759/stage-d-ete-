@@ -175,3 +175,8 @@
 .chevron.rotate {
   transform: rotate(180deg);
 }
+.menu-img {
+  width: 20px;   /* largeur */
+  height: 20px;  /* hauteur */
+  object-fit: contain; /* garde les proportions */
+}

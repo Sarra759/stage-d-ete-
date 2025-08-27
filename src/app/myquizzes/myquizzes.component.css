@@ -78,3 +78,25 @@
   background: #6c757d;
   cursor: not-allowed;
 }
+/* style.css ou component.css */
+.btn-create {
+  background: linear-gradient(135deg, #1976d2, #2196f3);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 20px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 10px rgba(25, 118, 210, 0.3);
+  transition: all 0.3s ease-in-out;
+}
+
+.btn-create i {
+  font-size: 14px;
+}
+
+.btn-create:hover {
+  background: linear-gradient(135deg, #1565c0, #1e88e5);
+  box-shadow: 0 6px 14px rgba(25, 118, 210, 0.45);
+  transform: translateY(-2px);
+}

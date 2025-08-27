@@ -227,3 +227,14 @@
   opacity: 0;
 
 }
+.views-chip {
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.views-chip:hover {
+  background-color: #1565c0 !important;
+}

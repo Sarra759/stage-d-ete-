@@ -45,6 +45,11 @@ export interface User {
   categoryId?: number | null;
   lineId?: number | null;  plainPassword?: string; // 👈 AJOUTER ICI
   imageBase64?: string;
+
+
+  departments?: { id: number; name: string }[];
+  categories?: { id: number; name: string }[];
+  lines?: { id: number; nom: string }[];
   // Maintenant typé avec enum
 }
 // 👇 ajoute ce type
@@ -282,6 +287,35 @@ export class UserService {
   addOperator(operator: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/operators`, operator);
   }
+  // ✅ Upload image
+  uploadProfileImage(userId: number, file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post(`${this.baseUrl}/upload/${userId}`, formData);
+  }
+
+  updateUser(userId: number, payload: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}/users/${userId}`, payload, this.httpOptions)
+      .pipe(catchError(err => throwError(() => err)));
+  }
+// user-service.service.ts
+  resetPassword(userId: number) {
+    const token = sessionStorage.getItem("token"); // JWT stocké après login
+    return this.http.post<any>(
+      `http://localhost:8088/api/auth/admin/users/${userId}/reset-password`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+  createOperator(payload: RegisterUserPayload) {
+    return this.http.post<any>(`http://localhost:8088/api/auth/operators`, payload);
+  }
+
 
 
 }

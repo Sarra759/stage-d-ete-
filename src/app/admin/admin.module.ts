@@ -43,6 +43,8 @@ import {MatSortModule} from "@angular/material/sort";
 import { QuizComponent } from './quiz/quiz.component';
 import { OperateurslistComponent } from './operateurslist/operateurslist.component';
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
+import {MatDialogModule} from "@angular/material/dialog";
+import {MatSidenavModule} from "@angular/material/sidenav";
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -90,7 +92,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     FormsModule,
     NgForOf,
     NgIf,
-    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule, MatInputModule, MatSelectModule, MatProgressBarModule, CKEditorModule, MatPaginatorModule, MatLegacyChipsModule, MatSortModule, MatProgressSpinnerModule
+    ReactiveFormsModule, MatListModule, MatCardModule, MatMenuModule, MatInputModule, MatSelectModule, MatProgressBarModule, CKEditorModule, MatPaginatorModule, MatLegacyChipsModule, MatSortModule, MatProgressSpinnerModule, MatDialogModule, MatSidenavModule
 
   ],
   providers:[DayService,WeekService,MonthService,MonthAgendaService],

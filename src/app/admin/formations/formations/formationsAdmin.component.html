@@ -4,7 +4,7 @@
     <div class="toolbar-title">
       <mat-icon class="title-icon">dashboard</mat-icon>
       <h2>Training Dashboard</h2>
-      <span class="training-count">{{ recentCourses.length }} trainings available</span>
+      <span class="training-count">{{ filteredFormations.length }} trainings available</span>
     </div>
 
     <div class="toolbar-actions">
@@ -25,10 +25,72 @@
       </button>
     </div>
   </div>
+  <div class="container mt-4 mb-5">
+    <div class="card shadow-sm rounded-lg border-0" style="background-color: #f8f9fa;">
+      <div class="card-body p-4">
+        <h5 class="card-title text-primary mb-4 fw-semibold">
+          <i class="bi bi-funnel me-2"></i>Advanced Filters
+        </h5>
+
+        <div class="row g-4 align-items-end">
+          <!-- Department -->
+          <div class="col-md-4">
+            <div class="form-floating">
+              <select class="form-select border-0 shadow-sm rounded-3 py-3"
+                      id="departmentSelect"
+                      [(ngModel)]="selectedDepartmentId"
+                      (change)="onDepartmentChange()">
+                <option [ngValue]="null">All Departments</option>
+                <option *ngFor="let d of departments" [ngValue]="d.id">{{ d.name }}</option>
+              </select>
+              <label for="departmentSelect" class="text-muted small">
+                <i class="bi bi-building me-1"></i> Department
+              </label>
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="col-md-4" *ngIf="showCategory">
+            <div class="form-floating">
+              <select class="form-select border-0 shadow-sm rounded-3 py-3"
+                      id="categorySelect"
+                      [(ngModel)]="selectedCategoryId"
+                      (change)="onCategoryChange()">
+                <option [ngValue]="null">All Categories</option>
+                <option *ngFor="let c of categories" [ngValue]="c.id">{{ c.name }}</option>
+              </select>
+              <label for="categorySelect" class="text-muted small">
+                <i class="bi bi-tags me-1"></i> Category
+              </label>
+            </div>
+          </div>
+
+          <!-- Line -->
+          <div class="col-md-4" *ngIf="showLigne">
+            <div class="form-floating">
+              <select class="form-select border-0 shadow-sm rounded-3 py-3"
+                      id="lineSelect"
+                      [(ngModel)]="selectedLineId"
+                      (change)="onLineChange()">
+                <option [ngValue]="null">All Production Lines</option>
+                <option *ngFor="let l of lines" [ngValue]="l.id">{{ l.nom }}</option>
+              </select>
+              <label for="lineSelect" class="text-muted small">
+                <i class="bi bi-gear-wide-connected me-1"></i> Production Line
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Training Cards Grid -->
   <div class="training-cards-grid">
-    <mat-card class="training-card" *ngFor="let course of recentCourses" (click)="goToDetails(course.id)">
+    <mat-card class="training-card"
+              *ngFor="let course of filteredFormations"
+              (click)="goToDetails(course.id)">
+
 
       <!-- Card Menu -->
       <button mat-icon-button class="card-menu" (click)="$event.stopPropagation()" [matMenuTriggerFor]="courseMenu">
@@ -74,7 +136,38 @@
           [value]="course.progress ?? 0">
         </mat-progress-bar>
       </div>
-
+      <div class="text-center my-3">
+        <button mat-stroked-button color="primary" class="views-btn"
+                (click)="openViews(course.id); $event.stopPropagation()">
+           Vues
+          <span class="views-count">{{ course.viewsCount || 0 }}</span>
+        </button>
+      </div>
     </mat-card>
+  </div>
+</div>
+<div class="offcanvas offcanvas-end" tabindex="-1" [class.show]="viewsOpen" *ngIf="viewsOpen">
+  <div class="offcanvas-header">
+    <h5>👀 Liste des vues</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeViews()"></button>
+  </div>
+  <div class="offcanvas-body">
+    <table class="table table-striped">
+      <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Email</th>
+        <th>Date de vue</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let v of views">
+        <td>{{ v.userName }}</td>
+        <td>{{ v.userEmail }}</td>
+        <td>{{ v.viewedAt | date:'short' }}</td>
+      </tr>
+
+      </tbody>
+    </table>
   </div>
 </div>

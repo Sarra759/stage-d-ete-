@@ -3,9 +3,12 @@ import { interval, Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { Formation } from '../../../models/formation';
 import { Notification, UserService } from '../../../services/user-service.service';
-import { FormationService } from '../../../services/formation.service';
+import {FormationService, FormationView} from '../../../services/formation.service';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import {Department} from "../../../models/department";
+import {Category} from "../../../models/Category";
+import {Ligne} from "../../../models/Ligne";
 
 type RoleString = 'Operateur' | 'Cadre' | 'Formateur' | 'ADMIN' | '';
 
@@ -21,7 +24,8 @@ export class FormationsAdminComponent {
   recentCourses: Formation[] = [];
   notifications: Notification[] = [];
   selectedRole: RoleString = '';
-
+  viewsOpen = false; // contrôle offcanvas
+  views: FormationView[] = [];
   hiddenCourseIds: number[] = [];
 
   operatorFormationCount = 0;
@@ -31,6 +35,30 @@ export class FormationsAdminComponent {
   isLoadingCourses = false;
 
   private refreshSubscription!: Subscription;
+  formations: Formation[] = [];
+  filteredFormations: Formation[] = [];
+  myFormations: Formation[] = [];
+  otherFormations: Formation[] = [];
+  chatbotOpen = false;          // état ouverture
+  chatbotMessages: { from: 'user' | 'ia', text: string }[] = [];
+  chatbotFormations: any[] = []; // liste récupérée de /chatbot/start
+  selectedFormationId: number | null = null;
+  userInput: string = '';
+  departments: Department[] = [];
+  categories: Category[] = [];
+  lines: Ligne[] = [];
+
+  selectedDepartmentId: number | null = null;
+  selectedCategoryId: number | null = null;
+  selectedLineId: number | null = null;
+
+  showCategory = false;
+  showLigne = false;
+
+  formateurs: string[] = [];
+  selectedFormateur = '';
+  isLoading = false;
+  role = (sessionStorage.getItem('role') || 'Operateur').toUpperCase();
 
   constructor(
     private formationService: FormationService,
@@ -55,7 +83,11 @@ export class FormationsAdminComponent {
     this.getFormateurCount();
     this.loadOperateurFormations();
     this.loadFormationsForCadres();
-
+    // Charge les départements (pour les filtres)
+    this.userService.getDepartments().subscribe({
+      next: d => this.departments = d,
+      error: err => console.error('Erreur départements', err)
+    });
     // refresh périodique (15s)
 
   }
@@ -72,12 +104,17 @@ export class FormationsAdminComponent {
 
     const source$ = role
       ? this.formationService.getFormationsByRole(role)
-      : this.formationService.getAllFormations();
+      : this.formationService.getPublishedFormations();
 
     source$
       .pipe(finalize(() => (this.isLoadingCourses = false)))
       .subscribe({
         next: (formations) => {
+          // 🔹 Étape 1 : stocker toutes les formations
+          this.formations = formations;
+          this.filteredFormations = [...formations];
+
+          // 🔹 Étape 2 : calculer le top 3 pour "recentCourses"
           const sorted = [...formations]
             .filter(f => !this.hiddenCourseIds.includes(f.id!))
             .sort((a, b) => {
@@ -90,31 +127,34 @@ export class FormationsAdminComponent {
 
           this.recentCourses = top3.map(f => ({
             ...f,
-            progress: 0,                             // <= number, pas string
+            progress: 0,
             formateurName: f.formateurName || 'Formateur inconnu',
             createdAt: f.createdAt || new Date().toISOString()
           }));
 
-          // Charger le progrès global (non bloquant)
+          // 🔹 Charger le progrès global et vues (inchangé)
           this.recentCourses.forEach((f, index) => {
             if (!f.id) return;
             this.formationService.getGlobalProgress(f.id).subscribe({
-              // ❌ avant
-              // next: pg => (this.recentCourses[index].progress = String(pg ?? 0)),
-
-              // ✅ après
               next: (pg) => {
                 const val = Number(pg ?? 0);
                 this.recentCourses[index].progress = Math.max(0, Math.min(100, isFinite(val) ? val : 0));
               },
               error: () => (this.recentCourses[index].progress = 0)
             });
-          });
 
+            this.formationService.getFormationViewsCount(f.id).subscribe({
+              next: (count) => {
+                this.recentCourses[index].viewsCount = count ?? 0;
+              },
+              error: () => (this.recentCourses[index].viewsCount = 0)
+            });
+          });
         },
         error: (err) => {
           console.error('Erreur chargement formations', err);
           this.recentCourses = [];
+          this.filteredFormations = []; // ✅ vide aussi les formations filtrées
         }
       });
   }
@@ -166,11 +206,131 @@ export class FormationsAdminComponent {
       error: (err) => console.error('❌ Erreur récup formations opérateurs', err)
     });
   }
-
   loadFormationsForCadres(): void {
     this.formationService.getFormationsByRole('Cadre').subscribe({
       next: (data) => (this.cadreFormationCount = data.length),
       error: (err) => console.error('Erreur formations visibles Cadre', err)
     });
   }
+  openViews(formationId?: number) {
+    if (!formationId) return;
+    this.formationService.getFormationViews(formationId).subscribe({
+      next: (data: FormationView[]) => {    // ✅ data typé FormationView[]
+        this.views = data;
+        this.viewsOpen = true;
+      },
+      error: (err) => console.error("❌ Erreur chargement vues", err)
+    });
+  }
+
+  closeViews() {
+    this.viewsOpen = false;
+    this.views = [];
+  }
+
+
+
+  onDepartmentChange(): void {
+    this.categories = [];
+    this.lines = [];
+    this.selectedCategoryId = null;
+    this.selectedLineId = null;
+
+    this.showCategory = false;
+    this.showLigne = false;
+
+    if (!this.selectedDepartmentId) {
+      this.filteredFormations = this.formations;
+      return;
+    }
+
+    // charge les catégories du département
+    this.userService.getCategoriesByDepartment(this.selectedDepartmentId).subscribe({
+      next: cs => {
+        this.categories = cs;
+        this.showCategory = this.categories.length > 0;
+        this.applySearch(); // filtrer déjà par dept
+      },
+      error: err => console.error('Erreur catégories', err)
+    });
+  }
+
+  onCategoryChange(): void {
+    this.lines = [];
+    this.selectedLineId = null;
+    this.showLigne = false;
+
+    if (!this.selectedDepartmentId || !this.selectedCategoryId) {
+      this.applySearch();
+      return;
+    }
+
+    // charge les lignes de la catégorie
+    this.userService.getLinesByCategory(this.selectedCategoryId).subscribe({
+      next: ls => {
+        this.lines = ls;
+        this.showLigne = this.lines.length > 0;
+        this.applySearch();
+      },
+      error: err => console.error('Erreur lignes', err)
+    });
+  }
+
+  onLineChange(): void {
+    this.applySearch();
+  }
+
+  private applySearch(): void {
+    if (!this.selectedDepartmentId) {
+      this.filteredFormations = this.formations;
+      return;
+    }
+
+    this.isLoading = true;
+
+    this.formationService
+      .searchFormations(
+        this.selectedDepartmentId,
+        this.selectedCategoryId ?? undefined,
+        this.selectedLineId ?? undefined,
+        this.role // 👈 IMPORTANT
+      )
+      .subscribe({
+        next: data => {
+          const currentUserId = Number(sessionStorage.getItem('userId'));
+
+          const filtered = this.selectedFormateur
+            ? data.filter(f => f.formateurName === this.selectedFormateur)
+            : data;
+
+          // ✅ séparer mes formations et les autres
+          this.myFormations = filtered.filter(f => f.createdById === currentUserId);
+          this.otherFormations = filtered.filter(f => f.createdById !== currentUserId);
+
+          // ✅ c’est ce tableau qui s’affiche dans le HTML
+          this.filteredFormations = filtered;
+
+          this.isLoading = false;
+        },
+        error: err => {
+          console.error('Erreur recherche', err);
+          this.filteredFormations = [];
+          this.isLoading = false;
+        }
+      });
+  }
+
+  imgSrc(b64?: string | null): string {
+    if (!b64) return 'assets/img/formation.jpg';
+    const v = b64.trim();
+    if (!v) return 'assets/img/formation.jpg';
+    return v.startsWith('data:image') ? v : 'data:image/png;base64,' + v;
+  }
+  // Affichage lisible des lignes
+  lineText(f: Formation): string {
+    return f.lineNames?.join(', ') ?? '—';
+  }
+
+
+
 }

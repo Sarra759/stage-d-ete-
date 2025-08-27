@@ -75,26 +75,68 @@
 
             <div class="question-content" [innerHTML]="q.content"></div>
 
-            <div class="row mt-3">
-              <div class="col-md-6" *ngFor="let opt of getOptions(q)">
-                <div class="form-check">
-                  <input
-                    class="form-check-input"
-                    type="radio"
-                    [value]="opt"
-                    [name]="'question' + q.questId"
-                    [(ngModel)]="q.givenAnswer"
-                    (ngModelChange)="logChange(i, q.givenAnswer)"
-                    [id]="'option' + i + '-' + opt"
-                  />
-                  <label class="form-check-label" [for]="'option' + i + '-' + opt">
-                    {{ opt }}
-                  </label>
+            <!-- 🔽 Ici on choisit l’affichage selon q.type -->
+            <ng-container [ngSwitch]="q.type">
+
+              <!-- ✅ CHOIX MULTIPLE -->
+              <div *ngSwitchCase="'multiple'" class="row mt-3">
+                <div class="col-md-6" *ngFor="let opt of getOptions(q)">
+                  <div class="form-check">
+                    <!-- réponse unique -->
+                    <input *ngIf="!q.allowMultiple"
+                           class="form-check-input"
+                           type="radio"
+                           [value]="opt"
+                           [name]="'question' + q.questId"
+                           [(ngModel)]="q.givenAnswer"/>
+
+                    <!-- réponses multiples -->
+                    <input *ngIf="q.allowMultiple"
+                           class="form-check-input"
+                           type="checkbox"
+                           [value]="opt"
+                           [checked]="q.givenAnswers?.includes(opt)"
+                           (change)="toggleMultiAnswer(q, opt, $event)"/>
+                    <label class="form-check-label">{{ opt }}</label>
+                  </div>
                 </div>
               </div>
-            </div>
+
+              <!-- ✅ VRAI / FAUX -->
+              <div *ngSwitchCase="'truefalse'" class="row mt-3">
+                <div class="form-check">
+                  <input type="radio" [name]="'question' + q.questId" value="true" [(ngModel)]="q.givenAnswer"/> Vrai
+                </div>
+                <div class="form-check">
+                  <input type="radio" [name]="'question' + q.questId" value="false" [(ngModel)]="q.givenAnswer"/> Faux
+                </div>
+              </div>
+
+              <!-- ✅ MATCHING -->
+              <div *ngSwitchCase="'matching'" class="matching-question">
+                <div class="row" *ngFor="let pair of q.pairs; let j = index">
+                  <div class="col-5">
+                    <div class="form-control bg-light">{{ pair.leftValue }}</div>
+                  </div>
+                  <div class="col-2 text-center">→</div>
+                  <div class="col-5">
+                    <select class="form-select"
+                            [(ngModel)]="pair.userAnswer"
+                            (ngModelChange)="onMatchChange(q)">
+                      <option *ngFor="let p of q.pairs" [value]="p.rightValue">{{ p.rightValue }}</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ✅ PAR DÉFAUT -->
+              <div *ngSwitchDefault>
+                <p style="color:red">Type de question non supporté</p>
+              </div>
+            </ng-container>
           </mat-card-content>
         </mat-card>
+
         <div class="quiz-footer d-flex justify-content-center mt-4 mb-4">
           <button mat-raised-button color="primary" class="submit-button" (click)="submitQuiz()">
             <mat-icon>send</mat-icon> Submit Quiz
@@ -108,8 +150,12 @@
 <div class="bootstrap-wrapper" *ngIf="isSubmit">
   <div class="row">
     <div class="col-md-6 offset-md-3 text-center">
-      <mat-card class="result-card">
-        <mat-card-header class="result-header">
+      <mat-card class="result-card"
+                [ngClass]="{
+          'bg-success text-white': percentage >= 75,
+          'bg-warning text-dark': percentage >= 50 && percentage < 75,
+          'bg-danger text-white': percentage < 50
+        }">        <mat-card-header class="result-header">
           <mat-card-title class="result-title">
             <mat-icon class="result-icon">assignment_turned_in</mat-icon>
             Quiz Results
@@ -120,7 +166,15 @@
         <mat-card-content class="result-content">
           <div class="result-item">
             <div class="result-label">Marks Obtained</div>
-            <div class="result-value marks">{{marksGot}}</div>
+            <div class="result-value marks"
+                 [ngClass]="{
+       'text-success': percentage >= 75,
+       'text-warning': percentage >= 50 && percentage < 75,
+       'text-danger': percentage < 50
+     }">
+              {{marksGot}} / {{totalMarks}}
+            </div>
+
           </div>
 
           <div class="result-item">
@@ -134,15 +188,11 @@
           </div>
         </mat-card-content>
         <mat-card-actions class="result-actions">
-          <button mat-raised-button color="primary" class="print-btn">
-            <mat-icon>print</mat-icon>
-            Print Results
-          </button>
           <button
             mat-raised-button
             color="accent"
-            [routerLink]="['/formation', formationId]">
-            View Formation
+            [routerLink]="['/formation']">
+         Home
           </button>
         </mat-card-actions>
       </mat-card>

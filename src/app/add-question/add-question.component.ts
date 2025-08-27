@@ -28,6 +28,8 @@ export class AddQuestionComponent implements OnInit {
     option3: '',
     option4: '',
     answer: '',
+    answers: [],
+    allowMultiple: false,
     type: 'multiple', // ✅ Ajout ici avec valeur par défaut
     quiz: {
       qid: 0, // Default value
@@ -55,7 +57,8 @@ export class AddQuestionComponent implements OnInit {
 
     this.qid = +this._route.snapshot.params['qid'] || 0; // Safe assignment with fallback
     this.qTitle = this._route.snapshot.params['title'] || ''; // Safe assignment with fallback
-    this.question.quiz.qid = this.qid; // Ensure quiz.qid is set correctly
+    this.question.quiz.qid = this.qid;
+    this.question.pairs = [];// Ensure quiz.qid is set correctly
   }
   formSubmit(): void {
     const plainContent = this.stripHtml(this.question.content || '');
@@ -77,12 +80,29 @@ export class AddQuestionComponent implements OnInit {
         return;
       }
 
-      if (!this.question.answer?.trim()) {
+      // 🔹 Cas single réponse
+      if (!this.question.allowMultiple && !this.question.answer?.trim()) {
         Swal.fire('Erreur', 'La réponse est requise', 'warning');
         return;
       }
-    }
 
+      // 🔹 Cas multi réponses
+      if (this.question.allowMultiple && (!this.question.answers || this.question.answers.length === 0)) {
+        Swal.fire('Erreur', 'Au moins une réponse correcte est requise', 'warning');
+        return;
+      }
+    }
+    if (this.question.type === 'matching') {
+      if (!this.question.pairs || this.question.pairs.length === 0) {
+        Swal.fire('Erreur', 'Ajoutez au moins une paire', 'warning');
+        return;
+      }
+      const invalid = this.question.pairs.some(p => !p.leftValue.trim() || !p.rightValue.trim());
+      if (invalid) {
+        Swal.fire('Erreur', 'Toutes les paires doivent être remplies', 'warning');
+        return;
+      }
+    }
     if (this.question.type === 'truefalse') {
       if (this.question.answer !== 'true' && this.question.answer !== 'false') {
         Swal.fire('Erreur', 'Veuillez choisir entre Vrai ou Faux', 'warning');
@@ -101,19 +121,26 @@ export class AddQuestionComponent implements OnInit {
       return;
     }
 
-    const questionToSend = {
+    const questionToSend: any = {
       content: this.question.content,
       type: this.question.type,
       option1: this.question.option1,
       option2: this.question.option2,
       option3: this.question.option3 || '',
       option4: this.question.option4 || '',
-      answer: this.question.answer,
-      quiz: {
-        qId: this.question.quiz.qid
-      }
+      allowMultiple: this.question.allowMultiple,
+      quiz: { qId: this.question.quiz.qid }
     };
 
+// si une seule réponse
+    if (!this.question.allowMultiple) {
+      questionToSend.answer = this.question.answer;
+    } else {
+      questionToSend.answers = this.question.answers;
+    }
+    if (this.question.type === 'matching') {
+      questionToSend.pairs = this.question.pairs;
+    }
     this._question.addQuestion(questionToSend).subscribe({
       next: (data) => {
         Swal.fire('Succès', 'Question ajoutée avec succès', 'success');
@@ -129,7 +156,15 @@ export class AddQuestionComponent implements OnInit {
     });
   }
 
+  addPair() {
+    this.question.pairs = this.question.pairs || [];
+    this.question.pairs.push({ leftValue: '', rightValue: '' });
+  }
 
+// ❌ Supprimer une paire
+  removePair(index: number) {
+    this.question.pairs?.splice(index, 1);
+  }
   resetForm() {
     this.question = {
       content: '',
@@ -138,6 +173,8 @@ export class AddQuestionComponent implements OnInit {
       option3: '',
       option4: '',
       answer: '',
+      answers: [],
+      allowMultiple: false,
       quiz: {
         qid: this.qid,  // Preserve quiz ID
         title: '',

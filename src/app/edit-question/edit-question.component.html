@@ -27,8 +27,14 @@
         <!-- Affichage du type de question -->
         <mat-form-field appearance="fill" style="width: 100%; margin-bottom: 20px;">
           <mat-label>Question Type</mat-label>
-          <input matInput [value]="question.type" disabled />
+          <mat-select [(ngModel)]="question.type" name="type" >
+            <mat-option value="multiple">Multiple Choice</mat-option>
+            <mat-option value="truefalse">True / False</mat-option>
+            <mat-option value="matching">Matching</mat-option>
+            <mat-option value="image">Image</mat-option>
+          </mat-select>
         </mat-form-field>
+
 
         <!-- MULTIPLE CHOICE -->
         <div *ngIf="question.type === 'multiple'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
@@ -61,7 +67,14 @@
           </div>
 
           <!-- Correct Answer -->
-          <mat-form-field appearance="fill" style="width: 100%; margin-top: 20px;">
+          <!-- Toggle single/multiple -->
+          <mat-slide-toggle [(ngModel)]="question.allowMultiple" name="allowMultiple">
+            Autoriser plusieurs réponses correctes
+          </mat-slide-toggle>
+
+
+          <!-- Cas 1 : réponse unique -->
+          <mat-form-field *ngIf="!question.allowMultiple" appearance="fill" style="width: 100%; margin-top: 20px;">
             <mat-label>Select Correct Answer</mat-label>
             <mat-select [(ngModel)]="question.answer" name="answer">
               <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
@@ -70,6 +83,18 @@
               <mat-option *ngIf="question.option4" [value]="question.option4">{{ question.option4 }}</mat-option>
             </mat-select>
           </mat-form-field>
+
+          <!-- Cas 2 : réponses multiples -->
+          <mat-form-field *ngIf="question.allowMultiple" appearance="fill" style="width: 100%; margin-top: 20px;">
+            <mat-label>Select Correct Answer(s)</mat-label>
+            <mat-select [(ngModel)]="question.answers" name="answers" multiple>
+              <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
+              <mat-option *ngIf="question.option2" [value]="question.option2">{{ question.option2 }}</mat-option>
+              <mat-option *ngIf="question.option3" [value]="question.option3">{{ question.option3 }}</mat-option>
+              <mat-option *ngIf="question.option4" [value]="question.option4">{{ question.option4 }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+
         </div>
 
         <!-- TRUE / FALSE -->
@@ -82,10 +107,38 @@
         </div>
 
         <!-- MATCHING -->
-        <div *ngIf="question.type === 'matching'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
-          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 8px;">Matching Question</h3>
-          <p style="font-size: 14px; color: #616161;">This type requires a custom interface (e.g., drag-and-drop).</p>
+        <!-- MATCHING -->
+        <div *ngIf="question.type === 'matching'"
+             style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Matching Pairs</h3>
+
+          <div *ngFor="let pair of question.pairs; let i = index" class="row mb-2">
+            <div class="col-5">
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>Left {{ i + 1 }}</mat-label>
+                <input matInput [(ngModel)]="pair.leftValue" name="left{{i}}" required>
+              </mat-form-field>
+            </div>
+            <div class="col-5">
+              <mat-form-field appearance="outline" style="width: 100%;">
+                <mat-label>Right {{ i + 1 }}</mat-label>
+                <input matInput [(ngModel)]="pair.rightValue" name="right{{i}}" required>
+              </mat-form-field>
+            </div>
+            <div class="col-2 d-flex align-items-center">
+              <button mat-icon-button color="warn" (click)="removePair(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+
+            </div>
+          </div>
+
+          <button mat-stroked-button color="primary" (click)="addPair()">
+            <mat-icon>add</mat-icon> Add Pair
+          </button>
+
         </div>
+
 
         <!-- IMAGE -->
         <div *ngIf="question.type === 'image'" style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">

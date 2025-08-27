@@ -9,6 +9,9 @@ export interface User {
   categoryId?: number | null;  // <-- Ajoute ça
   lineId?: number | null;
   imageBase64?: string;
+  departments?: { id: number; name: string }[];
+  categories?: { id: number; name: string }[];
+  lines?: { id: number; nom: string }[];
     // Maintenant typé avec enum
 }
 

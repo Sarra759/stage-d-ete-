@@ -368,3 +368,61 @@
     opacity: 0;
   }
 }
+.add-question-btn {
+  font-weight: 600;
+  font-size: 15px;
+  text-transform: none; /* évite les majuscules forcées */
+  padding: 8px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease-in-out;
+}
+
+.add-question-btn mat-icon {
+  font-size: 20px;
+}
+
+.add-question-btn:hover {
+  background-color: #3f51b5; /* couleur hover (tu peux ajuster) */
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+/* Conteneur des messages */
+#chatBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Messages utilisateur (droite) */
+.msg-user {
+  align-self: flex-end;
+  background-color: #d1e7ff; /* bleu clair */
+  color: #000;
+  padding: 10px 15px;
+  border-radius: 15px 15px 0 15px;
+  max-width: 70%;
+  text-align: right;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Messages IA (gauche) */
+.msg-ia {
+  align-self: flex-start;
+  background-color: #f1f1f1; /* gris clair */
+  color: #000;
+  padding: 10px 15px;
+  border-radius: 15px 15px 15px 0;
+  max-width: 70%;
+  text-align: left;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* Animation "IA est en train d’écrire..." */
+.typing {
+  font-style: italic;
+  color: #888;
+}

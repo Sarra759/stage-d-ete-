@@ -1356,3 +1356,18 @@ button.mat-flat-button {
   display: flex;
   align-items: center;
 }
+.trainer-avatar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 10px auto;
+}
+
+.trainer-image {
+  width: 120px;     /* largeur fixée */
+  height: 120px;    /* hauteur fixée */
+  border-radius: 50%; /* rond comme un avatar */
+  object-fit: cover; /* garde le centrage et le crop correct */
+  border: 3px solid #ddd;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}

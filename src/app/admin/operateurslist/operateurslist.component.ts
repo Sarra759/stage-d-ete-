@@ -17,12 +17,12 @@ type OperatorRow = Omit<UserInfoDTO, 'active' | 'lastSeen'> & {
   styleUrls: ['./operateurslist.component.css']
 })
 export class OperateurslistComponent implements OnInit {
-
+  editingId: number | null = null;
   // --- LISTE ---
   loading = false;
   error = '';
   operators: OperatorRow[] = [];
-  displayedColumns = ['avatar', 'name', 'email', 'password', 'departments', 'categories', 'lignes', 'actions'];
+  displayedColumns = ['avatar', 'name', 'email', 'departments', 'categories', 'lignes', 'actions'];
 
   // --- FORM ---
   signupForm!: FormGroup;
@@ -30,7 +30,7 @@ export class OperateurslistComponent implements OnInit {
   departments: any[] = [];
   categories: any[] = [];
   lines: any[] = [];
-  roles = ['ADMIN', 'Cadre', 'Formateur', 'Operateur'];
+  roles = [ 'Operateur'];
 
   private revealed = new Set<number>();
 
@@ -97,7 +97,7 @@ export class OperateurslistComponent implements OnInit {
     this.signupForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', Validators.required],
+      password: [''], // ⚡ non requis ici
       role: ['', Validators.required],
       skills: [''],
       imageBase64: [''],
@@ -118,30 +118,101 @@ export class OperateurslistComponent implements OnInit {
       if (id) this.userSvc.getLinesByCategory(id).subscribe(l => this.lines = l);
     });
   }
-
   onSubmit() {
-    if (this.signupForm.invalid) { this.signupForm.markAllAsTouched(); return; }
+    if (this.signupForm.invalid) {
+      this.signupForm.markAllAsTouched();
+      return;
+    }
 
     const v = this.signupForm.value;
-    const payload: RegisterUserPayload = {
+    const payload: any = {
       name: v.name,
       email: v.email,
-      password: v.password,
       role: v.role,
       skills: v.skills || null,
       imageBase64: v.imageBase64 || null,
-      departments: v.departmentId ? [{ id: v.departmentId }] : [],
-      categories:  v.categoryId ? [{ id: v.categoryId }] : [],
-      lines:       v.lineId ? [{ id: v.lineId }] : []
+      departmentIds: v.departmentId ? [v.departmentId] : [],
+      categoryIds: v.categoryId ? [v.categoryId] : [],
+      lineIds: v.lineId ? [v.lineId] : []
     };
 
-    this.userSvc.register(payload).subscribe({
-      next: () => {
-        Swal.fire('Succès', 'Opérateur ajouté avec succès', 'success');
-        this.showForm = false;
-        this.load(); // recharge la liste
-      },
-      error: () => Swal.fire('Erreur', 'Impossible d\'ajouter', 'error')
+    if (this.editingId) {
+      // ✅ Mode édition
+      if (v.password && v.password.trim() !== '') {
+        payload.password = v.password; // ajouter uniquement si rempli
+      }
+
+      this.userSvc.updateUser(this.editingId, payload).subscribe({
+        next: () => {
+          Swal.fire('Succès', 'Opérateur mis à jour', 'success');
+          this.showForm = false;
+          this.editingId = null;
+          this.load();
+        },
+        error: () => Swal.fire('Erreur', 'Impossible de mettre à jour', 'error')
+      });
+    } else {
+      // ✅ Mode création → mot de passe obligatoire
+      payload.password = v.password;
+
+      this.userSvc.createOperator(payload).subscribe({
+        next: (resp) => {
+          Swal.fire('Succès', resp.message, 'success');
+          this.showForm = false;
+          this.load();
+        },
+        error: () => Swal.fire('Erreur', 'Impossible d\'ajouter', 'error')
+      });
+    }
+  }
+
+
+  onResetPassword(userId: number) {
+    Swal.fire({
+      title: 'Réinitialiser mot de passe ?',
+      text: 'Un nouveau mot de passe sera généré et envoyé à l’utilisateur.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Oui, réinitialiser',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.userSvc.resetPassword(userId).subscribe({
+          next: (resp) => {
+            Swal.fire(
+              'Succès',
+              `Mot de passe réinitialisé : <b>${resp.newPassword}</b>`,
+              'success'
+            );
+            this.load(); // recharge la liste après modif
+          },
+          error: () => Swal.fire('Erreur', 'Impossible de réinitialiser', 'error')
+        });
+      }
     });
   }
+
+  startEdit(op: OperatorRow) {
+    this.editingId = op.id;
+    this.showForm = true;
+
+    // Récupérer les IDs à partir des noms déjà affichés
+    const deptId = this.departments.find(d => d.name === op.departments[0])?.id || null;
+    const catId  = this.categories.find(c => c.name === op.categories[0])?.id || null;
+    const lineId = this.lines.find(l => l.nom === op.lignes[0])?.id || null;
+
+    this.signupForm.patchValue({
+      name: op.name,
+      email: op.email,
+      role: op.role,
+      password: '',  // ⚡ vide en édition
+      departmentId: deptId,
+      categoryId: catId,
+      lineId: lineId
+    });
+  }
+
+
+
 }
+

@@ -14,7 +14,7 @@ import { fromEvent, interval, Subscription } from 'rxjs';
 })
 export class UsersComponent implements OnInit, AfterViewInit {
 
-  displayedColumns: string[] = ['user', 'role', 'presence', 'actions'];
+  displayedColumns: string[] = ['user', 'role', 'presence'];
   dataSource = new MatTableDataSource<UserInfoDTO>();
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;

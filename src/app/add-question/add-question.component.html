@@ -35,6 +35,8 @@
               <mat-select [(ngModel)]="question.type" name="type" required>
                 <mat-option value="multiple">Multiple Choice</mat-option>
                 <mat-option value="truefalse">True / False</mat-option>
+                <mat-option value="matching">Matching</mat-option> <!-- 👈 Ajout -->
+
               </mat-select>
             </mat-form-field>
 
@@ -69,9 +71,23 @@
               </div>
 
               <!-- ✅ Réponse -->
-              <mat-form-field appearance="outline" style="width: 100%; margin-top: 16px;">
+              <mat-slide-toggle [(ngModel)]="question.allowMultiple" name="allowMultiple">
+                Autoriser plusieurs réponses correctes
+              </mat-slide-toggle>
+              <mat-form-field *ngIf="!question.allowMultiple" appearance="outline" style="width: 100%; margin-top: 16px;">
                 <mat-label>Correct Answer</mat-label>
                 <mat-select [(ngModel)]="question.answer" name="answer">
+                  <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
+                  <mat-option *ngIf="question.option2" [value]="question.option2">{{ question.option2 }}</mat-option>
+                  <mat-option *ngIf="question.option3" [value]="question.option3">{{ question.option3 }}</mat-option>
+                  <mat-option *ngIf="question.option4" [value]="question.option4">{{ question.option4 }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <!-- ✅ Cas 2 : plusieurs réponses -->
+              <mat-form-field *ngIf="question.allowMultiple" appearance="outline" style="width: 100%; margin-top: 16px;">
+                <mat-label>Correct Answer(s)</mat-label>
+                <mat-select [(ngModel)]="question.answers" name="answers" multiple>
                   <mat-option *ngIf="question.option1" [value]="question.option1">{{ question.option1 }}</mat-option>
                   <mat-option *ngIf="question.option2" [value]="question.option2">{{ question.option2 }}</mat-option>
                   <mat-option *ngIf="question.option3" [value]="question.option3">{{ question.option3 }}</mat-option>
@@ -90,12 +106,40 @@
             </div>
 
             <!--  Si type = matching -->
+            <!-- ✅ Si type = matching -->
+            <div *ngIf="question.type === 'matching'"
+                 style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 24px;">
+
+              <h3 style="font-size: 18px; color: #3f51b5; margin-bottom: 16px;">Matching Pairs</h3>
+
+              <div *ngFor="let pair of question.pairs; let i = index" class="row mb-2">
+                <div class="col-5">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Left {{ i + 1 }}</mat-label>
+                    <input matInput [(ngModel)]="pair.leftValue" name="left{{i}}" required>
+                  </mat-form-field>
+                </div>
+                <div class="col-5">
+                  <mat-form-field appearance="outline" style="width: 100%;">
+                    <mat-label>Right {{ i + 1 }}</mat-label>
+                    <input matInput [(ngModel)]="pair.rightValue" name="right{{i}}" required>
+                  </mat-form-field>
+                </div>
+                <div class="col-2 d-flex align-items-center">
+                  <button mat-icon-button color="warn" (click)="removePair(i)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              <button mat-stroked-button color="primary" (click)="addPair()">
+                <mat-icon>add</mat-icon> Add Pair
+              </button>
+            </div>
 
             <!-- Bouton Enregistrement -->
-            <div class="text-center" style="margin-top: 24px; display: flex; justify-content: flex-end; gap: 16px;">
-              <button mat-raised-button color="primary" [disabled]="!question.type" style="padding: 0 24px; height: 42px;">
-                Save Question
-              </button>
+            <!-- Boutons -->
+            <div style="margin-top: 24px; display: flex; justify-content: space-between; align-items: center;">
 
               <!-- 🔙 Bouton Retour -->
               <button
@@ -103,16 +147,23 @@
                 color="primary"
                 [routerLink]="['/view-questions', qid, qTitle]"
                 [queryParams]="{ formationId: formationId }"
+                style="padding: 0 24px; height: 42px; display: flex; align-items: center;"
+              >
+                <mat-icon style="font-size: 18px; margin-right: 8px;">arrow_back_ios</mat-icon>
+                Back to Questions
+              </button>
+
+              <!-- ✅ Bouton Sauvegarde -->
+              <button
+                mat-raised-button
+                color="primary"
+                [disabled]="!question.type"
                 style="padding: 0 24px; height: 42px;"
               >
-                <div class="back-button-content" style="display: flex; align-items: center;">
-                  <mat-icon class="back-icon" style="font-size: 18px; height: 18px; width: 18px; margin-right: 8px;">
-                    arrow_back_ios
-                  </mat-icon>
-                  <span>Back to Questions</span>
-                </div>
+                Save Question
               </button>
             </div>
+
           </form>
         </mat-card-content>
       </mat-card>

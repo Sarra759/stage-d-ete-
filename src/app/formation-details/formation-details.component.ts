@@ -125,7 +125,6 @@ export class FormationDetailsComponent implements OnInit {
     this.restoreViewedFromServer();   // ⬅️ au lieu de localStorage
 
     this.loadSections();
-    this.loadQuizzes();
   }
 
   loadFormationDetails(): void {
@@ -475,52 +474,9 @@ export class FormationDetailsComponent implements OnInit {
     return !!this.coursesBySection?.[sectionId]?.length;
   }
 
-  goToAddQuiz(): void {
-    this.router.navigate(['/quizzes', this.formationId]);
-  }
 
-  loadQuizzes(): void {
-    this.quizService.getVisibleQuizzes(this.formationId, this.userId).subscribe({
-      next: data => {
-        this.quizzes = data;
-        console.log("🎯 Quizzes visibles :", data);
-      },
-      error: err => {
-        console.error("Erreur chargement quizzes visibles :", err);
-      }
-    });
-  }
 
-  deleteQuiz(qId?: number): void {
-    if (qId === undefined) {
-      console.warn("Quiz without ID, deletion ignored.");
-      return;
-    }
 
-    Swal.fire({
-      title: 'Are you sure?',
-      text: 'This quiz will be permanently deleted.',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-      confirmButtonText: 'Yes, delete it',
-      cancelButtonText: 'Cancel'
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.quizService.deleteQuiz(qId).subscribe({
-          next: () => {
-            this.quizzes = this.quizzes.filter(q => q.qid !== qId);
-            Swal.fire('Deleted!', 'The quiz has been successfully deleted.', 'success');
-          },
-          error: (err) => {
-            console.error("Quiz deletion error:", err);
-            Swal.fire('Error', 'Unable to delete the quiz.', 'error');
-          }
-        });
-      }
-    });
-  }
 // FormationDetailsComponent.ts
   private viewedKey(courseId: number) {
     return `viewed:${this.userId}:${courseId}`;
@@ -560,29 +516,6 @@ export class FormationDetailsComponent implements OnInit {
       this.editingSectionId = null;
     });
   }
-
-
-
-
-
-
-
-
-// Supprimer un cours
-
-// Ajouter un cours dans une section (redirige vers page création)
-
-// pour savoir quel cours est en cours de gestion opérateurs
-
-
-
-// Liste filtrée des opérateurs (avec recherche)
-
-
-// Quand sélection change (checkbox / select)
-
-// Confirmation sélection opérateurs
-
   addCourseToSection(sectionId: number): void {
     this.redirectToCreateCourse(sectionId);
   }

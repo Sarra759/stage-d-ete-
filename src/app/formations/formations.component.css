@@ -84,3 +84,57 @@
 .col-md-6.col-lg-4:nth-child(4) { animation-delay: 0.4s; }
 .col-md-6.col-lg-4:nth-child(5) { animation-delay: 0.5s; }
 .col-md-6.col-lg-4:nth-child(6) { animation-delay: 0.6s; }
+/* Styles pour le chatbot professionnel */
+.card-hover {
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.max-w-75 {
+  max-width: 75%;
+}
+
+.message-container:last-child {
+  margin-bottom: 0 !important;
+}
+
+.suggested-question {
+  transition: all 0.2s ease;
+}
+
+.suggested-question:hover {
+  transform: translateY(-1px);
+}
+
+#chatbotCanvas {
+  width: 400px;
+  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Animation d'ouverture */
+.offcanvas {
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Style pour le rendu Markdown */
+.message-text h1, .message-text h2, .message-text h3 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.message-text ul, .message-text ol {
+  padding-left: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.message-text code {
+  background-color: #f8f9fa;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.2rem;
+  font-size: 0.875em;
+}

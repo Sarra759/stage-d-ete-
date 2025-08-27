@@ -6,6 +6,8 @@ import { UserService } from '../services/user-service.service';
 import { Department } from '../models/department';
 import { Category } from '../models/Category';
 import { Ligne } from '../models/Ligne';
+import {ChatbotService} from "../services/chatbot.service";
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-formations',
@@ -15,7 +17,13 @@ import { Ligne } from '../models/Ligne';
 export class FormationsComponent implements OnInit {
   formations: Formation[] = [];
   filteredFormations: Formation[] = [];
-
+  myFormations: Formation[] = [];
+  otherFormations: Formation[] = [];
+  chatbotOpen = false;          // état ouverture
+  chatbotMessages: { from: 'user' | 'ia', text: string }[] = [];
+  chatbotFormations: any[] = []; // liste récupérée de /chatbot/start
+  selectedFormationId: number | null = null;
+  userInput: string = '';
   departments: Department[] = [];
   categories: Category[] = [];
   lines: Ligne[] = [];
@@ -34,7 +42,10 @@ export class FormationsComponent implements OnInit {
 
   constructor(
     private formationService: FormationService,
-    private userService: UserService
+    private userService: UserService,
+    private chatbotService: ChatbotService,
+    private http: HttpClient
+
   ) {}
 
   ngOnInit(): void {
@@ -44,10 +55,18 @@ export class FormationsComponent implements OnInit {
         next: data => {
           this.formations = data;
           this.filteredFormations = data;
+
+          const currentUserId = Number(sessionStorage.getItem('userId'));
+
+          // ✅ séparer mes formations et les autres
+          this.myFormations = data.filter(f => f.createdById === currentUserId);
+          this.otherFormations = data.filter(f => f.createdById !== currentUserId);
+
           this.formateurs = [...new Set(
             data.map(f => f.formateurName).filter(n => n && n !== '—')
           )] as string[];
         },
+
         error: err => console.error('Erreur chargement formations', err)
       });
     }
@@ -122,12 +141,19 @@ export class FormationsComponent implements OnInit {
   )
       .subscribe({
         next: data => {
-          // filtre par formateur si sélectionné
-          this.filteredFormations = this.selectedFormateur
+          const currentUserId = Number(sessionStorage.getItem('userId'));
+
+          const filtered = this.selectedFormateur
             ? data.filter(f => f.formateurName === this.selectedFormateur)
             : data;
+
+          // ✅ séparer mes formations et les autres
+          this.myFormations = filtered.filter(f => f.createdById === currentUserId);
+          this.otherFormations = filtered.filter(f => f.createdById !== currentUserId);
+
           this.isLoading = false;
         },
+
         error: err => {
           console.error('Erreur recherche', err);
           this.filteredFormations = [];
@@ -145,4 +171,120 @@ export class FormationsComponent implements OnInit {
   lineText(f: Formation): string {
     return f.lineNames?.join(', ') ?? '—';
   }
+
+
+
+  openChatbot() {
+    this.chatbotOpen = true;
+    this.chatbotMessages = [{ from: 'ia', text: "👋 Bonjour ! Sélectionne une formation pour commencer." }];
+    this.chatbotService.startChat().subscribe({
+      next: list => this.chatbotFormations = list,
+      error: err => console.error("Erreur chatbot start", err)
+    });
+  }
+
+  selectFormation(formationId: number, title: string) {
+    this.selectedFormationId = formationId;
+    this.chatbotMessages.push({ from: 'user', text: `📘 ${title}` });
+
+    this.chatbotService.selectFormation(formationId).subscribe({
+      next: (res: any) => {
+        // Ajouter le message principal
+        this.chatbotMessages.push({ from: 'ia', text: res.message });
+
+        // Ajouter les questions proposées comme boutons
+        if (res.suggestedQuestions) {
+          res.suggestedQuestions.forEach((q: string) => {
+            this.chatbotMessages.push({ from: 'ia', text: `👉 ${q}` });
+          });
+        }
+      },
+      error: () => this.chatbotMessages.push({ from: 'ia', text: "❌ Erreur serveur" })
+    });
+  }
+  sendMessageFromSuggestion(question: string) {
+    this.chatbotMessages.push({ from: 'user', text: question });
+
+    this.chatbotService.askQuestion(this.selectedFormationId!, question).subscribe({
+      next: (res: any) => {
+        this.chatbotMessages.push({ from: 'ia', text: res.reply });
+
+        // ajouter la question suivante
+        if (res.nextMessage) {
+          this.chatbotMessages.push({ from: 'ia', text: res.nextMessage });
+        }
+
+        // ajouter les suggestions
+        if (res.suggestedQuestions) {
+          res.suggestedQuestions.forEach((q: string) => {
+            this.chatbotMessages.push({ from: 'ia', text: `👉 ${q}` });
+          });
+        }
+      },
+      error: () => this.chatbotMessages.push({ from: 'ia', text: "❌ Erreur serveur" })
+    });
+
+  }
+
+  isProcessing = false;
+
+  sendMessage() {
+    if (!this.userInput.trim() || !this.selectedFormationId || this.isProcessing) return;
+
+    this.isProcessing = true;
+    const msg = this.userInput;
+    this.chatbotMessages.push({ from: 'user', text: msg });
+    this.userInput = '';
+
+    this.chatbotService.askQuestion(this.selectedFormationId!, msg).subscribe({
+      next: (res: any) => {
+        this.chatbotMessages.push({ from: 'ia', text: res.reply });
+
+        if (res.nextMessage) {
+          this.chatbotMessages.push({ from: 'ia', text: res.nextMessage });
+        }
+        if (res.suggestedQuestions) {
+          res.suggestedQuestions.forEach((q: string) => {
+            this.chatbotMessages.push({ from: 'ia', text: `👉 ${q}` });
+          });
+        }
+
+        this.isProcessing = false;
+      },
+      error: () => {
+        this.chatbotMessages.push({ from: 'ia', text: "❌ Erreur serveur" });
+        this.isProcessing = false;
+      }
+    });
+  }
+  closeChatbot() {
+    this.chatbotOpen = false;
+    this.selectedFormationId = null; // si tu veux réinitialiser la sélection
+    this.userInput = '';
+    this.chatbotMessages = [];
+  }
+
+
+  viewFormation(formationId?: number) {
+    if (!formationId) return;
+
+    // ⚠️ Corriger le cast de userId
+    const userId = Number(sessionStorage.getItem("userId"));
+
+    if (!userId || isNaN(userId)) {
+      console.error("❌ userId invalide dans la session !");
+      return;
+    }
+
+    console.log("➡️ API call to mark view:", { formationId, userId });
+
+    this.http.post(`http://localhost:8088/api/formations1/${formationId}/view/${userId}`, {})
+      .subscribe({
+        next: () => console.log("✅ Marked as viewed"),
+        error: err => console.error("❌ Error marking view", err)
+      });
+  }
+
+
+
 }

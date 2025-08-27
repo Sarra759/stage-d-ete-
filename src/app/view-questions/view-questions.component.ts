@@ -2,16 +2,19 @@ import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {QuestionService,Question} from "../services/questions.service";
 import Swal from "sweetalert2";
-
+import {QuizService} from "../services/quiz.service";
+import { marked } from 'marked';
 
 @Component({
   selector: 'app-view-questions',
   templateUrl: './view-questions.component.html',
   styleUrls: ['./view-questions.component.css'],
   encapsulation: ViewEncapsulation.None  // 👈 Ajout essentiel ici
-
 })
 export class ViewQuestionsComponent implements OnInit{
+  chatMessages: { from: 'me' | 'ia'; text: string, html?: string }[] = [];
+  loadingIA: boolean = false;
+
   qid:any ;
   qTitle:any;
   formationId!: number;  // ← ajouté
@@ -22,6 +25,7 @@ export class ViewQuestionsComponent implements OnInit{
 constructor(
   private _route: ActivatedRoute,
   private _question:QuestionService,
+  private quizService: QuizService,
   private route: ActivatedRoute
 ){}
   ngOnInit(): void {
@@ -40,6 +44,32 @@ constructor(
         this.loading = false;
       }
     });
+
+    this.quizService.getChatHistory(this.formationId).subscribe({
+      next: (history: any[]) => {
+        this.chatMessages = history.map(msg => {
+          let html: string | undefined;
+
+          try {
+            const parsed = JSON.parse(msg.text);
+            if (parsed && parsed.questions) {
+              html = this.formatQuiz(parsed);
+            }
+          } catch (e) {}
+
+          if (!html) {
+            html = marked(msg.text) as string;
+          }
+
+          return {
+            from: msg.fromUserName && msg.fromUserName.toLowerCase() === "ia" ? 'ia' : 'me',
+            text: msg.text,
+            html
+          };
+        });
+      }
+    });
+
 
   }
 
@@ -76,5 +106,87 @@ constructor(
         });
       }
     });
+  }
+
+  userMessage: string = '';
+
+  sendToIA() {
+    if (!this.userMessage.trim()) return;
+
+    const msg = this.userMessage;
+
+    // 👉 Ajouter le message utilisateur
+    this.chatMessages.push({ from: 'me', text: msg });
+
+    // 👉 Sauvegarder côté backend (utilisateur connecté)
+    const userId = Number(sessionStorage.getItem("userId"));
+    const userName = sessionStorage.getItem("name") || "Utilisateur";
+    this.quizService.saveChatMessage(this.formationId, userId, userName, msg).subscribe();
+
+    // Reset champ input
+    this.userMessage = '';
+    this.loadingIA = true;
+
+    // 👉 Appeler l’IA
+    this.quizService.chatWithIA(this.formationId, msg).subscribe({
+      next: (reply: string) => {
+        this.loadingIA = false;
+
+        let parsed: any;
+        try {
+          parsed = JSON.parse(reply);
+        } catch (e) {
+          parsed = null;
+        }
+
+        if (parsed && parsed.questions) {
+          const html = this.formatQuiz(parsed);
+          this.chatMessages.push({ from: 'ia', text: reply, html });
+
+          // 👉 Sauvegarde en base (IA)
+          this.quizService.saveChatMessage(this.formationId, null, "IA", reply).subscribe();
+        } else {
+          const html = marked(reply) as string;
+          this.chatMessages.push({ from: 'ia', text: reply, html });
+
+          // 👉 Sauvegarde en base (IA)
+          this.quizService.saveChatMessage(this.formationId, null, "IA", reply).subscribe();
+        }
+      },
+      error: () => {
+        this.chatMessages.push({
+          from: 'ia',
+          text: "❌ Impossible de contacter l’IA."
+        });
+      }
+    });
+  }
+  formatQuiz(quizJson: any): string {
+    let html = "<h4>Questions proposées :</h4><ol>";
+    quizJson.questions.forEach((q: any, idx: number) => {
+      html += `<li><b>${q.content}</b><br/>`;
+
+      if (q.type === "MULTIPLE_CHOICE") {
+        html += "<ul>";
+        q.options.forEach((opt: string) => {
+          // ✅ On marque la bonne réponse
+          if (opt === q.answer) {
+            html += `<li><b style="color:green;">✔ ${opt}</b></li>`;
+          } else {
+            html += `<li>${opt}</li>`;
+          }
+        });
+        html += "</ul>";
+      }
+
+      if (q.type === "TRUE_FALSE") {
+        html += `<i>Réponse attendue : <b style="color:green;">${q.answer}</b></i>`;
+      }
+
+      // 👉 Ici je ferme correctement avec "
+      html += "</li><br/>";
+    });
+    html += "</ol>";
+    return html;
   }
 }
