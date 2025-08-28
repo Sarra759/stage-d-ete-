@@ -49,34 +49,30 @@ export class FormationsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Récupère les formations visibles pour le rôle courant
-    const role = sessionStorage.getItem('role'); if (this.role) {
-      this.formationService.getFormationsVisibleTo(this.role).subscribe({
-        next: data => {
-          this.formations = data;
-          this.filteredFormations = data;
+    const role = (sessionStorage.getItem('role') || 'Operateur').toUpperCase();
+    const currentUserId = Number(sessionStorage.getItem('userId'));
 
-          const currentUserId = Number(sessionStorage.getItem('userId'));
-
-          // ✅ séparer mes formations et les autres
-          this.myFormations = data.filter(f => f.createdById === currentUserId);
-          this.otherFormations = data.filter(f => f.createdById !== currentUserId);
-
-          this.formateurs = [...new Set(
-            data.map(f => f.formateurName).filter(n => n && n !== '—')
-          )] as string[];
-        },
-
-        error: err => console.error('Erreur chargement formations', err)
+    if (role === 'OPERATEUR') {
+      // 👤 Appel spécifique : opérateur → filtrage par dept/cat/line
+      this.formationService.getFormationsVisibleToByUser(role, currentUserId).subscribe({
+        next: data => this.handleFormationsResponse(data, currentUserId),
+        error: err => console.error('❌ Erreur chargement formations opérateur', err)
+      });
+    } else {
+      // Cadre/Formateur/Admin → logique normale
+      this.formationService.getFormationsVisibleTo(role).subscribe({
+        next: data => this.handleFormationsResponse(data, currentUserId),
+        error: err => console.error('❌ Erreur chargement formations', err)
       });
     }
 
-    // Charge les départements (pour les filtres)
+    // Charge les départements
     this.userService.getDepartments().subscribe({
       next: d => this.departments = d,
       error: err => console.error('Erreur départements', err)
     });
   }
+
 
   onDepartmentChange(): void {
     this.categories = [];
@@ -127,7 +123,6 @@ export class FormationsComponent implements OnInit {
   onLineChange(): void {
     this.applySearch();
   }
-
   private applySearch(): void {
     if (!this.selectedDepartmentId) {
       this.filteredFormations = this.formations;
@@ -136,13 +131,18 @@ export class FormationsComponent implements OnInit {
 
     this.isLoading = true;
 
+    const currentUserId = Number(sessionStorage.getItem('userId'));
+
     this.formationService
-      .searchFormations(this.selectedDepartmentId, this.selectedCategoryId ?? undefined, this.selectedLineId ?? undefined     , this.role                           // 👈 IMPORTANT
-  )
+      .searchFormations(
+        this.selectedDepartmentId,
+        this.selectedCategoryId ?? undefined,
+        this.selectedLineId ?? undefined,
+        this.role,
+        currentUserId // 👈 envoie toujours l'userId ici
+      )
       .subscribe({
         next: data => {
-          const currentUserId = Number(sessionStorage.getItem('userId'));
-
           const filtered = this.selectedFormateur
             ? data.filter(f => f.formateurName === this.selectedFormateur)
             : data;
@@ -161,6 +161,7 @@ export class FormationsComponent implements OnInit {
         }
       });
   }
+
   imgSrc(b64?: string | null): string {
     if (!b64) return 'assets/img/formation.jpg';
     const v = b64.trim();
@@ -286,5 +287,18 @@ export class FormationsComponent implements OnInit {
   }
 
 
+  private handleFormationsResponse(data: Formation[], currentUserId: number) {
+    this.formations = data;
+    this.filteredFormations = data;
+
+    // Séparer mes formations et les autres
+    this.myFormations = data.filter(f => f.createdById === currentUserId);
+    this.otherFormations = data.filter(f => f.createdById !== currentUserId);
+
+    // Extraire liste unique des formateurs
+    this.formateurs = [...new Set(
+      data.map(f => f.formateurName).filter(n => n && n !== '—')
+    )] as string[];
+  }
 
 }

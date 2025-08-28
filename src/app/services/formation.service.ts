@@ -83,14 +83,20 @@ export class FormationService {
   searchFormations(departmentId: number,
                    categoryId?: number,
                    lineId?: number,
-                   role?: string) {
-    const params: any = {departmentId, role};
+                   role?: string,
+                   userId?: number) {
+
+    const params: any = { departmentId, role };
+
     if (categoryId != null) params.categoryId = categoryId;
     if (lineId != null) params.lineId = lineId;
 
-    return this.http.get<Formation[]>(
-      `${this.baseUrl}/search`, {params}
-    );
+    // 👇 On envoie l'userId uniquement pour l'opérateur
+    if (role === 'OPERATEUR' && userId) {
+      params.userId = userId;
+    }
+
+    return this.http.get<Formation[]>(`${this.baseUrl}/search`, { params });
   }
 
   getFormationCount(): Observable<number> {
@@ -164,6 +170,12 @@ export class FormationService {
     return this.http.get<number>(
       `http://localhost:8088/api/formations1/${formationId}/view-count`
     );
+  }
+
+
+  // services/formation.service.ts
+  getFormationsVisibleToByUser(role: string, userId: number): Observable<Formation[]> {
+    return this.http.get<Formation[]>(`${this.baseUrl}/visible-to/${role}/user/${userId}`);
   }
 
 }

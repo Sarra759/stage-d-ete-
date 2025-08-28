@@ -93,4 +93,9 @@ export class CourseService {
       params: { formationId, userId }
     });
   }
+
+  getRealAccessesByFormation(formationId: number) {
+    return this.http.get<any[]>(`http://localhost:8088/api/courses/real-accesses/${formationId}`);
+  }
+
 }
