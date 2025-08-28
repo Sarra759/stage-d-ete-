@@ -114,7 +114,7 @@ export class FormationsAdminComponent {
           this.formations = formations;
           this.filteredFormations = [...formations];
 
-          // 🔹 Étape 2 : calculer le top 3 pour "recentCourses"
+          // 🔹 Étape 2 : calculer le top 3
           const sorted = [...formations]
             .filter(f => !this.hiddenCourseIds.includes(f.id!))
             .sort((a, b) => {
@@ -123,41 +123,48 @@ export class FormationsAdminComponent {
               return db - da;
             });
 
-          const top3 = sorted.slice(0, 3);
-
-          this.recentCourses = top3.map(f => ({
+          this.recentCourses = sorted.slice(0, 3).map(f => ({
             ...f,
             progress: 0,
+            viewsCount: 0,   // 👈 initialisé
             formateurName: f.formateurName || 'Formateur inconnu',
             createdAt: f.createdAt || new Date().toISOString()
           }));
 
-          // 🔹 Charger le progrès global et vues (inchangé)
+          // === 🔹 Charger le progrès et vues pour RECENT COURSES ===
           this.recentCourses.forEach((f, index) => {
             if (!f.id) return;
             this.formationService.getGlobalProgress(f.id).subscribe({
-              next: (pg) => {
-                const val = Number(pg ?? 0);
-                this.recentCourses[index].progress = Math.max(0, Math.min(100, isFinite(val) ? val : 0));
-              },
-              error: () => (this.recentCourses[index].progress = 0)
+              next: (pg) => this.recentCourses[index].progress = pg ?? 0,
+              error: () => this.recentCourses[index].progress = 0
             });
-
             this.formationService.getFormationViewsCount(f.id).subscribe({
-              next: (count) => {
-                this.recentCourses[index].viewsCount = count ?? 0;
-              },
-              error: () => (this.recentCourses[index].viewsCount = 0)
+              next: (count) => this.recentCourses[index].viewsCount = count ?? 0,
+              error: () => this.recentCourses[index].viewsCount = 0
+            });
+          });
+
+          // === 🔹 Charger le progrès et vues pour TOUTES LES FORMATIONS ===
+          this.filteredFormations.forEach((f, index) => {
+            if (!f.id) return;
+            this.formationService.getGlobalProgress(f.id).subscribe({
+              next: (pg) => this.filteredFormations[index].progress = pg ?? 0,
+              error: () => this.filteredFormations[index].progress = 0
+            });
+            this.formationService.getFormationViewsCount(f.id).subscribe({
+              next: (count) => this.filteredFormations[index].viewsCount = count ?? 0,
+              error: () => this.filteredFormations[index].viewsCount = 0
             });
           });
         },
         error: (err) => {
           console.error('Erreur chargement formations', err);
           this.recentCourses = [];
-          this.filteredFormations = []; // ✅ vide aussi les formations filtrées
+          this.filteredFormations = [];
         }
       });
   }
+
 
   // --------- Filtres ---------
   filterCoursesByRole(): void {
