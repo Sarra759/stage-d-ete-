@@ -12,6 +12,7 @@ export interface User {
   departments?: { id: number; name: string }[];
   categories?: { id: number; name: string }[];
   lines?: { id: number; nom: string }[];
+  displayName?: string;
     // Maintenant typé avec enum
 }
 

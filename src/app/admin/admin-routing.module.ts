@@ -17,6 +17,8 @@ import {AdminaddCourseComponent} from "./adminadd-course/adminadd-course/adminad
 import {NotificationsComponent} from "./notifications/notifications.component";
 import {QuizComponent} from "./quiz/quiz.component";
 import {OperateurslistComponent} from "./operateurslist/operateurslist.component";
+import {MytrainingComponent} from "./mytraining/mytraining.component";
+import {HistoryadminComponent} from "./historyadmin/historyadmin.component";
 
 const routes: Routes = [
   {
@@ -37,6 +39,10 @@ const routes: Routes = [
       { path: 'notifications', component: NotificationsComponent },
       { path: 'quiz-reports', component: QuizComponent },
       { path: 'operateur', component: OperateurslistComponent },
+      { path: 'my-trainings', component: MytrainingComponent },
+      { path: 'history', component: HistoryadminComponent },
+
+
     ]
   }
 ];

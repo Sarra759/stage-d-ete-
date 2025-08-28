@@ -1,237 +1,119 @@
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
-
-/* Reset global */
-body, html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  font-family: 'Segoe UI', sans-serif;
-  background: linear-gradient(to bottom right, #bcc6f3, #1e2a78); /* Couleurs pro Visteon */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 /* Wrapper centré */
 .login-wrapper {
+  height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh; /* assure le centrage vertical */
-  width: 100%;
+  background: #ffffff; /* ✅ Fond blanc */
+  font-family: 'Segoe UI', sans-serif;
 }
 
-/* Carte effet verre */
-.login-glass {
-  backdrop-filter: blur(12px);
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  padding: 40px 30px;
-  width: 320px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  color: #ffffff;
+/* Carte style "pro" */
+.login-card {
+  background: #f8fafc; /* ✅ gris très clair au lieu de noir pour contraste */
+  padding: 3rem 2.5rem;
+  border-radius: 16px;
+  width: 380px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* ombre plus douce sur fond blanc */
+  color: #1e293b; /* ✅ texte sombre pour lisibilité */
   text-align: center;
-  position: relative;
+  animation: fadeIn 0.8s ease-in-out;
 }
 
-/* Avatar */
-.avatar {
-  background: #132c64;
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  margin: -60px auto 25px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 30px;
-  color: white;
-  border: 3px solid #fff;
+/* Header */
+.login-header .logo {
+  height: 55px;
+  margin-bottom: 1rem;
+}
+.login-header .title {
+  font-size: 1.8rem;
+  font-weight: 600;
+  margin: 0.5rem 0;
+  color: #0f172a; /* ✅ titre sombre */
+}
+.login-header .subtitle {
+  font-size: 0.9rem;
+  color: #475569; /* ✅ gris moyen */
+  margin-bottom: 2rem;
 }
 
-/* Groupe champ */
+/* Inputs */
 .input-group {
   position: relative;
-  margin-bottom: 20px;
+  margin-bottom: 1.4rem;
 }
-
+.input-group input {
+  width: 100%;
+  padding: 0.9rem 0.9rem 0.9rem 2.7rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a; /* ✅ texte sombre */
+  font-size: 0.95rem;
+  outline: none;
+  transition: border 0.3s ease;
+}
+.input-group input:focus {
+  border-color: #f97316;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+}
+.input-group input::placeholder {
+  color: #94a3b8;
+}
 .input-icon {
   position: absolute;
-  left: 12px;
   top: 50%;
+  left: 0.9rem;
   transform: translateY(-50%);
-  color: #555;
-  font-size: 14px;
+  color: #94a3b8;
+  font-size: 1rem;
 }
 
-input[type="text"], input[type="password"] {
+/* Bouton */
+.login-btn {
   width: 100%;
-  padding: 10px 12px 10px 38px;
+  background: linear-gradient(90deg, #f59e0b, #f97316, #ea580c);
   border: none;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.85);
-  color: #111;
-  font-size: 15px;
-}
-
-input::placeholder {
-  color: #555;
-}
-
-/* Options */
-.options {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85em;
-  color: #eee;
-  margin: 10px 0 25px;
-}
-
-.options a {
-  color: #eee;
-  text-decoration: none;
-}
-
-.options a:hover {
-  text-decoration: underline;
-}
-
-/* Bouton login */
-button {
-  width: 100%;
-  background: #1e2a78;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 8px;
+  border-radius: 10px;
+  padding: 1rem;
+  font-size: 1rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #fff;
   cursor: pointer;
-  font-weight: bold;
-  font-size: 15px;
-  transition: background 0.3s ease;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+}
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
 }
 
-button:hover {
-  background: #13245a;
-}
-.options {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9em;
-  color: #444;
-  margin: 10px 0 20px;
-}
-
-.options .link {
-  color: #1e2a78;
+/* Liens */
+.forgot-link {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #f97316;
+  font-size: 0.85rem;
   text-decoration: none;
-  font-weight: 500;
+  transition: color 0.3s ease;
+}
+.forgot-link:hover {
+  color: #ea580c;
 }
 
-.options .link:hover {
-  text-decoration: underline;
-}
-
-/* Ligne "Don't have an account?" */
-.signup-prompt {
-  text-align: center;
-  font-size: 0.95em;
-  margin-top: 15px;
-  color: #444;
-}
-
-.signup-prompt .bold {
-  color: #1e2a78;
-  font-weight: 600;
-  text-decoration: none;
-  margin-left: 6px;
-}
-
-.signup-prompt .bold:hover {
-  text-decoration: underline;
-}
-.visteon-header {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.logo {
-  width: 120px;
-  margin-bottom: 10px;
-}
-
-.intro-title {
-  color: #1e2a78;
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.intro-subtitle {
-  color: #444;
-  font-size: 13px;
-  margin-top: 5px;
-}
-
+/* Footer */
 .footer-text {
-  text-align: center;
-  font-size: 12px;
-  color: #aaa;
-  margin-top: 20px;
+  margin-top: 2rem;
+  font-size: 0.8rem;
+  color: #64748b; /* ✅ gris neutre */
+}
+.footer-text .brand {
+  color: #f97316;
+  font-weight: 600;
 }
 
-.link {
-  color: #1e2a78;
-  text-decoration: none;
-  font-size: 13px;
-}
-
-.link.bold {
-  font-weight: bold;
-}
-
-.link:hover {
-  text-decoration: underline;
-}
-
-.signup-prompt {
-  margin-top: 15px;
-  text-align: center;
-  font-size: 13px;
-}
-.intro-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: #1e2a78;
-  margin-bottom: 5px;
-}
-
-.intro-subtitle {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-.avatar {
-  background: #1e2a78;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  margin: 0 auto 25px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 28px;
-  color: white;
-}
-.avatar-icon {
-  width: 70px;
-  height: 70px;
-  background-color: #e0e0e0;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 28px;
-  color: #555;
-  margin: 0 auto 20px;
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }

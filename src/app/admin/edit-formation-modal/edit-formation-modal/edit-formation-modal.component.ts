@@ -15,7 +15,6 @@ import { User }       from '../../../models/user';
   styleUrls: ['./edit-formation-modal.component.css']
 })
 export class EditFormationModalComponent implements OnInit {
-
   formationForm!: FormGroup;
   formationId!: number;
 
@@ -52,7 +51,9 @@ export class EditFormationModalComponent implements OnInit {
       lineIds:      [[] as number[]],
       visibleTo:    [[] as string[]],
       imageBase64:  [''],
-      formateurId:  [null, Validators.required]
+      formateurId:  [null, Validators.required],
+      published:    [false],   // booléen
+      status:       ['DRAFT']
     });
 
     this.userService.getDepartments().subscribe(ds => this.departements = ds);
@@ -69,7 +70,9 @@ export class EditFormationModalComponent implements OnInit {
           categoryId:   f.categoryId  != null ? +f.categoryId  : null,   // 👈
           visibleTo:    f.visibleTo ?? [],
           imageBase64:  f.imageBase64 ?? '',
-          formateurId:  f.formateurId != null ? +f.formateurId : null    // 👈 si utile
+          formateurId:  f.formateurId != null ? +f.formateurId : null  ,
+          published:    f.published ?? false,            // 👈
+          status:       f.status ?? 'DRAFT'  // 👈 si utile
         }, { emitEvent: false });
 
         // 2) Charger dépendances manuellement
@@ -220,12 +223,14 @@ export class EditFormationModalComponent implements OnInit {
       lineIds:      (v.lineIds as number[]).map(n => +n),
       visibleTo:    (v.visibleTo || []).map((r: string) => this.toEnumName(r)),
       imageBase64:  img,
-      formateurId:  v.formateurId != null ? +v.formateurId : null
+      formateurId:  v.formateurId != null ? +v.formateurId : null,
+      published:    v.published,
+      status:       v.status
     };
 
     this.http.put(`http://localhost:8088/api/formations/update/${this.formationId}`, dto)
       .subscribe({
-        next: () => this.router.navigate(['/admin/dashboard']),
+        next: () => this.router.navigate(['/admin/my-trainings']),
         error: err => {
           console.error(err);
           const msg = err?.error?.message || err?.message || 'unknown';

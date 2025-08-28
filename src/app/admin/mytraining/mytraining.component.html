@@ -1,0 +1,131 @@
+<!-- Trainer Courses - Start -->
+<div class="container-xxl py-5">
+  <div class="container">
+    <!-- Header Section -->
+    <div class="text-center mb-5">
+      <div class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3">
+        <i class="fas fa-chalkboard-teacher me-2"></i>Assigned Trainings
+      </div>
+      <h2 class="fw-bold mb-2 display-5">Welcome, Admin</h2>
+      <p class="text-muted fs-5 mb-4">Manage your upcoming or ongoing training sessions</p>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="row g-4" *ngIf="myFormations?.length; else noData">
+      <div class="col-md-6 col-lg-4 mb-4" *ngFor="let formation of myFormations">
+        <div class="card card-hover border-0 shadow-sm rounded-3 h-100 overflow-hidden">
+
+          <!-- Card Menu Button -->
+          <div class="position-absolute top-0 end-0 m-3 z-1">
+            <button
+              mat-icon-button
+              [matMenuTriggerFor]="cardMenu"
+              class="btn btn-light btn-sm rounded-circle shadow-sm"
+              aria-label="Open actions menu"
+            >
+              <mat-icon class="text-dark" style="font-size: 18px;">more_vert</mat-icon>
+            </button>
+          </div>
+
+          <!-- Menu Actions -->
+          <mat-menu #cardMenu="matMenu" class="shadow-lg rounded-2">
+
+            <button mat-menu-item [routerLink]="['/admin/edit-formation', formation.id]" class="d-flex align-items-center">
+              <mat-icon class="me-2 text-info">edit</mat-icon>
+              <span>Edit</span>
+            </button>
+            <button mat-menu-item (click)="confirmDelete(formation)" [disabled]="deletingIds.has(formation.id)" class="d-flex align-items-center">
+              <mat-icon class="me-2 text-danger">delete</mat-icon>
+              <span>Delete</span>
+            </button>
+          </mat-menu>
+
+          <!-- Image -->
+          <div class="card-img-wrapper overflow-hidden position-relative" style="height: 200px;">
+            <img
+              [src]="formation.imageBase64"
+              (error)="imgFallback($event)"
+              class="img-fluid w-100 h-100 transition-scale"
+              alt="Training Cover"
+              style="object-fit: cover;"
+            />
+            <div class="position-absolute top-0 start-0 m-3">
+              <span class="badge bg-success bg-opacity-90 text-white px-2 py-1 rounded">
+                <i class="fas fa-circle me-1" style="font-size: 6px;"></i>Active
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="card-body">
+            <h5 class="card-title fw-bold text-dark mb-3 line-clamp-2" style="min-height: 48px;">{{ formation.title }}</h5>
+
+            <div class="d-flex align-items-center text-muted mb-3">
+              <i class="far fa-calendar-alt text-primary me-2"></i>
+              <small>Created: {{ formation.createdAt | date:'mediumDate' }}</small>
+            </div>
+
+
+          </div>
+
+          <!-- Card Footer -->
+          <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+            <div class="d-grid">
+              <a
+                [routerLink]="['/admin/formation', formation.id]"
+                class="btn btn-primary rounded-2 fw-semibold py-2 d-flex align-items-center justify-content-center"
+              >
+                <i class="fas fa-eye me-2"></i> View Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Data Template -->
+    <ng-template #noData>
+      <div class="text-center py-5 my-4">
+        <div class="mb-4">
+          <i class="fas fa-folder-open text-muted" style="font-size: 4rem;"></i>
+        </div>
+        <h4 class="text-muted mb-3">No training sessions assigned yet</h4>
+        <p class="text-muted mb-4">When training sessions are assigned to you, they will appear here.</p>
+        <button class="btn btn-primary px-4 rounded-2">
+          <i class="fas fa-plus me-2"></i>Create New Training
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</div>
+<!-- Trainer Courses - End -->
+
+<style>
+  .card-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .transition-scale {
+    transition: transform 0.5s ease;
+  }
+
+  .card-hover:hover .transition-scale {
+    transform: scale(1.05);
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .z-1 {
+    z-index: 1;
+  }
+</style>

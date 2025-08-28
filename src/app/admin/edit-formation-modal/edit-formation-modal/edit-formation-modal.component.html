@@ -142,6 +142,24 @@
         </div>
       </div>
     </div>
+    <div class="mb-4">
+      <label class="form-label fw-medium">Publication</label>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" formControlName="published" id="publishedSwitch">
+        <label class="form-check-label" for="publishedSwitch">
+          {{ formationForm.value.published ? 'Publié' : 'Brouillon' }}
+        </label>
+      </div>
+    </div>
+    <div class="mb-4">
+      <label for="status" class="form-label fw-medium">Statut</label>
+      <select formControlName="status" id="status" class="form-select">
+        <option value="DRAFT">Draft</option>
+        <option value="PUBLISHED">Published</option>
+        <option value="ARCHIVED">Archived</option>
+      </select>
+    </div>
+
   </div>
 
   <!-- Submit -->

@@ -63,10 +63,24 @@ export class CreateFormationComponent implements OnInit {
 
       if (deptId) {
         this.userService.getCategoriesByDepartment(deptId).subscribe(cs => this.categories = cs);
+        const currentUserId = Number(sessionStorage.getItem('userId'));
+
         this.userService.getTrainersByDepartment(Number(deptId)).subscribe(users => {
-          this.formateurs = users.filter(u => u.role === 'Formateur');
-          this.cadres = users.filter(u => u.role === 'Cadre');
+          this.formateurs = users
+            .filter(u => u.role === 'Formateur')
+            .map(u => ({
+              ...u,
+              displayName: u.id === currentUserId ? `${u.name} (Me)` : `${u.name} (Trainer)`
+            }));
+
+          this.cadres = users
+            .filter(u => u.role === 'Cadre')
+            .map(u => ({
+              ...u,
+              displayName: u.id === currentUserId ? `${u.name} (Me)` : `${u.name} (Manager)`
+            }));
         });
+
       }
     });
 

@@ -9,7 +9,8 @@ export interface FormationLight {
   title: string;
   imageBase64: string;
   createdAt: string;
-
+  createdById: number;   // 👈 ajouté
+  published: boolean;
 }
 export interface FormationPreviewDTO {
   id: number;

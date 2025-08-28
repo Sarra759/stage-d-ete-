@@ -20,14 +20,11 @@ export class AdminaddformationComponent implements OnInit {
   formationForm!: FormGroup;
   isSubmitting = false; // 👈 pour le bouton
   userRoles = Object.values(UserRole).filter(r => r === 'Operateur' || r === 'Cadre');
-
   departements: Department[] = [];
   categories: Category[] = [];
   lines: Ligne[] = [];
-
   cadres: User[] = [];
   formateurs: User[] = [];
-
   constructor(
     private fb: FormBuilder,
     private formationService: FormationService,
@@ -35,7 +32,6 @@ export class AdminaddformationComponent implements OnInit {
     private toastr: ToastrService  ,               // 👈 injecte toastr
     private router: Router
   ) {}
-
   ngOnInit(): void {
     const currentUserStr = sessionStorage.getItem('userId');
     if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
@@ -48,7 +44,8 @@ export class AdminaddformationComponent implements OnInit {
       lineIds: [[] as number[]],          // ✅ multi-lignes
       visibleTo: [[] as string[]],
       formateurId: [null, Validators.required],
-      imageBase64: ['']
+      imageBase64: [''],
+      publishNow: [false]
     });
 
     // Départements
@@ -153,15 +150,24 @@ export class AdminaddformationComponent implements OnInit {
       lineIds: v.lineIds as number[],   // 👈 envoie la liste
       visibleTo: v.visibleTo as string[],
       formateurId: v.formateurId as number,
-      imageBase64: base64
+      imageBase64: base64,
+      publishNow: v.publishNow
     };
 
     this.formationService.createFormation(payload, currentUserId).subscribe({
       next: () => {
-        this.toastr.info(
-          'Your training is pending administrator approval.',
-          'Pending Approval'
-        );        this.router.navigate(['/formation']);
+        if (v.publishNow) {
+          this.toastr.info(
+            'Your training has been submitted and is pending administrator approval.',
+            'Pending Approval'
+          );
+        } else {
+          this.toastr.success(
+            'Your training has been saved as a draft.',
+            'Draft Saved'
+          );
+        }
+        this.router.navigate(['/admin/my-trainings']);
       },
       error: err => alert('❌ Erreur : ' + (err?.error || err?.message)),
       complete: () => this.isSubmitting = false
@@ -169,6 +175,6 @@ export class AdminaddformationComponent implements OnInit {
   }
   // ----- Cancel -----
   cancel() {
-    this.router.navigate(['/formation']);
+    this.router.navigate(['/admin/my-trainings']);
   }
 }

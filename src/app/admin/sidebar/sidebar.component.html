@@ -18,6 +18,7 @@
       <span>Profile</span>
     </button>
   </mat-menu>
+
   <!-- Notifications -->
   <!-- Notifications -->
   <div class="notifications-section">
@@ -66,7 +67,10 @@
         <mat-icon class="menu-icon">menu_book</mat-icon>
           <span class="menu-label">Training</span>
       </a>
-
+      <a routerLink="/admin/my-trainings" routerLinkActive="active" class="menu-item">
+        <mat-icon class="menu-icon">school</mat-icon>
+        <span class="menu-label">My Trainings</span>
+      </a>
       <a routerLink="/admin/adminadd-course" routerLinkActive="active" class="menu-item">
         <mat-icon class="menu-icon">add</mat-icon>
         <span class="menu-label">Create Courses</span>
@@ -77,14 +81,15 @@
         <span class="menu-label">Quiz Reports</span>
       </a>
 
-
-
     </div>
-
     <div class="menu-footer">
       <a (click)="logout()" class="menu-item logout">
         <mat-icon class="menu-icon">logout</mat-icon>
         <span class="menu-label">Logout</span>
+      </a>
+      <a routerLink="/admin/history" routerLinkActive="active" class="menu-item">
+        <mat-icon class="menu-icon">history</mat-icon>
+        <span class="menu-label">History</span>
       </a>
     </div>
   </nav>

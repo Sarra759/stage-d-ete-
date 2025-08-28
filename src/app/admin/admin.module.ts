@@ -45,6 +45,8 @@ import { OperateurslistComponent } from './operateurslist/operateurslist.compone
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 import {MatDialogModule} from "@angular/material/dialog";
 import {MatSidenavModule} from "@angular/material/sidenav";
+import { MytrainingComponent } from './mytraining/mytraining.component';
+import { HistoryadminComponent } from './historyadmin/historyadmin.component';
 export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
@@ -65,7 +67,9 @@ export function HttpLoaderFactory(http: HttpClient) {
     CoursesComponent,
     NotificationsComponent,
     QuizComponent,
-    OperateurslistComponent
+    OperateurslistComponent,
+    MytrainingComponent,
+    HistoryadminComponent
   ],
   imports: [
     CommonModule,
