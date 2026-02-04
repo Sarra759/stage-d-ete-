@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { combineLatest, map } from 'rxjs';
 import { QuizService, Quiz } from '../services/quiz.service';
 import { FormationService } from '../services/formation.service';
+import Swal from "sweetalert2";
 
 declare const bootstrap: any;
 
@@ -184,11 +185,67 @@ export class MyquizzesComponent implements OnInit {
   // ====== Suppression ======
   onDeleteQuiz(qid?: number) {
     if (!qid) return;
-    if (confirm("Voulez-vous vraiment supprimer ce quiz ?")) {
-      this.quizService.deleteQuizG(qid).subscribe({
-        next: () => this.loadMyQuizzes(),
-        error: (err) => console.error("Erreur suppression quiz", err)
-      });
-    }
+
+    Swal.fire({
+      title: 'Delete this quiz?',
+      text: 'This action cannot be undone.',
+      imageUrl: 'assets/img/recycle-bin.png',   // 🗑️ ton image corbeille
+      imageWidth: 80,
+      imageHeight: 80,
+      imageAlt: 'Trash bin',
+      showCancelButton: true,
+      confirmButtonText: '<i class="fas fa-trash-alt"></i> Delete',
+      cancelButtonText: 'Cancel',
+      confirmButtonColor: '#e63946',
+      cancelButtonColor: '#6c757d',
+      reverseButtons: true,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown',
+        image: 'animate__animated animate__tada animate__slow'  // petite animation
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.quizService.deleteQuizG(qid).subscribe({
+          next: () => {
+            this.quizzes = this.quizzes.filter(q => q.qid !== qid);
+
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: 'Deleted!',
+              text: 'The quiz has been successfully removed.',
+              showConfirmButton: false,
+              timer: 2000,
+              timerProgressBar: true
+            });
+          },
+          error: (err) => {
+            console.error("Erreur suppression quiz", err);
+
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Something went wrong while deleting this quiz.',
+              background: '#f9f9f9',
+              customClass: { popup: 'animate__animated animate__shakeX' }
+            });
+          }
+        });
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'info',
+          title: 'Cancelled',
+          text: 'The quiz was not deleted.',
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        });
+      }
+    });
   }
+
+
 }

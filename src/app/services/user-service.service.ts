@@ -11,7 +11,6 @@ export interface LoginRequest {
   password: string;
 
 }
-
 export interface RegisterUserPayload {
   name: string;
   email: string;
@@ -31,8 +30,8 @@ export interface Notification {
   read: boolean;
   avatar?: string;
   userName?: string;
-  senderName?: string;           // ✅ ajouté
-  senderImageBase64?: string;    // ✅ ajouté   // <-- pour l’image utilisateur
+  senderName?: string;
+  senderImageBase64?: string;
 }
 export interface User {
   id?: number;  // rendre optionnel ici
@@ -102,18 +101,15 @@ export class UserService {
       catchError(error => throwError(() => error))
     );
   }
-
   register(user: RegisterUserPayload): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/register`, user, this.httpOptions)
       .pipe(catchError(error => throwError(() => error)));
   }
-
   logout(): Observable<any> {
     return this.http.post(`${this.baseUrl}/logout`, {}, this.httpOptions).pipe(
       catchError(error => throwError(() => error))
     );
   }
-
   sendOtp(email: string): Observable<any> {
     return this.http.post(
       `${this.forgotPasswordUrl}/verifMail/${encodeURIComponent(email)}`,
@@ -314,6 +310,15 @@ export class UserService {
   }
   createOperator(payload: RegisterUserPayload) {
     return this.http.post<any>(`http://localhost:8088/api/auth/operators`, payload);
+  }
+
+
+  changePassword1(userId: number, oldPassword: string, newPassword: string, confirmPassword: string) {
+    return this.http.post(`${this.baseUrl}/users/${userId}/change-password`, {
+      oldPassword,
+      newPassword,
+      confirmPassword
+    });
   }
 
 

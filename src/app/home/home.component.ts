@@ -16,6 +16,7 @@ type Option = { id: number; name: string };
 export class HomeComponent implements OnInit, AfterViewInit {
   formations: Formation[] = [];
   filteredFormations: Formation[] = [];
+      // durée de l’animation (ici 0.8s)
 
   // ▼ plus d’enums — options calculées depuis les DTO
   departments: Option[] = [];
@@ -60,6 +61,8 @@ export class HomeComponent implements OnInit, AfterViewInit {
     new WOW().init();
     $('.header-carousel').owlCarousel({
       autoplay: true,
+      autoplayTimeout: 3000,   // ⏱ temps avant de changer de slide
+      autoplaySpeed: 800,      // ⏱ vitesse de transition
       smartSpeed: 1000,
       items: 1,
       dots: true,
@@ -71,6 +74,7 @@ export class HomeComponent implements OnInit, AfterViewInit {
       ]
     });
   }
+
 
   /* ========== UI handlers ========== */
 

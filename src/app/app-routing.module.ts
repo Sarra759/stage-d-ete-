@@ -41,7 +41,7 @@ const routes: Routes = [
   { path: 'quizzes/:id', component: AddQuizComponent },
   { path: 'quiz/:qid', component: UpdateQuizComponent },
   { path: 'view-questions/:qid/:title', component: ViewQuestionsComponent },
-{ path: 'add-question/:qid/:title', component: AddQuestionComponent },
+  { path: 'add-question/:qid/:title', component: AddQuestionComponent },
   { path: 'edit-question/:qid/:quesId/:title', component: EditQuestionComponent },
   { path: 'instructions/:qid', component: InstructionComponent },
   { path: 'start/:qid', component: StartComponent },

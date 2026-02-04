@@ -1,95 +1,85 @@
-
-
-
 <!-- Carousel Start -->
 <div class="container-fluid p-0 mb-5">
   <div class="owl-carousel header-carousel position-relative">
+
+    <!-- Item 1 - Formations -->
     <div class="owl-carousel-item position-relative">
-      <img class="img-fluid" src="assets/img/carousel-1.jpg" alt="">
-      <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
-        <div class="container">
-          <div class="row justify-content-start">
-            <div class="col-sm-10 col-lg-8">
-              <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Best Online Courses</h5>
-              <h1 class="display-3 text-white animated slideInDown">The Best Online Learning Platform</h1>
-              <p class="fs-5 text-white mb-4 pb-2">Vero elitr justo clita lorem. Ipsum dolor at sed stet sit diam no. Kasd rebum ipsum et diam justo clita et kasd rebum sea sanctus eirmod elitr.</p>
-              <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Read More</a>
-              <a href="" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Join Now</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="owl-carousel-item position-relative">
-      <img class="img-fluid" src="assets/img/carousel-2.jpg" alt="">
-      <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background: rgba(24, 29, 56, .7);">
-        <div class="container">
-          <div class="row justify-content-start">
-            <div class="col-sm-10 col-lg-8">
-              <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Best Online Courses</h5>
-              <h1 class="display-3 text-white animated slideInDown">Get Educated Online From Your Home</h1>
-              <p class="fs-5 text-white mb-4 pb-2">Vero elitr justo clita lorem. Ipsum dolor at sed stet sit diam no. Kasd rebum ipsum et diam justo clita et kasd rebum sea sanctus eirmod elitr.</p>
-              <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">Read More</a>
-              <a href="" class="btn btn-light py-md-3 px-md-5 animated slideInRight">Join Now</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- Formation Carousel Start -->
-<div class="container-fluid p-0 mb-5">
-  <div class="owl-carousel header-carousel position-relative">
-
-    <!-- 🔁 Boucle sur les formations -->
-    <div class="owl-carousel-item position-relative" *ngFor="let formation of filteredFormations">
-
-      <!-- ✅ Image de fond -->
-      <img class="img-fluid w-100"
-           [src]="formation.imageBase64?.startsWith('data:image') ? formation.imageBase64 : 'data:image/png;base64,' + formation.imageBase64"
-           alt="Formation"
-           style="height: 700px; object-fit: cover;" />
-
-      <!-- ✅ Overlay sombre avec contenu centré -->
+      <img class="img-fluid" src="assets/img/photo1.jpg" alt="">
       <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center"
            style="background: rgba(24, 29, 56, .7);">
         <div class="container">
           <div class="row justify-content-start">
-            <div class="col-sm-10 col-lg-8 text-white">
-
-              <!-- Nom formateur -->
-              <h6 class="text-primary text-uppercase mb-3 animated slideInDown">
-                {{ formation.formateurName }}
-              </h6>
-
-              <!-- Titre -->
-              <h1 class="display-3 fw-bold text-white mb-4 animated slideInUp">
-                {{ formation.title }}
-              </h1>
-
-              <!-- Date -->
-              <p class="fs-5 mb-4 animated slideInUp">
-                <i class="fa fa-calendar-alt me-2"></i>
-                {{ formation.createdAt | date:'dd/MM/yyyy' }}
+            <div class="col-sm-10 col-lg-8">
+              <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Professional Training</h5>
+              <h1 class="display-3 text-white animated slideInDown">Boost Your Skills with Targeted Formations</h1>
+              <p class="fs-5 text-white mb-4 pb-2">
+                Access tailored training modules designed to enhance technical expertise, improve team performance,
+                and support continuous professional development across all departments.
               </p>
 
-              <!-- Boutons -->
-              <div class="d-flex align-items-center mb-4">
-                <a [routerLink]="['/formation', formation.id]"
-                   class="btn btn-primary py-md-3 px-md-5 me-3 animated slideInLeft">
-                  Voir Détails
+              <!-- 🔹 Flèche redirection vers formations -->
+              <div class="d-flex align-items-center mt-4">
+                <a routerLink="/formation" class="btn btn-outline-light ms-3 d-flex align-items-center">
+                  <span>See Formations</span>
+                  <i class="fas fa-arrow-right ms-2"></i>
                 </a>
-                <span class="btn btn-light py-md-3 px-md-4 animated slideInRight">
-                  Gratuit
-                </span>
               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-              <!-- Avatar -->
-              <img *ngIf="formation.formateurImage"
-                   [src]="formation.formateurImage?.startsWith('data:image') ? formation.formateurImage : 'data:image/png;base64,' + formation.formateurImage"
-                   class="rounded-circle shadow animated slideInUp"
-                   style="width: 60px; height: 60px; object-fit: cover; border: 3px solid #fff;" />
+    <!-- Item 2 - Quiz -->
+    <div class="owl-carousel-item position-relative">
+      <img class="img-fluid" src="assets/img/images3.jpeg" alt="">
+      <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center"
+           style="background: rgba(24, 29, 56, .7);">
+        <div class="container">
+          <div class="row justify-content-start">
+            <div class="col-sm-10 col-lg-8">
+              <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Interactive Learning</h5>
+              <h1 class="display-3 text-white animated slideInDown">Challenge Yourself with Quizzes</h1>
+              <p class="fs-5 text-white mb-4 pb-2">
+                Validate your knowledge with interactive quizzes. Track progress, identify strengths, and reinforce
+                learning through engaging assessments aligned with real workplace scenarios.
+              </p>
+
+              <!-- 🔹 Flèche redirection vers quiz -->
+              <div class="d-flex align-items-center mt-4">
+                <a routerLink="/quizzes" class="btn btn-outline-light ms-3 d-flex align-items-center">
+                  <span>Take a Quiz</span>
+                  <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item 3 - Certifications -->
+    <div class="owl-carousel-item position-relative">
+      <img class="img-fluid" src="assets/img/certifications1.jpg" alt="">
+      <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center"
+           style="background: rgba(24, 29, 56, .7);">
+        <div class="container">
+          <div class="row justify-content-start">
+            <div class="col-sm-10 col-lg-8">
+              <h5 class="text-primary text-uppercase mb-3 animated slideInDown">Certifications</h5>
+              <h1 class="display-3 text-white animated slideInDown">Earn Recognized Certificates</h1>
+              <p class="fs-5 text-white mb-4 pb-2">
+                Complete your courses and quizzes to earn digital certificates.
+                Showcase your achievements and build a strong professional profile within the organization.
+              </p>
+
+              <!-- 🔹 Flèche redirection vers certificates -->
+              <div class="d-flex align-items-center mt-4">
+                <a routerLink="/certificats" class="btn btn-outline-light ms-3 d-flex align-items-center">
+                  <span>View Certificates</span>
+                  <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -98,4 +88,4 @@
 
   </div>
 </div>
-<!-- Formation Carousel End -->
+<!-- Carousel End -->

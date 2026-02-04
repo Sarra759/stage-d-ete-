@@ -98,11 +98,9 @@
     <hr class="my-4">
     <!-- SECTION: Trainer + Image -->
     <div class="row mb-4">
-      <div class="col-md-6 mb-3">
-        <label for="formateurId" class="form-label fw-medium">
-          Instructor
-          <span class="form-text text-muted">(Select trainer or manager)</span>
-        </label>
+      <!-- Instructor visible UNIQUEMENT si Admin -->
+      <div class="col-md-6 mb-3" *ngIf="currentUserRole === 'ADMIN'">
+        <label for="formateurId" class="form-label fw-medium">Instructor</label>
         <select formControlName="formateurId" id="formateurId" class="form-select">
           <option [ngValue]="null" disabled selected>-- Select instructor --</option>
           <optgroup label="Trainers">
@@ -115,9 +113,10 @@
               {{ c.displayName }}
             </option>
           </optgroup>
-
         </select>
       </div>
+
+
       <div class="col-md-6 mb-3">
         <label for="image" class="form-label fw-medium">
           Training Cover Image

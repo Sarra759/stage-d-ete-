@@ -31,7 +31,7 @@ export class QuizComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.applyRange('Last 30 Days', 30);
+    this.applyRange('All Time');
   }
 
   // ▼ normalisation (insensible à la casse/accents)

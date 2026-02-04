@@ -92,23 +92,23 @@
 
     <!-- Trainer + Image -->
     <div class="row mb-4">
-      <div class="col-md-6 mb-3">
+      <div class="col-md-6 mb-3" *ngIf="currentUserRole === 'ADMIN'">
         <label for="formateurId" class="form-label fw-medium">Instructor</label>
         <select formControlName="formateurId" id="formateurId" class="form-select">
           <option [ngValue]="null" disabled>-- Select instructor --</option>
           <optgroup label="Trainers">
             <option *ngFor="let f of formateurs" [value]="f.id">
-              {{ f.name || (f.name ) }} (Trainer)
+              {{ f.name }} (Trainer)
             </option>
           </optgroup>
-          <!-- Gardé pour compatibilité, peut rester vide -->
           <optgroup label="Managers">
             <option *ngFor="let c of cadres" [value]="c.id">
-              {{ c.name || (c.name) }} (Manager)
+              {{ c.name }} (Manager)
             </option>
           </optgroup>
         </select>
       </div>
+
 
       <div class="col-md-6 mb-3">
         <label for="image" class="form-label fw-medium">
@@ -150,14 +150,6 @@
           {{ formationForm.value.published ? 'Publié' : 'Brouillon' }}
         </label>
       </div>
-    </div>
-    <div class="mb-4">
-      <label for="status" class="form-label fw-medium">Statut</label>
-      <select formControlName="status" id="status" class="form-select">
-        <option value="DRAFT">Draft</option>
-        <option value="PUBLISHED">Published</option>
-        <option value="ARCHIVED">Archived</option>
-      </select>
     </div>
 
   </div>

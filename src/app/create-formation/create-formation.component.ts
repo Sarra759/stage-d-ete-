@@ -27,6 +27,8 @@ export class CreateFormationComponent implements OnInit {
   lines: Ligne[] = [];
   cadres: User[] = [];
   formateurs: User[] = [];
+  currentUserRole: string | null = null;
+
   constructor(
     private fb: FormBuilder,
     private formationService: FormationService,
@@ -36,19 +38,34 @@ export class CreateFormationComponent implements OnInit {
   ) {}
   ngOnInit(): void {
     const currentUserStr = sessionStorage.getItem('userId');
-    if (!currentUserStr) { alert('❌ Utilisateur non connecté !'); return; }
+    this.currentUserRole = (sessionStorage.getItem('role') || '').toUpperCase(); // 👈 utiliser "role" et mettre en majuscule
+
+    if (!currentUserStr) {
+      alert('❌ Utilisateur non connecté !');
+      return;
+    }
 
     this.formationForm = this.fb.group({
       title: ['', [Validators.required, Validators.maxLength(100)]],
       description: [''],
       departmentId: [null, Validators.required],
       categoryId: [null],
-      lineIds: [[] as number[]],          // ✅ multi-lignes
+      lineIds: [[] as number[]],
       visibleTo: [[] as string[]],
-      formateurId: [null, Validators.required],
+      formateurId: [null],
       imageBase64: [''],
       publishNow: [false]
     });
+
+    // 👉 Si Cadre/Formateur → patch auto
+    if (this.currentUserRole === 'CADRE' || this.currentUserRole === 'FORMATEUR') {
+      this.formationForm.patchValue({ formateurId: Number(currentUserStr) });
+    }
+
+    // 👉 Si Admin → rendre obligatoire
+    if (this.currentUserRole === 'ADMIN') {
+      this.formationForm.get('formateurId')!.setValidators([Validators.required]);
+    }
 
     // Départements
     this.userService.getDepartments().subscribe(d => this.departements = d);
@@ -158,14 +175,18 @@ export class CreateFormationComponent implements OnInit {
 
     const currentUserId = Number(sessionStorage.getItem('userId'));
 
+    // ⚡ Forcer formateurId si non-admin
+    const formateurIdToSend =
+      this.currentUserRole === 'Admin' ? v.formateurId : currentUserId;
+
     const payload = {
       title: v.title,
       description: v.description,
       departmentId: v.departmentId,
       categoryId: v.categoryId,
-      lineIds: v.lineIds as number[],   // 👈 envoie la liste
+      lineIds: v.lineIds as number[],
       visibleTo: v.visibleTo as string[],
-      formateurId: v.formateurId as number,
+      formateurId: formateurIdToSend,   // 👈 ici
       imageBase64: base64,
       publishNow: v.publishNow
     };
@@ -189,6 +210,7 @@ export class CreateFormationComponent implements OnInit {
       complete: () => this.isSubmitting = false
     });
   }
+
   // ----- Cancel -----
   cancel() {
     this.router.navigate(['/my-courses']);

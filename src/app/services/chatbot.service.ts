@@ -8,8 +8,8 @@ export class ChatbotService {
 
   constructor(private http: HttpClient) {}
 
-  startChat(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/start`);
+  startChat(role: string, userId: number) {
+    return this.http.get<any[]>(`http://localhost:8088/chatbot/start/${role}/${userId}`);
   }
 
   selectFormation(formationId: number): Observable<any> {

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-add-course',
@@ -44,9 +45,24 @@ export class AddCourseComponent implements OnInit {
     formData.append("sectionId", this.course.sectionId.toString()); // ✅ important
 
     this.http.post(`http://localhost:8088/api/courses/formation/${this.formationId}/upload`, formData)
-      .subscribe(() => {
-        alert("Cours ajouté avec succès !");
-        this.router.navigate(['/formation', this.formationId]);
+      .subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Course Added',
+            text: 'Your course has been successfully uploaded!',
+            showConfirmButton: false,
+            timer: 2000
+          });
+          this.router.navigate(['/formation', this.formationId]);
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Upload Failed',
+            text: err?.error?.message || 'An error occurred while uploading the course.',
+          });
+        }
       });
   }
 }

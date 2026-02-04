@@ -82,7 +82,7 @@ export class QuizService {
     return this.http.put<Quiz>(`${this.baseUrl}/formations/${formationId}/global`, quiz);
   }
   deleteQuizG(qid: number) {
-    return this.http.delete(`${this.baseUrl}/quizG/${qid}`);
+    return this.http.delete(`${this.baseUrl}/quizG/${qid}`, { responseType: 'text' });
   }
 
   proposeQuiz(fid: number) {

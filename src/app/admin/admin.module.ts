@@ -36,6 +36,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {MatPaginatorModule} from "@angular/material/paginator";
+import { MatOptionModule } from '@angular/material/core';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatLegacyChipsModule} from "@angular/material/legacy-chips";
@@ -82,7 +84,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     MatTooltipModule,
     MatDividerModule,
     MatFormFieldModule,
-
+    MatCheckboxModule,
     TranslateModule.forRoot({
       loader: {
         provide: TranslateLoader,

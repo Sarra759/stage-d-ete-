@@ -12,7 +12,22 @@
     <!-- 🧾 Colonne gauche -->
     <div class="col-lg-8 col-md-7">
       <!-- Description -->
-
+      <div class="course-description-container" *ngIf="formationLoaded && !isFormateurDeCetteFormation">
+        <div class="description-header">
+          <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">Description</h3>
+        </div>
+        <div class="description-content" [class.empty]="!formationDescription">
+          <ng-container *ngIf="formationDescription; else emptyDescription">
+            <p class="description-text">{{ formationDescription }}</p>
+          </ng-container>
+          <ng-template #emptyDescription>
+            <div class="empty-state">
+              <mat-icon class="empty-icon">info_outline</mat-icon>
+              <p>Aucune description disponible pour ce cours</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
       <!-- Course Content -->
       <div style="margin-bottom: 30px;">
         <h3 style="color: #3f51b5; border-bottom: 1px solid #eee; padding-bottom: 8px;">Course Content</h3>
@@ -65,14 +80,14 @@
                 <ng-template #viewMode>
                   <span class="ms-2">{{ section.title }}</span>
                   <span class="badge bg-light text-dark ms-2">
-        {{ coursesBySection[section.id]?.length || 0 }} cours
-      </span>
+          {{ coursesBySection[section.id]?.length || 0 }} cours
+           </span>
                 </ng-template>
               </div>
 
               <!-- 👉 Actions + Chevron alignés -->
               <div class="d-flex align-items-center" (click)="$event.stopPropagation()">
-                <button
+                <button *ngIf="isCreateurDeCetteFormation"
                         mat-icon-button
                         [matMenuTriggerFor]="sectionMenu"
                         [matMenuTriggerData]="{ sectionId: section.id }"
@@ -83,8 +98,8 @@
                 <span *ngIf="hasCourses(section.id)"
                       class="me-2"
                       style="background: #e2e8f0; color: #4a5568; padding: 2px 8px; border-radius: 10px; font-size: 12px;">
-      {{ coursesBySection[section.id]?.length }} item{{ coursesBySection[section.id]?.length !== 1 ? 's' : '' }}
-    </span>
+            {{ coursesBySection[section.id]?.length }} item{{ coursesBySection[section.id]?.length !== 1 ? 's' : '' }}
+           </span>
 
                 <!-- Chevron -->
                 <mat-icon>
@@ -102,7 +117,7 @@
                 </div>
               </ng-template>
               <!-- 🔘 Bouton moderne : Ajouter un cours -->
-              <div  class="p-3 text-end">
+              <div *ngIf="isCreateurDeCetteFormation" class="p-3 text-end">
                 <button class="btn btn-sm btn-success" (click)="addCourseToSection(section.id)">
                   <i class="fas fa-plus"></i> Ajouter un cours
                 </button>
@@ -114,18 +129,40 @@
                 </mat-icon>
 
                 <div style="flex-grow: 1;">
-                  <a [href]="course.content"
-                     target="_blank"
+                  <a href="#"
                      style="text-decoration: none; color: #333;"
                      (click)="openCourse(course); $event.preventDefault(); $event.stopPropagation()">
                     {{ extractFileName(course.content) }}
                   </a>
                 </div>
-                <div *ngIf="editingCourseId === course.id" class="ms-2">
-                  <input type="file" (change)="onFileSelected($event, course.id)" />
-                  <button class="btn btn-sm btn-success ms-2" (click)="onEditCourse(course)">💾 Sauvegarder</button>
-                  <button class="btn btn-sm btn-secondary ms-1" (click)="cancelEdit()">❌</button>
+                <div *ngIf="editingCourseId === course.id" class="d-flex align-items-center gap-2 ms-2">
+                  <!-- Bouton personnalisé pour choisir fichier -->
+                  <label class="btn btn-outline-primary btn-sm mb-0">
+                    <i class="fas fa-upload me-2"></i> Choisir un fichier
+                    <input type="file" hidden (change)="onFileSelected($event, course.id)" />
+                  </label>
+
+                  <!-- Nom du fichier sélectionné -->
+                  <span *ngIf="selectedFileMap[course.id]; else noFile" class="text-muted small">
+    {{ selectedFileMap[course.id]?.name }}
+  </span>
+                  <ng-template #noFile>
+                    <span class="text-secondary small fst-italic">Aucun fichier sélectionné</span>
+                  </ng-template>
+
+                  <!-- Bouton Sauvegarder -->
+                  <button class="btn btn-success btn-sm d-flex align-items-center"
+                          (click)="onEditCourse(course)">
+                    <i class="fas fa-save me-1"></i> Save
+                  </button>
+
+                  <!-- Bouton Annuler -->
+                  <button class="btn btn-outline-danger btn-sm d-flex align-items-center"
+                          (click)="cancelEdit()">
+                    <i class="fas fa-times me-1"></i> Cancel
+                  </button>
                 </div>
+
 
 
                 <div *ngIf="isFormateurDeCetteFormation|| isCreateurDeCetteFormation" class="text-end me-2">
@@ -172,13 +209,60 @@
                   <mat-icon>check_circle</mat-icon>
                 </div>
               </div>
+
+
+
+
             </div>
 
 
           </div>
 
+
+
         </div>
-        <div  class="add-section-card text-center p-4 mt-4">
+        <!-- 📖 Aperçu intégré du cours sélectionné -->
+        <!-- 📖 Aperçu intégré du cours sélectionné -->
+        <div *ngIf="selectedCourse" class="card shadow-sm m-3 p-3">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0 d-flex align-items-center">
+              <mat-icon class="me-2">
+                {{ selectedCourse.type?.toLowerCase() === 'pdf' ? 'picture_as_pdf' :
+                selectedCourse.type?.toLowerCase() === 'video' ? 'play_circle' : 'insert_drive_file' }}
+              </mat-icon>
+              {{ extractFileName(selectedCourse.content) }}
+            </h5>
+
+            <!-- 🔘 Bouton Fermer -->
+            <button mat-icon-button
+                    color="warn"
+                    class="position-absolute top-0 end-0 m-2"
+                    (click)="selectedCourse = null"
+                    aria-label="Fermer">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <!-- PDF -->
+          <div *ngIf="selectedCourse.type?.toLowerCase() === 'pdf'">
+            <iframe [src]="safeUrl(selectedCourse.content)" width="100%" height="600px" style="border:none;"></iframe>
+          </div>
+
+          <!-- Vidéo -->
+          <div *ngIf="selectedCourse.type?.toLowerCase() === 'video'">
+            <video width="100%" height="400" controls>
+              <source [src]="selectedCourse.content" type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+
+          <!-- Texte -->
+          <div *ngIf="selectedCourse.type?.toLowerCase() === 'text'">
+            <div [innerHTML]="sanitize(selectedCourse.content)"></div>
+          </div>
+        </div>
+
+        <div *ngIf="isCreateurDeCetteFormation" class="add-section-card text-center p-4 mt-4">
           <button class="btn btn-outline-dark rounded-circle mb-3" style="width: 50px; height: 50px;">
             <i class="fas fa-plus"></i>
           </button>

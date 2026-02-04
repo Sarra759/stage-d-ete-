@@ -165,32 +165,72 @@ export class OperateurslistComponent implements OnInit {
       });
     }
   }
-
-
   onResetPassword(userId: number) {
     Swal.fire({
-      title: 'Réinitialiser mot de passe ?',
-      text: 'Un nouveau mot de passe sera généré et envoyé à l’utilisateur.',
-      icon: 'warning',
+      title: 'Reset password?',
+      html: `
+      <img src="assets/img/reset-password.png"
+           alt="Reset Password"
+           class="animate__animated animate__tada animate__slow"
+           style="width:100px; height:100px; margin-bottom:15px;">
+      <p>A new password will be generated and sent to the user.</p>
+    `,
       showCancelButton: true,
-      confirmButtonText: 'Oui, réinitialiser',
-      cancelButtonText: 'Annuler'
+      confirmButtonText: 'Yes, reset',
+      cancelButtonText: 'Cancel',
+      background: '#fff',
+      confirmButtonColor: '#6f42c1',
+      cancelButtonColor: '#6c757d',
+      buttonsStyling: true,
+      reverseButtons: true,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown',
+        title: 'fw-bold',
+        htmlContainer: 'text-muted'
+      }
     }).then((result) => {
       if (result.isConfirmed) {
         this.userSvc.resetPassword(userId).subscribe({
           next: (resp) => {
-            Swal.fire(
-              'Succès',
-              `Mot de passe réinitialisé : <b>${resp.newPassword}</b>`,
-              'success'
-            );
-            this.load(); // recharge la liste après modif
+            Swal.fire({
+              title: 'Success 🎉',
+              html: `Password has been reset: <b>${resp.newPassword}</b>`,
+              icon: 'success',
+              customClass: {
+                popup: 'animate__animated animate__bounceIn'
+              }
+            });
+            this.load();
           },
-          error: () => Swal.fire('Erreur', 'Impossible de réinitialiser', 'error')
+          error: () =>
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Unable to reset password',
+              customClass: {
+                popup: 'animate__animated animate__shakeX'
+              }
+            })
+        });
+      }
+      else if (result.dismiss === Swal.DismissReason.cancel) {
+        console.log("❌ Password reset was cancelled by the user.");
+
+        Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        }).fire({
+          icon: 'info',
+          title: 'Cancelled',
+          text: 'Password reset has been cancelled.'
         });
       }
     });
   }
+
 
   startEdit(op: OperatorRow) {
     this.editingId = op.id;

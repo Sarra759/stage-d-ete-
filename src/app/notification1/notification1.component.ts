@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import {Notification, NotificationsService} from "../services/notifications.service";
 import {FormationService} from "../services/formation.service";
 import {finalize} from "rxjs/operators";
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-notification1',
@@ -135,19 +136,72 @@ export class Notification1Component {
 
   /** Change le texte/état de la carte localement */
   deleteNotif(id: number): void {
-    if (this.busy) return;
-    if (!confirm('Supprimer cette notification ?')) return;
-    this.busy = true;
+    Swal.fire({
+      title: 'Delete this notification?',
+      text: 'This action cannot be undone.',
+      imageUrl: 'assets/img/recycle-bin.png', // 🔔 tu peux changer l’icône
+      imageWidth: 70,
+      imageHeight: 70,
+      imageAlt: 'Notification icon',
+      showCancelButton: true,
+      background: '#f9f9f9',
+      confirmButtonColor: '#e63946',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: '<i class="fas fa-trash-alt"></i> Delete',
+      cancelButtonText: 'Cancel',
+      buttonsStyling: true,
+      reverseButtons: true,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown',
+        image: 'animate__animated animate__tada animate__slow'
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.notificationsService.deleteNotification(id, this.currentUserId).subscribe({
+          next: () => {
+            // ✅ Supprimer la notif du tableau
+            this.notifications = this.notifications.filter(n => n.id !== id);
 
-    this.notificationsService
-      .deleteNotification(id, this.currentUserId)
-      .pipe(finalize(() => (this.busy = false)))
-      .subscribe({
-        next: () => {
-          this.notifications = this.notifications.filter(n => n.id !== id);
-        },
-        error: () => alert('Suppression impossible.')
-      });
+            // ✅ Toast de succès
+            Swal.mixin({
+              toast: true,
+              position: 'top-end',
+              showConfirmButton: false,
+              timer: 2000,
+              timerProgressBar: true
+            }).fire({
+              icon: 'success',
+              title: 'Deleted!',
+              text: 'The notification has been successfully removed.'
+            });
+          },
+          error: (err) => {
+            console.error('Error while deleting notification', err);
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Something went wrong while deleting this notification.',
+              background: '#f9f9f9',
+              customClass: { popup: 'animate__animated animate__shakeX' }
+            });
+          }
+        });
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        console.log("❌ Suppression annulée par l'utilisateur.");
+
+        Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        }).fire({
+          icon: 'info',
+          title: 'Cancelled',
+          text: 'The notification was not deleted.'
+        });
+      }
+    });
   }
 
   deleteAllRead(): void {

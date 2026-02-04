@@ -61,8 +61,8 @@ export class LoginComponent {
         switch (data.role) {
           case 'ADMIN': this.router.navigate(['/admin']); break;
           case 'Formateur': this.router.navigate(['/my-courses']); break;
-          case 'Cadre': this.router.navigate(['/formation']); break;
-          case 'Operateur': this.router.navigate(['/formation']); break;
+          case 'Cadre': this.router.navigate(['/home']); break;
+          case 'Operateur': this.router.navigate(['/home']); break;
           default: this.router.navigate(['/login']);
         }
       },

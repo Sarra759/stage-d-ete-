@@ -1,216 +1,175 @@
+/* ================================
+   GLOBAL CONTAINER
+=================================== */
 .training-dashboard-container {
   padding: 24px;
   background-color: #f8fafc;
 }
 
+/* ================================
+   DASHBOARD TOOLBAR
+=================================== */
 .dashboard-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
-
-  .toolbar-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    h2 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
-
-    .title-icon {
-      color: #3b82f6;
-      font-size: 28px;
-      width: 28px;
-      height: 28px;
-    }
-
-    .training-count {
-      font-size: 0.875rem;
-      color: #64748b;
-      background: #e2e8f0;
-      padding: 4px 8px;
-      border-radius: 12px;
-      margin-left: 12px;
-    }
-  }
-
-  .toolbar-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-
-    .role-filter {
-      width: 200px;
-    }
-
-    .create-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-    }
-  }
 }
 
+.dashboard-toolbar .toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dashboard-toolbar .toolbar-title h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.dashboard-toolbar .title-icon {
+  color: #3b82f6;
+  font-size: 28px;
+}
+
+.dashboard-toolbar .training-count {
+  font-size: 0.875rem;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 12px;
+}
+
+/* ================================
+   GRID FORMATIONS
+=================================== */
 .training-cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
 }
 
+/* ================================
+   CARDS
+=================================== */
 .training-card {
   border-radius: 12px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
+  transition: all 0.3s ease;
   cursor: pointer;
   position: relative;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  }
-
-  .card-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-
-    &.badge-Operateur {
-      background-color: #dbeafe;
-      color: #1d4ed8;
-    }
-
-    &.badge-Cadre {
-      background-color: #dcfce7;
-      color: #166534;
-    }
-
-    &.badge-default {
-      background-color: #f3e8ff;
-      color: #7e22ce;
-    }
-  }
-
-  .card-menu {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    color: #64748b;
-  }
-
-  .card-content {
-    padding: 24px 20px 16px;
-    text-align: center;
-
-    .training-icon {
-      font-size: 48px;
-      width: 48px;
-      height: 48px;
-      color: #6366f1;
-      margin-bottom: 12px;
-    }
-
-    .training-title {
-      margin: 0 0 12px 0;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #1e293b;
-      line-height: 1.4;
-    }
-  }
-
-  .training-meta {
-    margin: 16px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-
-    .meta-item {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      color: #475569;
-      font-size: 0.875rem;
-
-      mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
-        color: #94a3b8;
-      }
-    }
-  }
-
-  .progress-section {
-    padding: 16px 20px 20px;
-    background-color: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      font-size: 0.875rem;
-      color: #475569;
-    }
-
-    mat-progress-bar {
-      height: 6px;
-      border-radius: 3px;
-
-      &.progress-complete ::ng-deep .mat-progress-bar-fill::after {
-        background-color: #10b981;
-      }
-
-      &.progress-high ::ng-deep .mat-progress-bar-fill::after {
-        background-color: #6366f1;
-      }
-
-      &.progress-medium ::ng-deep .mat-progress-bar-fill::after {
-        background-color: #f59e0b;
-      }
-
-      &.progress-low ::ng-deep .mat-progress-bar-fill::after {
-        background-color: #ef4444;
-      }
-    }
-
-    .progress-footer {
-      margin-top: 12px;
-      display: flex;
-      justify-content: flex-end;
-
-      button {
-        font-weight: 500;
-
-        mat-icon {
-          margin-right: 4px;
-        }
-      }
-    }
-  }
+  animation: cardEntrance 0.4s ease-out forwards;
+  opacity: 0;
 }
 
+.training-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+  0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* BADGES */
+.card-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.card-badge.badge-Operateur {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.card-badge.badge-Cadre {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.card-badge.badge-default {
+  background-color: #f3e8ff;
+  color: #7e22ce;
+}
+
+/* CONTENT */
+.card-content {
+  padding: 24px 20px 16px;
+  text-align: center;
+}
+
+.training-icon {
+  font-size: 48px;
+  color: #6366f1;
+  margin-bottom: 12px;
+}
+
+.training-title {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+/* META */
+.training-meta {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+/* PROGRESS */
+.progress-section {
+  padding: 16px 20px 20px;
+  background-color: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progress-complete ::ng-deep .mat-progress-bar-fill::after {
+  background-color: #10b981;
+}
+.progress-high ::ng-deep .mat-progress-bar-fill::after {
+  background-color: #6366f1;
+}
+.progress-medium ::ng-deep .mat-progress-bar-fill::after {
+  background-color: #f59e0b;
+}
+.progress-low ::ng-deep .mat-progress-bar-fill::after {
+  background-color: #ef4444;
+}
+
+.progress-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/* DELETE ICON */
 .delete-item {
   color: #ef4444;
-
-  mat-icon {
-    color: #ef4444;
-  }
 }
 
-/* Animation for cards */
+/* ANIMATION */
 @keyframes cardEntrance {
   from {
     opacity: 0;
@@ -222,19 +181,57 @@
   }
 }
 
-.training-card {
-  animation: cardEntrance 0.4s ease-out forwards;
-  opacity: 0;
+/* ================================
+   FIX DROPDOWN LIGNES
+=================================== */
 
+/* Le conteneur du dropdown ne doit PAS cacher le menu */
+.line-filter-dropdown {
+  overflow: visible !important;
+  position: relative;
 }
-.views-chip {
-  font-weight: 500;
-  font-size: 14px;
-  border-radius: 16px;
+
+/* Le menu doit apparaître par dessus mais SANS casser Bootstrap */
+.line-filter-dropdown .dropdown-menu {
+  position: absolute;
+  z-index: 5000;
+  width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+/* Empêcher les clics internes de fermer le dropdown */
+.line-filter-dropdown .dropdown-menu li {
   cursor: pointer;
-  transition: all 0.2s;
+}
+/* === Fix Bootstrap dropdown inside Angular Material === */
+
+/* --- FIX GLOBAL POUR LES DROPDOWNS --- */
+.line-filter-dropdown,
+.admin-line-dropdown {
+  position: relative !important;
+  overflow: visible !important;
+  z-index: 9999 !important;
 }
 
-.views-chip:hover {
-  background-color: #1565c0 !important;
+
+
+
+.admin-line-dropdown .dropdown-menu.show {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.admin-line-dropdown {
+  position: relative !important;
+}
+
+.admin-line-dropdown .dropdown-menu {
+  z-index: 99999 !important;
+}
+
+.admin-line-dropdown button[data-bs-toggle="dropdown"] {
+  z-index: 60000 !important;
+  position: relative;
 }

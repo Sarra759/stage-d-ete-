@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { UserService } from "../../services/user-service.service";
 import { User } from "../../models/user";
 import { MatSnackBar } from '@angular/material/snack-bar';
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-profil',
@@ -14,11 +15,15 @@ export class ProfilComponent implements OnInit {
   selectedFile: File | null = null;
 
   constructor(private userService: UserService, private snackBar: MatSnackBar) {}
+  hideOld = true;
+  hideNew = true;
 
   departments: any[] = [];
   categories: any[] = [];
   lines: any[] = [];
-
+  oldPassword: string = '';
+  newPassword: string = '';
+  confirmPassword: string = '';
   selectedDepartmentIds: number[] = [];
   selectedCategoryIds: number[] = [];
   selectedLineIds: number[] = [];
@@ -155,6 +160,56 @@ export class ProfilComponent implements OnInit {
       }
     });
   }
+  updatePassword(drawer: any) {
+    if (!this.user || !this.user.id) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Utilisateur introuvable',
+        text: 'Veuillez réessayer.',
+        confirmButtonColor: '#1976d2'
+      });
+      return;
+    }
+
+    const userId: number = this.user.id;
+
+    if (this.newPassword !== this.confirmPassword) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Mot de passe non valide',
+        text: 'Le nouveau mot de passe et sa confirmation ne correspondent pas.',
+        confirmButtonColor: '#1976d2'
+      });
+      return;
+    }
+
+    this.userService.changePassword1(userId, this.oldPassword, this.newPassword, this.confirmPassword)
+      .subscribe({
+        next: (res: any) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Mot de passe modifié',
+            text: res.message || 'Votre mot de passe a été changé avec succès.',
+            confirmButtonColor: '#1976d2'
+          }).then(() => {
+            drawer.close();
+            this.oldPassword = '';
+            this.newPassword = '';
+            this.confirmPassword = '';
+          });
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Erreur',
+            text: err.error || 'Une erreur est survenue lors de la mise à jour du mot de passe.',
+            confirmButtonColor: '#1976d2'
+          });
+        }
+      });
+  }
+
+
 
 
 }

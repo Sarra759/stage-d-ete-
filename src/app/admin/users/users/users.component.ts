@@ -113,12 +113,19 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
     this.userService.getAllUsers().subscribe(users => {
       const cleaned = users
-        .filter(u => u.id !== currentUserId)
+        // 🔹 Exclure le compte connecté + tous les admins
+        .filter(u =>
+          u.id !== currentUserId &&
+          u.role?.toLowerCase() !== 'admin' // <-- masque les admins
+        )
+        // 🔹 Corriger l’affichage de l’image
         .map(u => ({
           ...u,
           imageBase64: u.imageBase64?.startsWith('data:image')
             ? u.imageBase64
-            : u.imageBase64 ? `data:image/png;base64,${u.imageBase64}` : 'assets/img/default-avatar.png'
+            : u.imageBase64
+              ? `data:image/png;base64,${u.imageBase64}`
+              : 'assets/img/default-avatar.png'
         }));
 
       this.allUsers = cleaned;

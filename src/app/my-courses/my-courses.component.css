@@ -1,0 +1,48 @@
+/* Bouton 3 points */
+.card-menu-btn mat-icon {
+  color: #000000;     /* noir pur */
+  font-size: 22px;
+  transition: color 0.2s ease;
+}
+
+.card-menu-btn:hover mat-icon {
+  color: #000000;     /* reste noir au hover */
+}
+
+/* Menu contextuel */
+.custom-card-menu .mat-menu-item {
+  font-size: 14px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+rve
+.custom-card-menu .mat-menu-item:hover {
+  background-color: #f1f5f9; /* gris clair au hover */
+}
+
+.menu-icon.view {
+  color: #0d6efd; /* bleu pour "view" */
+}
+
+.menu-icon.edit {
+  color: #198754; /* vert pour "edit" */
+}
+
+.menu-icon.delete {
+  color: #dc3545; /* rouge pour "delete" */
+}
+.card-menu-btn mat-icon {
+  color: #000000 !important; /* noir pur */
+  font-size: 22px;           /* un peu plus grand si besoin */
+}
+.card-menu-btn {
+  background-color: #f1f1f1;   /* gris clair */
+  border-radius: 50%;         /* cercle */
+  padding: 4px;               /* espace autour */
+}
+
+.card-menu-btn mat-icon {
+  color: #000 !important;     /* noir pur */
+}

@@ -34,6 +34,8 @@ export class FormationDetailsComponent implements OnInit {
   formationLoaded = false;
   formationTitle: string = '';
   formation!: Formation;
+  selectedCourse: Course | null = null;
+  courseLoading = false;
 
   menuMap: { [key: number]: any } = {};
   isFormateurDeCetteFormation = false;
@@ -195,10 +197,26 @@ export class FormationDetailsComponent implements OnInit {
 
   onEditCourse(course: Course): void {
     const file = this.selectedFileMap[course.id];
+
     if (!file) {
-      this.courseService.updateCourse(course.id!, course.title, course.type).subscribe(() => {
-        this.editingCourseId = null;
-        alert("✅ Cours mis à jour sans changer de fichier !");
+      this.courseService.updateCourse(course.id!, course.title, course.type).subscribe({
+        next: () => {
+          this.editingCourseId = null;
+          Swal.fire({
+            icon: 'success',
+            title: 'Course Updated',
+            text: 'The course was updated without changing the file.',
+            showConfirmButton: false,
+            timer: 2000
+          });
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Update Failed',
+            text: err?.error?.message || 'An error occurred while updating the course.',
+          });
+        }
       });
       return;
     }
@@ -207,25 +225,97 @@ export class FormationDetailsComponent implements OnInit {
       next: updated => {
         Object.assign(course, updated);
         this.editingCourseId = null;
-        alert("✅ Cours mis à jour !");
+        Swal.fire({
+          icon: 'success',
+          title: 'Course Updated',
+          text: 'The course and its file were successfully updated!',
+          showConfirmButton: false,
+          timer: 2000
+        });
       },
-      error: e => alert("❌ Erreur : " + e.message)
+      error: e => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Update Failed',
+          text: e?.message || 'An error occurred while updating the course.',
+        });
+      }
+    });
+  }
+  deleteCourse(courseId: number): void {
+    Swal.fire({
+      title: 'Delete this course?',
+      text: 'This action cannot be undone.',
+      imageUrl: 'assets/img/recycle-bin.png', // 🗑️ custom icon
+      imageWidth: 70,
+      imageHeight: 70,
+      imageAlt: 'Trash bin',
+      showCancelButton: true,
+      background: '#f9f9f9',
+      confirmButtonColor: '#e63946',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: '<i class="fas fa-trash-alt"></i> Delete',
+      cancelButtonText: 'Cancel',
+      buttonsStyling: true,
+      reverseButtons: true,
+      customClass: {
+        popup: 'animate__animated animate__fadeInDown',
+        image: 'animate__animated animate__tada animate__slow'
+      }
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.courseService.delete(courseId).subscribe({
+          next: () => {
+            // ✅ Supprimer du tableau
+            this.courses = this.courses.filter(c => c.id !== courseId);
+
+            // ✅ Recalculer les sections (important pour rafraîchir l’UI)
+            this.groupCoursesBySection();
+
+            // ✅ Toast de succès
+            Swal.mixin({
+              toast: true,
+              position: 'top-end',
+              showConfirmButton: false,
+              timer: 2000,
+              timerProgressBar: true
+            }).fire({
+              icon: 'success',
+              title: 'Deleted!',
+              text: 'The course has been successfully removed.'
+            });
+          },
+          error: (err) => {
+            console.error('Error while deleting course', err);
+            Swal.fire({
+              icon: 'error',
+              title: 'Error',
+              text: 'Something went wrong while deleting this course.',
+              background: '#f9f9f9',
+              customClass: { popup: 'animate__animated animate__shakeX' }
+            });
+          }
+        });
+      }
+      else if (result.dismiss === Swal.DismissReason.cancel) {
+        console.log("❌ Suppression annulée par l'utilisateur.");
+
+        Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        }).fire({
+          icon: 'info',
+          title: 'Cancelled',
+          text: 'The course was not deleted.'
+        });
+      }
     });
   }
 
-  deleteCourse(courseId: number): void {
-    if (confirm('Voulez-vous vraiment supprimer ce cours ?')) {
-      this.courseService.delete(courseId).subscribe({
-        next: () => {
-          this.courses = this.courses.filter(c => c.id !== courseId);
-        },
-        error: err => {
-          console.error('Erreur de suppression', err);
-          alert("Erreur lors de la suppression du cours.");
-        }
-      });
-    }
-  }
+
 
   markCourseAsViewed(courseId: number): void {
     if (this.viewedCourses.has(courseId)) return;
@@ -396,13 +486,24 @@ export class FormationDetailsComponent implements OnInit {
     const userIds = Array.from(this.selectedUsersByCourse[this.accessDialogCourseId!] || []);
     this.courseService.grantAccessToMultiple(this.accessDialogCourseId!, userIds).subscribe({
       next: () => {
-        alert('✅ Accès accordé !');
-        this.accessDialogRef?.close();  // ← ferme proprement
+        Swal.fire({
+          icon: 'success',
+          title: 'Access Granted',
+          text: 'Users have been successfully assigned to this course.',
+          timer: 2000,
+          showConfirmButton: false
+        });
+        this.accessDialogRef?.close();  // ✅ closes the dialog
       },
-      error: () => alert('Erreur lors de l’attribution des accès.')
+      error: () => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'An error occurred while granting access. Please try again.'
+        });
+      }
     });
   }
-
   onSelectionChange(event: any): void {
     const selectedIds: number[] = event.source.selectedOptions.selected.map((option: any) => option.value);
 
@@ -435,14 +536,12 @@ export class FormationDetailsComponent implements OnInit {
   }
 
   openCourse(course: Course): void {
-    if (!course?.id) { return; }
+    if (!course?.id) return;
 
-    // ouvrir le fichier dans un nouvel onglet
-    if (course.content) {
-      window.open(course.content, '_blank');
-    }
+    // 👉 On remplace l'ouverture externe par la sélection interne
+    this.selectedCourse = course;
 
-    // marquer l’accès réel (une seule fois grâce au Set)
+    // ✅ Marquer comme consulté (progression)
     this.markCourseAsViewed(course.id);
   }
 
@@ -527,6 +626,9 @@ export class FormationDetailsComponent implements OnInit {
     }
   }
 
+  safeUrl(url: string) {
+    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
 
 
 }

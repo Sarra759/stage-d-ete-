@@ -1,160 +1,422 @@
-/* ====== PROFIL CARD ====== */
-.modern-profile-card {
+.profile-container {
+  height: 100%;
+}
+
+.profile-card {
+  max-width: 600px;
+  margin: 20px auto;
   border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-  max-width: 700px;
-  margin: 0 auto;   /* ✅ centré mais sans marge en haut */
-  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
-
-/* 🟦 Bandeau */
-.cover-banner {
-  background: linear-gradient(135deg, #1976d2, #42a5f5);
-  height: 120px;
-  width: 100%;
-  border-bottom: 3px solid #fff;
+.profile-header {
+  display: flex;
+  align-items: center;
+  padding: 16px;
 }
 
-.profile-header-modern {
-  position: relative;
-  text-align: center;
-  padding-bottom: 1rem;
-}
-
-.avatar-container {
-  position: relative;
-  display: inline-block;
-  margin-top: -60px;
-}
-
-.profile-avatar-modern {
-  width: 120px;
-  height: 120px;
+.avatar-main {
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
-  border: 4px solid #fff;
-  object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  margin-right: 16px;
+  border: 2px solid #3f51b5;
 }
 
-.upload-icon {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  background: #1976d2;
-  color: white;
-  border-radius: 50%;
-  padding: 6px;
-  cursor: pointer;
-  transition: background 0.3s ease;
-}
-
-.upload-icon:hover {
-  background: #1565c0;
-}
-
-.profile-basic-info h2 {
-  margin: 0.5rem 0 0;
+.user-name {
+  margin: 0;
+  font-size: 20px;
   font-weight: 600;
 }
 
-.profile-basic-info .role {
-  color: #666;
-  font-size: 0.95rem;
-}
-
-/* ====== INFORMATIONS ====== */
-.profile-info-section {
-  padding: 1.5rem;
+.user-role {
+  color: gray;
+  margin: 0;
 }
 
 .section-title {
-  font-size: 1.1rem;
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 1rem;
-  color: #1976d2;
+  margin-bottom: 12px;
 }
 
 .info-row {
   display: flex;
   align-items: center;
-  margin-bottom: 1rem;
+  margin: 12px 0;
 }
 
 .info-icon {
+  color: #3f51b5;
+  margin-right: 12px;
+}
+
+.link-modify {
   color: #1976d2;
-  margin-right: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
 }
 
-.label {
-  font-size: 0.8rem;
-  color: #777;
+.drawer-panel {
+  width: 400px;
+  padding: 24px;
 }
 
-.value {
+.drawer-title {
+  margin-bottom: 16px;
+}
+
+.form-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field {
+  margin-bottom: 16px;
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.avatar-upload {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.avatar-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+}
+
+.upload-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #1976d2;
+}
+
+.drawer-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.drawer-subtitle {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+.password-rules {
+  font-size: 13px;
+  color: #333;
+  margin: 10px 0;
+}
+
+.password-rules p {
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+}
+
+.password-rules mat-icon {
+  font-size: 16px;
+  margin-right: 6px;
+  color: #1976d2; /* bleu par défaut */
+}
+
+.drawer-panel {
+  width: 420px;
+  padding: 20px;
+  background: #fff;
+}
+
+.drawer-header {
+  margin-bottom: 20px;
+}
+
+.drawer-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.drawer-subtitle {
+  font-size: 14px;
+  color: #555;
+}
+
+.form-field {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.password-rules {
+  font-size: 13px;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+.password-rules p {
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+}
+
+.password-rules mat-icon {
+  font-size: 16px;
+  margin-right: 6px;
+  color: #1976d2;
+}
+
+.drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.drawer-actions button {
+  margin-left: 10px;
+}
+.password-drawer {
+  width: 450px;
+  padding: 0;
+}
+
+.drawer-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: #fafafa;
+}
+
+.title-section {
+  flex: 1;
+}
+
+.drawer-title {
+  margin: 0 0 8px 0;
+  font-weight: 500;
+  color: #333;
+  font-size: 1.5rem;
+}
+
+.drawer-subtitle {
+  color: #666;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+.close-button {
+  margin: -8px -8px 0 0;
+  color: #666;
+}
+
+.form-container {
+  padding: 24px;
+  flex: 1;
+}
+
+.form-field {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.password-rules-card {
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border-left: 4px solid #2196F3;
+}
+
+.rules-title {
+  margin: 0 0 12px 0;
   font-size: 1rem;
   font-weight: 500;
   color: #333;
 }
 
-/* ====== ACTIONS ====== */
-.action-footer {
-  padding: 1rem;
+.password-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.rule-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #2196F3;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rule-item span {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.rule-item code {
+  background-color: #ececec;
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.confirmation-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -10px 0 20px 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.confirmation-note mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #2196F3;
+}
+
+.drawer-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
 }
 
-/* ====== DRAWER ====== */
-mat-drawer-container.profile-container {
-  min-height: 100vh;  /* ✅ garde 100% hauteur */
-  background: #f9f9f9;
-}
-
-.edit-drawer {
-  width: 350px;
-  max-width: 90vw;
-  padding: 20px;
-  background: #fff;
-  border-left: 1px solid #ddd;
-  overflow-y: auto; /* scroll interne si contenu long */
-}
-
-.w-100 {
-  width: 100%;
-}
-
-.actions {
+.drawer-actions button {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-}
-/* Supprime le fond noir (backdrop) quand on ouvre le drawer */
-.mat-drawer-backdrop {
-  background-color: transparent !important;
-}
-mat-drawer-container.profile-container {
-  min-height: 100vh;
-  background: #f9f9f9;
+  align-items: center;
+  gap: 8px;
 }
 
-/* Drawer latéral fixe */
-.edit-drawer {
-  width: 350px;
-  padding: 20px;
-  background: #fff;
-  border-left: 1px solid #ddd;
-  overflow-y: auto;
-  box-shadow: -2px 0 6px rgba(0,0,0,0.1);
+/* Styles pour les erreurs de validation */
+mat-error {
+  font-size: 0.8rem;
 }
 
-/* Supprimer le backdrop noir */
-.mat-drawer-backdrop {
-  background: transparent !important;
+/* Amélioration de l'apparence des champs */
+.mat-form-field-outline {
+  border-radius: 8px;
 }
-/* Supprimer toute marge par défaut du mat-card */
-mat-card.modern-profile-card {
+
+/* Responsive */
+@media (max-width: 480px) {
+  .password-drawer {
+    width: 450px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;  /* ✅ seulement ici */
+    max-height: 100vh; /* empêche de dépasser l'écran */
+  }
+
+  .drawer-header {
+    flex-direction: column;
+  }
+
+  .close-button {
+    align-self: flex-end;
+    margin-top: -48px;
+  }
+}
+.input-icon {
+  font-size: 20px;       /* taille lisible */
+  margin-right: 6px;     /* espace entre icône et texte */
+  margin-top: auto;      /* centrage vertical */
+  margin-bottom: auto;   /* centrage vertical */
+  color: #555;           /* couleur neutre */
+}
+
+
+.mat-form-field .mat-icon.mat-prefix {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
+  align-self: center !important;
+  font-size: 20px;
+  color: #555;
+}
+
+.prefix-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;      /* taille de l’icône */
+  height: 100%;         /* occupe toute la hauteur du champ */
+  margin-right: 8px;    /* espace avec le texte */
+  color: #555;          /* gris doux */
+}
+/* Forcer les icônes dans les champs de saisie à être bien centrées */
+.mat-form-field .mat-icon.mat-prefix {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  margin: 0 8px 0 0 !important; /* espace à droite */
+  font-size: 20px !important;
+  color: #555;
+}
+.mat-drawer-container {
+  height: 100vh;
+  overflow: hidden; /* évite la double scrollbar */
+}
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden; /* 🔒 pas de scroll global */
+}
+
+.mat-drawer-container {
+  height: 100vh;
+  overflow: hidden; /* bloque toute scrollbar inutile */
+}
+
+/* Drawer principal */
+.password-drawer {
+  width: 450px;
+  display: flex;
+  flex-direction: column;
+  max-height: 100vh;
+  overflow-y: auto; /* ✅ la SEULE scrollbar */
+}
+
+/* Le wrapper du contenu reste flexible */
+.drawer-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Le formulaire ne doit pas forcer un scroll */
+.form-container {
+  flex: 1;
+  padding: 24px;
+  overflow: visible; /* ❌ pas de scroll ici */
 }

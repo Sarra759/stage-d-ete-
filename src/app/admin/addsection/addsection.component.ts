@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { SectionService } from '../../services/section.service';
 import { FormationService } from '../../services/formation.service';
 import { Formation } from '../../models/formation';
+import Swal from "sweetalert2";
 
 @Component({
   selector: 'app-addsection',
@@ -48,7 +49,12 @@ export class AddsectionComponent implements OnInit {
       formData.append('courseContent', this.courseContent);
     } else {
       if (!this.selectedFile) {
-        alert('Veuillez sélectionner un fichier.');
+        Swal.fire({
+          title: '⚠️ Missing file',
+          text: 'Please select a file before submitting.',
+          icon: 'warning',
+          confirmButtonText: 'OK'
+        });
         return;
       }
       formData.append('upload', this.selectedFile);
@@ -56,11 +62,23 @@ export class AddsectionComponent implements OnInit {
 
     this.sectionService.addSectionWithCourse(formData).subscribe({
       next: () => {
-        alert('Section et cours ajoutés !');
+        Swal.fire({
+          title: '✅ Success',
+          text: 'Section and course have been added successfully!',
+          icon: 'success',
+          confirmButtonText: 'OK'
+        }).then(() => {
+          this.router.navigate(['/admin/formations']);
+        });
       },
       error: (err) => {
         console.error(err);
-        alert("Erreur lors de l'ajout");
+        Swal.fire({
+          title: '❌ Error',
+          text: 'An error occurred while adding the section.',
+          icon: 'error',
+          confirmButtonText: 'OK'
+        });
       }
     });
   }

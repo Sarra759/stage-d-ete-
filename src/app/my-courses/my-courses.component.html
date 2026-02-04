@@ -1,85 +1,168 @@
 <!-- Trainer Courses - Start -->
-<div class="container-xxl py-5">
-  <div class="container">
-    <div class="text-center mb-5">
-      <h6 class="text-uppercase text-primary fw-bold mb-2" style="letter-spacing: 1px;">
-        <span class="bg-light px-3 py-1 rounded-pill shadow-sm">Assigned Trainings</span>
-      </h6>
-      <h2 class="fw-bold mb-2">Welcome, Trainer</h2>
-      <p class="text-muted fs-6">Here are your upcoming or ongoing training sessions.</p>
-    </div>
+<div class="trainer-courses-section">
+  <div class="container-xxl py-5">
+    <div class="container">
+      <!-- Header Section -->
+      <div class="text-center mb-5">
+        <div class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3">
+          <i class="fas fa-chalkboard-teacher me-2"></i>Assigned Trainings
+        </div>
+        <h2 class="fw-bold mb-2 display-6">Welcome, Trainer</h2>
+        <p class="text-muted fs-5 mb-4">Manage your upcoming or ongoing training sessions</p>
+      </div>
 
-    <div class="row g-5" *ngIf="myFormations?.length; else noData">
-      <div class="col-md-6 col-lg-4" *ngFor="let formation of myFormations">
-        <div class="card border-0 shadow-lg rounded-4 h-100 position-relative">
+      <!-- Courses Grid -->
+      <div class="row g-4" *ngIf="myFormations?.length; else noData">
+        <div class="col-md-6 col-lg-4" *ngFor="let formation of myFormations">
+          <div class="card training-card h-100 shadow-sm position-relative overflow-hidden">
 
-          <!-- Kebab menu (⋮) -->
-          <button
-            mat-icon-button
-            [matMenuTriggerFor]="cardMenu"
-            class="card-menu-btn"
-            aria-label="Open actions menu"
-          >
-            <mat-icon>more_vert</mat-icon>
-          </button>
+            <!-- Status Badge -->
+            <div class="position-absolute top-0 end-0 m-2">
+              <span class="badge bg-success">Active</span>
+            </div>
 
-          <!-- Menu actions -->
-          <mat-menu #cardMenu="matMenu">
-            <button mat-menu-item [routerLink]="['/formation', formation.id]">
-              <mat-icon>visibility</mat-icon>
-              <span>View details</span>
-            </button>
-            <button mat-menu-item (click)="confirmDelete(formation)" [disabled]="deletingIds.has(formation.id)">
-              <mat-icon color="warn">delete</mat-icon>
-              <span>Delete</span>
-            </button>
-            <button mat-menu-item [routerLink]="['/formation/edit', formation.id]">
-              <mat-icon>edit</mat-icon>
-              <span>Edit</span>
-            </button>
-          </mat-menu>
-          <!-- Image -->
-          <div class="overflow-hidden rounded-top-4" style="height: 220px;">
-            <img
-              [src]="formation.imageBase64"
-              (error)="imgFallback($event)"
-              class="img-fluid w-100 h-100"
-              alt="Training Cover"
-              style="object-fit: cover;"
-            />
-          </div>
-          <!-- Body -->
-          <div class="card-body text-center py-4">
-            <h5 class="card-title text-dark fw-bold mb-3">{{ formation.title }}</h5>
-            <div class="d-flex justify-content-center gap-3 mb-2">
-              <span class="text-muted small">
-                <i class="fa fa-calendar text-primary me-1"></i>
-                {{ formation.createdAt | date:'dd/MM/yyyy' }}
-              </span>
+            <!-- Kebab menu -->
+            <!-- Kebab menu -->
+            <div class="position-absolute top-0 start-0 m-3">
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="cardMenu"
+                class="card-menu-btn"
+                aria-label="Open actions menu"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </div>
+
+            <mat-menu #cardMenu="matMenu" class="custom-card-menu">
+              <button mat-menu-item [routerLink]="['/formation', formation.id]">
+                <mat-icon class="menu-icon view">visibility</mat-icon>
+                <span>View details</span>
+              </button>
+              <button mat-menu-item [routerLink]="['/formation/edit', formation.id]">
+                <mat-icon class="menu-icon edit">edit</mat-icon>
+                <span>Edit</span>
+              </button>
+              <button mat-menu-item (click)="confirmDelete(formation)" [disabled]="deletingIds.has(formation.id)">
+                <mat-icon class="menu-icon delete">delete</mat-icon>
+                <span>Delete</span>
+              </button>
+            </mat-menu>
+
+
+            <!-- Image -->
+            <div class="card-img-wrapper">
+              <img
+                [src]="formation.imageBase64"
+                (error)="imgFallback($event)"
+                alt="Training Cover"
+                class="card-img-top object-fit-cover"
+                style="height: 180px;"
+              />
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <h5 class="card-title fw-bold text-truncate">{{ formation.title }}</h5>
+
+              <div class="d-flex align-items-center text-muted mb-2">
+                <i class="far fa-calendar-alt text-primary me-2"></i>
+                <small>Created: {{ formation.createdAt | date:'dd/MM/yyyy' }}</small>
+              </div>
+
+
+
+
+            </div>
+
+
+
+            <!-- Card Footer -->
+            <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+              <div class="d-grid">
+                <a [routerLink]="['/formation', formation.id]" class="btn btn-outline-primary btn-hover">
+                  <i class="fas fa-eye me-2"></i> View Details
+                </a>
+              </div>
             </div>
           </div>
-
-          <!-- Footer (juste View) -->
-          <div class="card-footer bg-white border-0 text-center pb-4">
-            <a
-              [routerLink]="['/formation', formation.id]"
-              class="btn btn-primary px-4 rounded-pill shadow-sm fw-semibold"
-              aria-label="View details"
-            >
-              <i class="fa fa-eye me-1"></i> View Details
-            </a>
-          </div>
-
         </div>
       </div>
-    </div>
 
-    <!-- No courses -->
-    <ng-template #noData>
-      <div class="text-center mt-5 text-muted">
-        <i class="fa fa-info-circle me-2"></i> No training sessions assigned yet.
-      </div>
-    </ng-template>
+      <ng-template #noData>
+        <div class="text-center py-5 my-4">
+          <div class="empty-state">
+            <i class="fas fa-chalkboard text-muted mb-3" style="font-size: 3rem;"></i>
+            <h4 class="text-muted">No training sessions yet</h4>
+            <p class="text-muted mb-4">You don't have any assigned training sessions at the moment.</p>
+            <button class="btn btn-primary">
+              <i class="fas fa-plus me-2"></i> Create New Training
+            </button>
+          </div>
+        </div>
+      </ng-template>
+    </div>
   </div>
 </div>
+
+<!-- Add custom styles -->
+<style>
+  .trainer-courses-section {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  .training-card {
+    border: none;
+    border-radius: 12px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .training-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+  }
+
+  .card-img-wrapper {
+    overflow: hidden;
+  }
+
+  .card-img-top {
+    transition: transform 0.5s ease;
+  }
+
+  .training-card:hover .card-img-top {
+    transform: scale(1.05);
+  }
+
+  .object-fit-cover {
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .btn-hover:hover {
+    background-color: #0d6efd;
+    color: white;
+  }
+
+  .empty-state {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .card-menu-btn {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+</style>
 <!-- Trainer Courses - End -->

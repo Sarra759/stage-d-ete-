@@ -27,10 +27,12 @@ export class FormationsComponent implements OnInit {
   departments: Department[] = [];
   categories: Category[] = [];
   lines: Ligne[] = [];
+  noPublishedFormation = false;
 
   selectedDepartmentId: number | null = null;
   selectedCategoryId: number | null = null;
   selectedLineId: number | null = null;
+  currentUserId: number = Number(sessionStorage.getItem('userId') ?? '0');
 
   showCategory = false;
   showLigne = false;
@@ -147,9 +149,14 @@ export class FormationsComponent implements OnInit {
             ? data.filter(f => f.formateurName === this.selectedFormateur)
             : data;
 
-          // ✅ séparer mes formations et les autres
-          this.myFormations = filtered.filter(f => f.createdById === currentUserId);
-          this.otherFormations = filtered.filter(f => f.createdById !== currentUserId);
+          // ✅ Même logique que handleFormationsResponse
+          this.myFormations = filtered.filter(
+            f => f.createdById === currentUserId || f.formateurId === currentUserId
+          );
+
+          this.otherFormations = filtered.filter(
+            f => f.createdById !== currentUserId && f.formateurId !== currentUserId
+          );
 
           this.isLoading = false;
         },
@@ -174,15 +181,31 @@ export class FormationsComponent implements OnInit {
   }
 
 
-
   openChatbot() {
     this.chatbotOpen = true;
-    this.chatbotMessages = [{ from: 'ia', text: "👋 Bonjour ! Sélectionne une formation pour commencer." }];
-    this.chatbotService.startChat().subscribe({
-      next: list => this.chatbotFormations = list,
+
+    const role = sessionStorage.getItem('role') || 'Operateur';
+    const userId = Number(sessionStorage.getItem('userId'));
+
+    this.chatbotService.startChat(role, userId).subscribe({
+      next: list => {
+        if (!list || list.length === 0 || (list.length === 1 && list[0].id === 0)) {
+          this.noPublishedFormation = true;
+          this.chatbotMessages.push({
+            from: 'ia',
+            text: "⚠️ Aucune formation publiée disponible pour le moment."
+          });
+        } else {
+          this.noPublishedFormation = false;
+          this.chatbotFormations = list;
+        }
+      },
       error: err => console.error("Erreur chatbot start", err)
     });
   }
+
+
+
 
   selectFormation(formationId: number, title: string) {
     this.selectedFormationId = formationId;
@@ -286,19 +309,42 @@ export class FormationsComponent implements OnInit {
       });
   }
 
-
   private handleFormationsResponse(data: Formation[], currentUserId: number) {
     this.formations = data;
     this.filteredFormations = data;
 
-    // Séparer mes formations et les autres
-    this.myFormations = data.filter(f => f.createdById === currentUserId);
-    this.otherFormations = data.filter(f => f.createdById !== currentUserId);
+    // ✅ Inclure les formations créées OU où je suis formateur
+    this.myFormations = data.filter(
+      f => f.createdById === currentUserId || f.formateurId === currentUserId
+    );
+
+    // ✅ Les autres
+    this.otherFormations = data.filter(
+      f => f.createdById !== currentUserId && f.formateurId !== currentUserId
+    );
 
     // Extraire liste unique des formateurs
     this.formateurs = [...new Set(
       data.map(f => f.formateurName).filter(n => n && n !== '—')
     )] as string[];
   }
+
+
+  resetFormation() {
+    this.selectedFormationId = null;
+    this.chatbotMessages.push({
+      from: 'ia',
+      text: "ℹ️ Sélectionne une autre formation pour continuer."
+    });
+
+    const role = sessionStorage.getItem('role') || 'Operateur';
+    const userId = Number(sessionStorage.getItem('userId'));
+
+    this.chatbotService.startChat(role, userId).subscribe({
+      next: list => this.chatbotFormations = list,
+      error: err => console.error("Erreur chatbot restart", err)
+    });
+  }
+
 
 }

@@ -133,38 +133,83 @@
           [value]="course.progress ?? 0">
         </mat-progress-bar>
       </div>
-      <div class="text-center my-3">
-        <button mat-stroked-button color="primary" class="views-btn"
-                (click)="openViews(course.id); $event.stopPropagation()">
-           Vues
-          <span class="views-count">{{ course.viewsCount || 0 }}</span>
-        </button>
-      </div>
+      <button mat-stroked-button
+              color="primary"
+              class="participants-btn d-flex align-items-center justify-content-center gap-2 px-3"
+              (click)="openViews(course.id); $event.stopPropagation()">
+
+        <!-- ✅ Icône Participants -->
+        <mat-icon>groups</mat-icon>
+
+        <!-- ✅ Libellé -->
+        <span class="fw-semibold">List of participants</span>
+
+        <!-- ✅ Badge clair -->
+        <span class="badge rounded-pill bg-primary text-white ms-1">
+    {{ course.viewsCount || 0 }}
+  </span>
+      </button>
+
     </mat-card>
   </div>
+  <!-- 🚀 No trainings placeholder -->
+  <div *ngIf="filteredFormations.length === 0" class="no-trainings text-center my-5">
+    <img src="assets/img/no-training.png"
+         alt="No Trainings"
+         style="max-width:250px; opacity:0.8; margin-bottom:20px;"
+         class="animate__animated animate__fadeIn">
+    <h4 class="text-muted">No trainings available</h4>
+    <p class="text-secondary">Try adjusting filters or create a new training.</p>
+  </div>
 </div>
-<div class="offcanvas offcanvas-end" tabindex="-1" [class.show]="viewsOpen" *ngIf="viewsOpen">
-  <div class="offcanvas-header">
-    <h5>👀 Liste des vues</h5>
+<div class="offcanvas offcanvas-end shadow-lg" tabindex="-1" [class.show]="viewsOpen" *ngIf="viewsOpen">
+  <!-- Header -->
+  <div class="offcanvas-header border-bottom">
+    <h5 class="mb-0 d-flex align-items-center">
+      <mat-icon class="me-2 text-primary">groups</mat-icon>
+      Participants
+      <span class="badge bg-primary ms-2">{{ views.length }}</span>
+    </h5>
     <button type="button" class="btn-close" aria-label="Close" (click)="closeViews()"></button>
   </div>
-  <div class="offcanvas-body">
-    <table class="table table-striped">
-      <thead>
-      <tr>
-        <th>Nom</th>
-        <th>Email</th>
-        <th>Date de vue</th>
-      </tr>
-      </thead>
-      <tbody>
-      <tr *ngFor="let v of views">
-        <td>{{ v.userName }}</td>
-        <td>{{ v.userEmail }}</td>
-        <td>{{ v.viewedAt | date:'short' }}</td>
-      </tr>
 
-      </tbody>
-    </table>
+  <!-- Body -->
+  <div class="offcanvas-body p-0">
+    <!-- Si aucun participant -->
+    <div *ngIf="views.length === 0" class="p-4 text-center text-muted">
+      <mat-icon class="mb-2" style="font-size:40px;">group_off</mat-icon>
+      <p class="mb-0">Aucun participant pour le moment.</p>
+    </div>
+
+    <!-- Liste participants -->
+    <div *ngIf="views.length > 0" class="table-responsive">
+      <table class="table align-middle table-hover mb-0">
+        <thead class="table-light">
+        <tr>
+          <th scope="col">Avatar</th>
+          <th scope="col">Nom</th>
+          <th scope="col">Email</th>
+          <th scope="col">Date de participation</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let v of views">
+          <td>
+            <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:36px; height:36px;">
+              {{ v.userName?.charAt(0) | uppercase }}
+            </div>
+          </td>
+          <td>{{ v.userName }}</td>
+          <td class="text-muted small">{{ v.userEmail }}</td>
+          <td>
+              <span class="badge bg-light text-dark">
+                {{ v.viewedAt | date:'short' }}
+              </span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
+

@@ -44,61 +44,73 @@ export class MyCoursesComponent implements OnInit {
 
   // 👉 SweetAlert de confirmation avant suppression
   async confirmDelete(formation: FormationLight) {
-    const result = await Swal.fire({
-      title: 'Delete training',
+    Swal.fire({
+      title: 'Delete this training?',
       html: `Do you really want to delete <b>${formation.title}</b>?<br><small>This action cannot be undone.</small>`,
-      icon: 'warning',
+      imageUrl: 'assets/img/recycle-bin.png',
+      imageWidth: 70,
+      imageHeight: 70,
+      imageAlt: 'Recycle bin',
       showCancelButton: true,
-      confirmButtonText: 'Delete',
+      background: '#f9f9f9',
+      confirmButtonColor: '#e63946',
+      cancelButtonColor: '#6c757d',
+      confirmButtonText: '<i class="fas fa-trash-alt"></i> Delete',
       cancelButtonText: 'Cancel',
+      buttonsStyling: true,
       reverseButtons: true,
-      focusCancel: true,
-      buttonsStyling: false,
       customClass: {
-        confirmButton: 'swal2-confirm btn btn-danger',
-        cancelButton: 'swal2-cancel btn btn-light'
+        popup: 'animate__animated animate__fadeInDown',
+        image: 'animate__animated animate__tada animate__slow'
+      }
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await firstValueFrom(this.formationService.deleteFormation(formation.id));
+
+          // ✅ Remove from list
+          this.myFormations = this.myFormations.filter(f => f.id !== formation.id);
+
+          // ✅ Success toast
+          Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true
+          }).fire({
+            icon: 'success',
+            title: 'Deleted!',
+            text: 'The training has been successfully removed.'
+          });
+        } catch (err: any) {
+          console.error('Error while deleting training', err);
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: err?.error?.message || err?.message || 'Something went wrong while deleting this training.',
+            background: '#f9f9f9',
+            customClass: { popup: 'animate__animated animate__shakeX' }
+          });
+        }
+      } else if (result.dismiss === Swal.DismissReason.cancel) {
+        // ✅ Cancel toast
+        Swal.mixin({
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true
+        }).fire({
+          icon: 'info',
+          title: 'Cancelled',
+          text: 'The training was not deleted.'
+        });
       }
     });
-
-    if (!result.isConfirmed) return;
-    await this.deleteWithLoader(formation);
   }
 
-  // 👉 Suppression avec loader
-  private async deleteWithLoader(formation: FormationLight) {
-    this.deletingIds.add(formation.id);
 
-    Swal.fire({
-      title: 'Deleting…',
-      allowOutsideClick: false,
-      showConfirmButton: false,
-      didOpen: () => Swal.showLoading()
-    });
 
-    try {
-      await firstValueFrom(this.formationService.deleteFormation(formation.id));
-
-      // ✅ Mise à jour de la liste après suppression
-      this.myFormations = this.myFormations.filter(f => f.id !== formation.id);
-
-      Swal.close();
-      this.toastr.success('Training deleted successfully.', 'Deleted');
-    } catch (err: any) {
-      Swal.close();
-
-      const msg =
-        err?.error?.message ||
-        (typeof err?.error === 'string' ? err.error : null) ||
-        err?.message ||
-        'Delete failed.';
-
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: msg
-      });
-    } finally {
-      this.deletingIds.delete(formation.id);
-    }
-  }
 }

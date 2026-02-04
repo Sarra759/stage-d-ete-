@@ -1,22 +1,91 @@
+/* ================================
+   ROOT COLORS
+================================ */
+:root {
+  --primary: #0d6efd;
+  --primary-light: rgba(13, 110, 253, 0.2);
+  --secondary: #6c757d;
+  --success: #198754;
+}
 
+/* ================================
+   FORM INPUTS
+================================ */
 .form-select.shadow-sm:focus,
 .form-control.shadow-sm:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light) !important;
 }
 
-.form-label {
-  font-size: 0.75rem;
-  letter-spacing: 0.5px;
+.custom-select {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #dcdcdc;
+  background-color: white;
+  font-size: 16px;
+  box-shadow: 0px 2px 5px rgba(0,0,0,0.05);
+  cursor: pointer;
 }
 
-/* Course Cards */
+.custom-select:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.2);
+}
+
+/* ================================
+   FILTER LABELS & BADGES
+================================ */
+.filter-label {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+  color: #555;
+}
+
+.filter-badge {
+  background-color: #0d6efd;
+  color: white;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 50px;
+  font-weight: 600;
+}
+
+/* ================================
+   GLOBAL DROPDOWN FIX
+   (solution au problème principal)
+================================ */
+.dropdown-menu {
+  position: absolute !important;
+  z-index: 2000 !important;
+  overflow: visible !important;
+}
+
+.dropdown-menu.show {
+  display: block !important;
+}
+
+/* === IMPORTANT ===
+   Empêche les parents de couper les menus Bootstrap
+================================ */
+.container,
+.card,
+.card-body,
+.col-md-4,
+.dropdown {
+  overflow: visible !important;
+}
+
+/* ================================
+   CARDS
+================================ */
 .card.rounded-4 {
   transition: all 0.3s ease;
-  overflow: hidden;
+  overflow: visible !important; /* 🔥 FIX CRITIQUE */
 }
-
-
 
 .card-img-top {
   transition: transform 0.3s ease;
@@ -31,11 +100,13 @@
   padding: 1.5rem 1rem !important;
 }
 
+/* ================================
+   BUTTONS
+================================ */
 .btn-primary {
   background-color: var(--primary);
   border-color: var(--primary);
   font-weight: 500;
-  letter-spacing: 0.5px;
 }
 
 .btn-primary:hover {
@@ -43,31 +114,9 @@
   border-color: var(--secondary);
 }
 
-.bg-success-subtle {
-  background-color: rgba(76, 201, 240, 0.1) !important;
-}
-
-.text-success {
-  color: var(--success) !important;
-}
-
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-  .py-3 {
-    padding-top: 1.5rem !important;
-    padding-bottom: 1.5rem !important;
-  }
-
-  .card.rounded-4 {
-    margin-bottom: 1.5rem;
-  }
-
-  .form-select, .form-control {
-    font-size: 0.9rem;
-  }
-}
-
-/* Animation for cards */
+/* ================================
+   ANIMATIONS
+================================ */
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -77,14 +126,16 @@
   animation: fadeIn 0.5s ease forwards;
 }
 
-/* Delay animations for staggered effect */
 .col-md-6.col-lg-4:nth-child(1) { animation-delay: 0.1s; }
 .col-md-6.col-lg-4:nth-child(2) { animation-delay: 0.2s; }
 .col-md-6.col-lg-4:nth-child(3) { animation-delay: 0.3s; }
 .col-md-6.col-lg-4:nth-child(4) { animation-delay: 0.4s; }
 .col-md-6.col-lg-4:nth-child(5) { animation-delay: 0.5s; }
 .col-md-6.col-lg-4:nth-child(6) { animation-delay: 0.6s; }
-/* Styles pour le chatbot professionnel */
+
+/* ================================
+   HOVER EFFECTS
+================================ */
 .card-hover {
   transition: all 0.2s ease;
   cursor: pointer;
@@ -92,49 +143,19 @@
 
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1) !important;
 }
 
-.max-w-75 {
-  max-width: 75%;
-}
+/* ================================
+   RESPONSIVE
+================================ */
+@media (max-width: 768px) {
+  .form-select,
+  .form-control {
+    font-size: 0.9rem;
+  }
 
-.message-container:last-child {
-  margin-bottom: 0 !important;
-}
-
-.suggested-question {
-  transition: all 0.2s ease;
-}
-
-.suggested-question:hover {
-  transform: translateY(-1px);
-}
-
-#chatbotCanvas {
-  width: 400px;
-  box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
-}
-
-/* Animation d'ouverture */
-.offcanvas {
-  transition: transform 0.3s ease-in-out;
-}
-
-/* Style pour le rendu Markdown */
-.message-text h1, .message-text h2, .message-text h3 {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.message-text ul, .message-text ol {
-  padding-left: 1.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.message-text code {
-  background-color: #f8f9fa;
-  padding: 0.1rem 0.3rem;
-  border-radius: 0.2rem;
-  font-size: 0.875em;
+  .card.rounded-4 {
+    margin-bottom: 1.5rem;
+  }
 }
