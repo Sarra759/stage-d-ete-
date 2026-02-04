@@ -1,0 +1,48 @@
+server:
+  port: 8088
+  address: 0.0.0.0
+  tomcat:
+    max-swallow-size: -1
+spring:
+  datasource:
+    url: jdbc:sqlserver://localhost:1433;encrypt=true;trustServerCertificate=true;databaseName=testdb
+    username: sa
+    password: 123456
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 256MB
+      max-request-size: 256MB
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "sarayacoubi68@gmail.com"
+    password: "egwzbildntpfioxb"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+          ssl:
+            trust: smtp.gmail.com
+jwt:
+  secret: "uG7zjKhs93ns9Qpx41lmvN08yR3kR2skT7nZz1d6JY4="
+  expiration: 86400000
+logging:
+  level:
+    com.visteon: DEBUG        # tes logs applicatifs (NotificationService, FormationService…)
+    org.hibernate.SQL: DEBUG  # affiche les requêtes SQL
+    org.hibernate.orm.jdbc.bind: TRACE # a
+
+openrouter:
+  api:
+    key: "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"
+    url: "https://openrouter.ai/api/v1/chat/completions"
+    models: "google/gemma-3-12b-it:free,deepseek/deepseek-r1:free,google/gemini-2.5-flash-image-preview:free"
