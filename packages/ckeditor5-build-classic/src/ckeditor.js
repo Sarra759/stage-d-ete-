@@ -13,7 +13,6 @@ import Bold from '@ckeditor/ckeditor5-basic-styles/src/bold';
 import Italic from '@ckeditor/ckeditor5-basic-styles/src/italic';
 import BlockQuote from '@ckeditor/ckeditor5-block-quote/src/blockquote';
 import CKFinder from '@ckeditor/ckeditor5-ckfinder/src/ckfinder';
-import EasyImage from '@ckeditor/ckeditor5-easy-image/src/easyimage';
 import Heading from '@ckeditor/ckeditor5-heading/src/heading';
 import Image from '@ckeditor/ckeditor5-image/src/image';
 import ImageCaption from '@ckeditor/ckeditor5-image/src/imagecaption';
@@ -29,6 +28,8 @@ import PasteFromOffice from '@ckeditor/ckeditor5-paste-from-office/src/pastefrom
 import Table from '@ckeditor/ckeditor5-table/src/table';
 import TableToolbar from '@ckeditor/ckeditor5-table/src/tabletoolbar';
 import TextTransformation from '@ckeditor/ckeditor5-typing/src/texttransformation';
+import SimpleUploadAdapter from '@ckeditor/ckeditor5-upload/src/adapters/simpleuploadadapter';
+import ImageResize from '@ckeditor/ckeditor5-image/src/imageresize';
 
 export default class ClassicEditor extends ClassicEditorBase {}
 
@@ -41,10 +42,11 @@ ClassicEditor.builtinPlugins = [
 	Italic,
 	BlockQuote,
 	CKFinder,
-	EasyImage,
 	Heading,
 	Image,
 	ImageCaption,
+	SimpleUploadAdapter,
+  ImageResize,
 	ImageStyle,
 	ImageToolbar,
 	ImageUpload,
@@ -61,35 +63,70 @@ ClassicEditor.builtinPlugins = [
 
 // Editor configuration.
 ClassicEditor.defaultConfig = {
-	toolbar: {
-		items: [
-			'heading',
-			'|',
-			'bold',
-			'italic',
-			'link',
-			'bulletedList',
-			'numberedList',
-			'|',
-			'indent',
-			'outdent',
-			'|',
-			'imageUpload',
-			'blockQuote',
-			'insertTable',
-			'mediaEmbed',
-			'undo',
-			'redo'
-		]
-	},
-	image: {
-		toolbar: [
-			'imageStyle:full',
-			'imageStyle:side',
-			'|',
-			'imageTextAlternative'
-		]
-	},
+toolbar: {
+  items: [
+    'heading',
+    '|',
+    'bold',
+    'italic',
+    'link',
+    'bulletedList',
+    'numberedList',
+    '|',
+    'indent',
+    'outdent',
+    '|',
+    'imageUpload',
+    'imageStyle:alignLeft',
+    'imageStyle:alignRight',
+    'imageStyle:side',      // ✅ important
+    'imageStyle:full',      // ✅ optionnel
+    'resizeImage',  // ✅ resize
+    '|',
+    'blockQuote',
+    'insertTable',
+    'mediaEmbed',
+    'ckfinder',            // ✅ AJOUTER ICI
+    'undo',
+    'redo'
+  ]
+}
+,
+  ckfinder: {
+    uploadUrl: 'http://localhost:8088/uploads?command=QuickUpload&type=Files&responseType=json',
+    openerMethod: 'popup'
+  },
+image: {
+  resizeUnit: '%',
+  resizeOptions: [
+    {
+      name: 'resizeImage:original',
+      value: null,
+      icon: 'original'
+    },
+    {
+      name: 'resizeImage:50',
+      value: '50',
+      icon: 'medium'
+    },
+    {
+      name: 'resizeImage:75',
+      value: '75',
+      icon: 'large'
+    }
+  ],
+  toolbar: [
+    'imageStyle:alignLeft',
+    'imageStyle:alignRight',
+    'imageStyle:side',
+    'imageStyle:full',
+    '|',
+    'resizeImage',
+    'imageTextAlternative'
+  ]
+}
+
+,
 	table: {
 		contentToolbar: [
 			'tableColumn',
@@ -97,6 +134,9 @@ ClassicEditor.defaultConfig = {
 			'mergeTableCells'
 		]
 	},
+    mediaEmbed: {
+    previewsInData: true
+  },
 	// This value must be kept in sync with the language defined in webpack.config.js.
 	language: 'en'
 };
